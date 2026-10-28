@@ -124,9 +124,6 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
             <Link to="/how-it-works" className="header-link">
               How it Works
             </Link>
-            <Link to="/about" className="header-link">
-              About
-            </Link>
             <Link to="/plans" className="header-link">
               Pricing
             </Link>

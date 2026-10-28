@@ -25,7 +25,7 @@ import "./MainPage.css";
 const PartnerMap = lazy(() => import("./PartnerMap"));
 
 const MAIN_PAGE_MESSAGE =
-  "Secure package delivery through trusted local community partners .";
+  "Ship to a trusted local partner. Pick up when it works for you.";
 
 const toRad = (deg) => (deg * Math.PI) / 180;
 
@@ -133,7 +133,7 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
       let cache = {};
       try {
         cache = JSON.parse(localStorage.getItem(cacheKey) || "{}");
-      } catch {}
+      } catch { }
 
       const results = [];
       for (const vendor of activeVendors) {
@@ -174,9 +174,9 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
               cache[addr] = { lat: marker.lat, lng: marker.lng };
               try {
                 localStorage.setItem(cacheKey, JSON.stringify(cache));
-              } catch {}
+              } catch { }
             }
-          } catch {}
+          } catch { }
           if (!marker && res?.status === 429) {
             await sleep(1200 * (attempt + 1));
           }
@@ -243,7 +243,7 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
     let cache = {};
     try {
       cache = JSON.parse(localStorage.getItem(cacheKey) || "{}");
-    } catch {}
+    } catch { }
 
     const cached = cache[`suggest:${term.toLowerCase()}`];
     if (cached) {
@@ -273,7 +273,7 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
           cache[`suggest:${term.toLowerCase()}`] = mapped;
           try {
             localStorage.setItem(cacheKey, JSON.stringify(cache));
-          } catch {}
+          } catch { }
         }
       } catch {
         if (!cancelled) setSuggestionsOpen(false);
@@ -433,70 +433,36 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
         description="Porch P.O. Box is a secure package receiving service that stops porch piracy. Get packages delivered to trusted local partners near you, with flexible plans and no missed deliveries."
         keywords="package receiving service, secure package delivery, stop porch pirates, porch piracy protection, package pickup location, Porch P.O. Box"
       />
-      {/* ── Hero ─────────────────────────────────────────────── */}
       <section className="mp-hero" aria-label="Introduction">
         <div className="mp-container mp-hero__grid">
           <div className="mp-hero__content">
-            <div className="mp-eyebrow"><span aria-hidden="true">📦</span> Secure Local Package Receiving</div>
+            <div className="mp-eyebrow">
+              <span aria-hidden="true">📦</span> Secure local package receiving
+            </div>
             <h1 className="mp-hero__title">
-              SECURE PACKAGE DELIVERY.
+              Stop porch pirates.
               <br />
-              STOP PORCH PIRATES &amp; NEVER MISS A PACKAGE.
-              <br />
-              <span className="mp-hero__title-accent">GET PAID.</span>
+              Never miss a package.
             </h1>
             <p className="mp-hero__subtitle">{MAIN_PAGE_MESSAGE}</p>
-            <center>
-              <div className="mp-hero__locations">
-                <center>
-                  <p>
-                    Now Serving Bay Area Residents at
-                    <br />
-                    <h5>
-                      <button
-                        onClick={scrollToLocations}
-                        style={{ border: "none", color: "#1557d6" }}
-                      >
-                        <strong>{activeVendors.length} Active Locations</strong>
-                      </button>
-                    </h5>
-                  </p>
-                </center>
-              </div>
-            </center>
+            <button
+              type="button"
+              className="mp-hero__locations"
+              onClick={scrollToLocations}
+            >
+              Now serving the Bay Area · {activeVendors.length} locations
+            </button>
             <div className="mp-hero__actions">
               <button
                 type="button"
                 className="mp-btn mp-btn--primary"
                 onClick={scrollToLocations}
               >
-                Find a PorchPObox
+                Find a location
               </button>
-              <Link
-                className="mp-btn mp-btn--outline-green"
-                to="/become-a-partner"
-              >
-                Become a Partner
+              <Link className="mp-btn mp-btn--outline-green" to="/plans">
+                See pricing
               </Link>
-            </div>
-            <div className="mp-hero__trust">
-              <span>
-                <span className="mp-check" aria-hidden="true">✓</span> Secure & Safe
-              </span>
-              <span>
-                <span className="mp-check" aria-hidden="true">✓</span> Convenient Pickup
-              </span>
-              <span>
-                <span className="mp-check" aria-hidden="true">✓</span> Trusted Local Partners
-              </span>
-            </div>
-            <div className="mp-hero__rating">
-              <span className="mp-hero__stars" aria-hidden="true">
-                ★★★★★
-              </span>
-              <span className="mp-hero__rating-text">
-                Trusted by local residents
-              </span>
             </div>
           </div>
           <div className="mp-hero__photo">
@@ -511,124 +477,51 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
         </div>
       </section>
 
-      {/* ── How it works ─────────────────────────────────────── */}
       <section
-        className="mp-section"
+        className="mp-section mp-section--tight"
         id="how-it-works"
         aria-labelledby="how-heading"
       >
         <div className="mp-container">
-          <div className="mp-section-header">
-            <div className="mp-section-label">Simple & Convenient</div>
-            <h2 id="how-heading" className="mp-section-title">
-              How Porch P.O. Box Package Receiving Works
-            </h2>
-            <p className="mp-section-sub">
-              No more worrying about packages sitting outside. Send your
-              deliveries to a trusted location and pick them up when it's
-              convenient for you.
-            </p>
-          </div>
+          <h2 id="how-heading" className="visually-hidden">
+            How it works
+          </h2>
           <div className="mp-steps">
             <div className="mp-step">
               <div className="mp-step__number">1</div>
-              <div className="mp-step__icon" aria-hidden="true">
-                🏠
-              </div>
-              <h3 className="mp-step__title">Choose a PorchPObox</h3>
+              <h3 className="mp-step__title">Choose a location</h3>
               <p className="mp-step__desc">
-                Search for a trusted Porch P.O. Box partner near you.
+                Pick a trusted Porch P.O. Box partner near you.
               </p>
             </div>
             <div className="mp-step">
               <div className="mp-step__number">2</div>
-              <div className="mp-step__icon" aria-hidden="true">
-                📦
-              </div>
-              <h3 className="mp-step__title">
-                Ship Packages to Your Local Porch P.O. Box
-              </h3>
+              <h3 className="mp-step__title">Ship to that address</h3>
               <p className="mp-step__desc">
-                Use your Porch P.O. Box address when checking out online.
+                Use it at checkout instead of your home address.
               </p>
             </div>
             <div className="mp-step">
               <div className="mp-step__number">3</div>
-              <div className="mp-step__icon" aria-hidden="true">
-                😊
-              </div>
-              <h3 className="mp-step__title">Pick Up Securely</h3>
+              <h3 className="mp-step__title">Pick up when ready</h3>
               <p className="mp-step__desc">
-                Get notified and pick up your package when it's convenient.
+                Get notified, then pick up on your schedule.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── Why people love ──────────────────────────────────── */}
-      <section className="mp-section mp-benefits" aria-labelledby="why-heading">
+      <section
+        className="mp-section mp-section--tight"
+        id="locations"
+        aria-label="Locations"
+      >
         <div className="mp-container">
           <div className="mp-section-header">
-            <div className="mp-section-label">Why Porch P.O. Box</div>
-            <h2 id="why-heading" className="mp-section-title">
-              A Better Way to Receive Packages – Stop Porch Pirates
-            </h2>
+            <h2 className="mp-section-title">Find a location near you</h2>
             <p className="mp-section-sub">
-              Your packages stay off the porch and with someone you trust.
-            </p>
-          </div>
-          <div className="mp-benefit-grid">
-            <div className="mp-benefit">
-              <div className="mp-benefit__icon" aria-hidden="true">🛡️</div>
-              <h3 className="mp-benefit__title">Stop porch pirates</h3>
-              <p className="mp-benefit__text">
-                Packages are received and stored by trusted local partners.
-              </p>
-            </div>
-            <div className="mp-benefit">
-              <div className="mp-benefit__icon" aria-hidden="true">📬</div>
-              <h3 className="mp-benefit__title">Never miss deliveries</h3>
-              <p className="mp-benefit__text">
-                Get notified when your package arrives safely.
-              </p>
-            </div>
-            <div className="mp-benefit">
-              <div className="mp-benefit__icon" aria-hidden="true">🏢</div>
-              <h3 className="mp-benefit__title">Peace of Mind</h3>
-              <p className="mp-benefit__text">
-                No more worrying about packages sitting unattended outside.{" "}
-              </p>
-            </div>
-            <div className="mp-benefit">
-              <div className="mp-benefit__icon" aria-hidden="true">📍</div>
-              <h3 className="mp-benefit__title">Safe neighborhood pickup</h3>
-              <p className="mp-benefit__text">
-                Pick up close to home at your convenience.
-              </p>
-            </div>
-            <div className="mp-benefit">
-              <div className="mp-benefit__icon" aria-hidden="true">💲</div>
-              <h3 className="mp-benefit__title">Affordable monthly pricing</h3>
-              <p className="mp-benefit__text">
-                Simple pricing with no hidden fees.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Locations ────────────────────────────────────────── */}
-      <section className="mp-section" aria-label="Locations">
-        <div className="mp-container">
-          <div className="mp-section-header">
-            <div className="mp-section-label">Active Locations</div>
-            <h2 className="mp-section-title">
-              Find a Secure Package Pickup Location Near You
-            </h2>
-            <p className="mp-section-sub">
-              Enter your address to find a trusted package pickup location
-              nearby.{" "}
+              Enter your address, city, or ZIP to see nearby Porch P.O. Boxes.
             </p>
           </div>
           <form className="mp-locate" onSubmit={handleLocate} role="search">
@@ -702,14 +595,13 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
               </p>
             )}
           </form>
-          <div className="mp-grid" id="locations">
+          <div className="mp-locations">
             <section
               className="mp-card mp-card--cream"
               aria-labelledby="locations-heading"
             >
-              <div className="mp-card__label">Active locations</div>
               <h3 id="locations-heading" className="mp-card__title">
-                Porch P.O. Boxes
+                Locations
               </h3>
 
               {!vendorsLoading && !vendorsError && activeVendors.length > 0 && (
@@ -822,9 +714,7 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
               >
                 <div className="mp-map-toolbar">
                   <span className="mp-map-toolbar__hint" id="map-instructions">
-                    {mapView
-                      ? "Map view. Prefer the list? Switch below."
-                      : "List view. Every location below is a keyboard-accessible button."}
+                    {mapView ? "Map of partner locations" : "List of partner locations"}
                   </span>
                   <button
                     type="button"
@@ -835,20 +725,7 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
                     aria-expanded={mapView}
                     aria-controls="locations-list"
                   >
-                    {mapView ? (
-                      <>
-                        Use the list of locations instead
-                        <span className="visually-hidden"> (hides the map)</span>
-                      </>
-                    ) : (
-                      <>
-                        Show the map
-                        <span className="visually-hidden">
-                          {" "}
-                          (shows interactive map)
-                        </span>
-                      </>
-                    )}
+                    {mapView ? "List" : "Map"}
                   </button>
                 </div>
                 {mapView ? (
@@ -930,300 +807,84 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
               </div>
             )}
 
-            <section
-              className="mp-card mp-card--white mp-card--signup"
-              aria-labelledby="signup-heading"
-            >
-              <div className="mp-card__label">
-                {isActiveMember
-                  ? userStatus === "trial"
-                    ? "Trial"
-                    : "Member access"
-                  : "Subscription plans"}
-              </div>
-              <h3 id="signup-heading" className="mp-card__title">
-                {isActiveMember
-                  ? "Welcome to Porch P.O. Box"
-                  : "From $20/month"}
-              </h3>
-              <p className="mp-card__desc">
-                {isActiveMember ? (
-                  <>
-                    Your subscription is{" "}
-                    {userStatus === "trial" ? "in trial status" : "active"}.
-                    {userWaitingCount !== null && userWaitingCount > 0 && (
-                      <strong>
-                        {" "}
-                        <Link to="/profile" className="mp-link">
-                          You currently have {userWaitingCount} package
-                          {userWaitingCount !== 1 ? "s" : ""} waiting for
-                          pickup.
-                        </Link>
-                      </strong>
-                    )}
-                    {userWaitingCount === 0 && (
-                      <> &nbsp;No packages waiting for pickup.</>
-                    )}
-                    &nbsp;
+          </div>
+
+          {isActiveMember ? (
+            <div className="mp-strip" role="status">
+              <div>
+                <h3 className="mp-strip__title">Your membership is active</h3>
+                <p className="mp-strip__text">
+                  {userWaitingCount > 0 ? (
                     <Link to="/profile" className="mp-link">
-                      You can manage your deliveries from your profile.
+                      {userWaitingCount} package
+                      {userWaitingCount !== 1 ? "s" : ""} waiting for pickup
                     </Link>
-                  </>
-                ) : (
-                  "Pick a plan and start sending packages to a nearby partner location."
-                )}
-              </p>
-              {!isActiveMember && !partnerProfile && (
-                <>
-                  <ul className="mp-plans-features">
-                    <li>Unlimited package receiving</li>
-                    <li>No contracts or hidden fees</li>
-                    <li>Cancel anytime</li>
-                  </ul>
-                  <Link
-                    className="mp-btn mp-btn--dark mp-plans-cta"
-                    to="/plans"
-                  >
-                    Choose your plan
+                  ) : (
+                    "No packages waiting for pickup."
+                  )}
+                </p>
+              </div>
+              <Link className="mp-btn mp-btn--dark" to="/profile">
+                Go to profile
+              </Link>
+            </div>
+          ) : (
+            !partnerProfile && (
+              <div className="mp-strip">
+                <div>
+                  <h3 className="mp-strip__title">From $20/month</h3>
+                  <p className="mp-strip__text">
+                    Unlimited receiving. No contracts. Cancel anytime.
+                  </p>
+                </div>
+                <div className="mp-strip__actions">
+                  <Link className="mp-btn mp-btn--dark" to="/plans">
+                    Choose a plan
                   </Link>
                   <button
                     type="button"
-                    className="mp-plans-toggle"
+                    className="mp-plans-toggle mp-plans-toggle--inline"
                     onClick={() => setPlansExpanded((v) => !v)}
                     aria-expanded={plansExpanded}
                   >
-                    {plansExpanded
-                      ? "Hide plan options"
-                      : "Compare plan options"}
-                    <span className="mp-plans-toggle__chevron" aria-hidden="true">
-                      {plansExpanded ? "▲" : "▼"}
-                    </span>
+                    {plansExpanded ? "Hide options" : "Compare options"}
                   </button>
-                  {plansExpanded && (
-                    <div style={{ marginTop: 14 }}>
-                      <OneTimeProduct user={user} compact />
-                    </div>
-                  )}
-                </>
-              )}
-              {!isActiveMember && partnerProfile && (
-                <p
-                  className="mp-muted mp-muted--italic"
-                  style={{ marginTop: 20 }}
-                >
-                  Log in as user to view current subscription plans.
-                </p>
-              )}
-            </section>
-          </div>
+                </div>
+                {plansExpanded && (
+                  <div className="mp-strip__extra">
+                    <OneTimeProduct user={user} compact />
+                  </div>
+                )}
+              </div>
+            )
+          )}
         </div>
       </section>
 
-      {/* ── Pricing ────────────────────────────────────────────
-      <section
-        className="mp-section mp-pricing"
-        aria-labelledby="pricing-heading"
-      >
-        <div className="mp-container">
-          <div className="mp-section-header">
-            <div className="mp-section-label">Pricing</div>
-            <h2 id="pricing-heading" className="mp-section-title">
-              Simple, affordable pricing
-            </h2>
-            <p className="mp-section-sub">
-              Pick a plan and start sending packages to a nearby partner
-              location.
+      <section className="mp-section mp-section--tight mp-more" aria-label="Next steps">
+        <div className="mp-container mp-more__grid">
+          <div className="mp-more__card">
+            <h2 className="mp-more__title">For local businesses</h2>
+            <p className="mp-more__text">
+              Use space you already have, bring in neighbors, and earn $10 for
+              every subscriber you refer.
             </p>
-          </div>
-          <div className="mp-pricing__card">
-            <div className="mp-pricing__price">
-              $20<span className="mp-pricing__per">/month</span>
-            </div>
-            <ul className="mp-pricing__list">
-              <li>Unlimited package receiving</li>
-              <li>No contracts</li>
-              <li>Cancel anytime</li>
-            </ul>
-            <Link className="mp-btn mp-btn--primary" to="/register">
-              Start Free
-            </Link>
-          </div>
-        </div>
-      </section> */}
-
-      {/* ── Promo ────────────────────────────────────────────── */}
-      {/* <div className="mp-container">
-        <section className="mp-promo" aria-labelledby="promo-heading">
-          <div className="mp-promo__text">
-            <div className="mp-promo__badge">Limited-time offer</div>
-            <h2 id="promo-heading" className="mp-promo__title">
-              Try Porch P.O. Box for free!
-            </h2>
-            <p className="mp-promo__desc">
-              Sign up today and get your first package delivered to a Porch P.O.
-              Box for free!
-            </p>
-          </div>
-          <div className="mp-promo__actions">
-            <Link className="mp-btn mp-btn--primary" to="/plans">
-              See plans
-            </Link>
-          </div>
-        </section>
-      </div> */}
-      {/* ── Testimonials ─────────────────────────────────────── */}
-      <section
-        className="mp-section mp-testimonials"
-        aria-labelledby="testimonials-heading"
-      >
-        <div className="mp-container">
-          <div className="mp-section-header">
-            <div className="mp-section-label">Customer Experiences</div>
-            <h2 id="testimonials-heading" className="mp-section-title">
-              What people say
-            </h2>
-            <p className="mp-section-sub">
-              Real convenience from a service built around local communities.
-            </p>
-          </div>
-          <div className="mp-testimonials__grid">
-            <div className="mp-testimonials__card">
-              <div className="mp-testimonials__stars" aria-hidden="true">
-                ★★★★★
-              </div>
-              <p className="mp-testimonials__quote">
-                "I used to worry about packages sitting on my porch all day. Now
-                I just pick them up after work."{" "}
-              </p>
-              <div className="mp-testimonials__author">— Sarah M.</div>
-            </div>
-            <div className="mp-testimonials__card">
-              <div className="mp-testimonials__stars" aria-hidden="true">
-                ★★★★★
-              </div>
-              <p className="mp-testimonials__quote">
-                "Our apartment residents love it."
-              </p>
-              <div className="mp-testimonials__author">— Property Manager</div>
-            </div>
-            <div className="mp-testimonials__card">
-              <div className="mp-testimonials__stars" aria-hidden="true">
-                ★★★★★
-              </div>
-              <p className="mp-testimonials__quote">
-                "We earn extra income every month."
-              </p>
-              <div className="mp-testimonials__author">— Local Business</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Partner / Income ─────────────────────────────────── */}
-      <section
-        className="mp-section mp-partner"
-        aria-labelledby="income-heading"
-      >
-        <div className="mp-container mp-partner__grid">
-          <div className="mp-partner__content">
-            <div className="mp-section-label mp-section-label--green">
-              For Local Businesses
-            </div>
-            <h2 id="income-heading" className="mp-partner__title">
-              Turn Your Community Space Into Extra Income{" "}
-            </h2>
-            <p className="mp-partner__text">
-              Turn unused space at your business into an additional source of
-              income while helping your neighbors receive packages safely.
-            </p>
-            <ul className="mp-partner__list">
-              <li>
-                <span className="mp-check" aria-hidden="true">✓</span> Earn $10 for every
-                subscriber you refer
-              </li>
-              <li>
-                <span className="mp-check" aria-hidden="true">✓</span> Attract more foot traffic to
-                your business
-              </li>
-              <li>
-                <span className="mp-check" aria-hidden="true">✓</span> Provide a valuable service
-                to your community
-              </li>
-              <li>
-                <span className="mp-check" aria-hidden="true">✓</span> Make money from space you
-                already have
-              </li>
-            </ul>
             <Link className="mp-btn mp-btn--green" to="/become-a-partner">
-              Become a Partner
+              Become a partner
             </Link>
           </div>
-          <div className="mp-partner__visual">
-            <img
-              src="/partnerPic.webp"
-              alt="Local business owner receiving a package"
-              width="1200"
-              height="800"
-              loading="lazy"
-              decoding="async"
-            />
-            <div className="mp-earn-card">
-              <small>How Partners Earn</small>
-              <strong>$10</strong>
-              <span>for every subscriber you refer</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Final CTA ────────────────────────────────────────── */}
-      <section className="mp-final-cta" aria-label="Get started">
-        <div className="mp-container mp-final-cta__inner">
-          <div>
-            <h2 className="mp-final-cta__title">
-              Ready to stop package theft?
-            </h2>
-            <p className="mp-final-cta__sub">
-              Find a trusted Porch P.O. Box near you and ship with confidence.
+          <div className="mp-more__card">
+            <h2 className="mp-more__title">Know a good partner?</h2>
+            <p className="mp-more__text">
+              Refer a local business. If they join, you get a year of free
+              service.
             </p>
-          </div>
-          <div className="mp-final-cta__actions">
-            <button
-              type="button"
-              className="mp-btn mp-btn--light"
-              onClick={scrollToLocations}
-            >
-              Find My PorchPObox
-            </button>
-            <Link className="mp-btn mp-btn--green" to="/become-a-partner">
-              Become a Partner
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Referral ─────────────────────────────────────────── */}
-      <div className="mp-container mp-referral">
-        <section
-          className="mp-banner mp-banner--referral"
-          aria-labelledby="referral-heading"
-        >
-          <div className="mp-banner__label">Referrals</div>
-          <h3 id="referral-heading" className="mp-banner__title">
-            Invite a partner — earn a year of free service
-          </h3>
-          <p className="mp-banner__text">
-            Wish you had a Porch P.O. Box nearby? Tell a local business about
-            us. If they partner with us, we will thank you with a full year of
-            free service.
-          </p>
-          <div className="mp-banner__actions">
             <Link className="mp-btn mp-btn--gold-text" to="/referrals">
-              Submit a referral →
+              Submit a referral
             </Link>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   );
 };
