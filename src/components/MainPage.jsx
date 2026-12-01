@@ -133,7 +133,7 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
       let cache = {};
       try {
         cache = JSON.parse(localStorage.getItem(cacheKey) || "{}");
-      } catch { }
+      } catch {}
 
       const results = [];
       for (const vendor of activeVendors) {
@@ -174,9 +174,9 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
               cache[addr] = { lat: marker.lat, lng: marker.lng };
               try {
                 localStorage.setItem(cacheKey, JSON.stringify(cache));
-              } catch { }
+              } catch {}
             }
-          } catch { }
+          } catch {}
           if (!marker && res?.status === 429) {
             await sleep(1200 * (attempt + 1));
           }
@@ -243,7 +243,7 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
     let cache = {};
     try {
       cache = JSON.parse(localStorage.getItem(cacheKey) || "{}");
-    } catch { }
+    } catch {}
 
     const cached = cache[`suggest:${term.toLowerCase()}`];
     if (cached) {
@@ -273,7 +273,7 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
           cache[`suggest:${term.toLowerCase()}`] = mapped;
           try {
             localStorage.setItem(cacheKey, JSON.stringify(cache));
-          } catch { }
+          } catch {}
         }
       } catch {
         if (!cancelled) setSuggestionsOpen(false);
@@ -359,7 +359,9 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
       );
     } catch (err) {
       console.error("Error saving preferred location:", err);
-      setPrefMessage("Could not save your preferred location. Please try again.");
+      setPrefMessage(
+        "Could not save your preferred location. Please try again.",
+      );
     } finally {
       setPrefSaving(false);
     }
@@ -440,9 +442,9 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
               <span aria-hidden="true">📦</span> Secure local package receiving
             </div>
             <h1 className="mp-hero__title">
-              Stop porch pirates.
+              Stop Porch Pirates.
               <br />
-              Never miss a package.
+              Never Miss a Package.
             </h1>
             <p className="mp-hero__subtitle">{MAIN_PAGE_MESSAGE}</p>
             <button
@@ -462,6 +464,12 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
               </button>
               <Link className="mp-btn mp-btn--outline-green" to="/plans">
                 See pricing
+              </Link>
+              <Link
+                className="mp-btn mp-btn--outline-green"
+                to="/become-a-partner"
+              >
+                Become paid partner
               </Link>
             </div>
           </div>
@@ -483,9 +491,10 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
         aria-labelledby="how-heading"
       >
         <div className="mp-container">
-          <h2 id="how-heading" className="visually-hidden">
-            How it works
-          </h2>
+          <center>
+            <h2 id="how-heading">How it works</h2>
+          </center>
+
           <div className="mp-steps">
             <div className="mp-step">
               <div className="mp-step__number">1</div>
@@ -498,14 +507,16 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
               <div className="mp-step__number">2</div>
               <h3 className="mp-step__title">Ship to that address</h3>
               <p className="mp-step__desc">
-                Use it at checkout instead of your home address.
+                Use your selected Porch P.O. Box address as your
+                mailing/shipping address.
               </p>
             </div>
             <div className="mp-step">
               <div className="mp-step__number">3</div>
               <h3 className="mp-step__title">Pick up when ready</h3>
               <p className="mp-step__desc">
-                Get notified, then pick up on your schedule.
+                Get notified when your package arrives at the Porch P.O. Box,
+                then pick it up on your schedule.
               </p>
             </div>
           </div>
@@ -519,10 +530,10 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
       >
         <div className="mp-container">
           <div className="mp-section-header">
-            <h2 className="mp-section-title">Find a location near you</h2>
-            <p className="mp-section-sub">
+            <h2 className="mp-section-title">Find a Porch P.O. Box near you</h2>
+            {/* <p className="mp-section-sub">
               Enter your address, city, or ZIP to see nearby Porch P.O. Boxes.
-            </p>
+            </p> */}
           </div>
           <form className="mp-locate" onSubmit={handleLocate} role="search">
             <div className="mp-locate__bar">
@@ -581,7 +592,9 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
                 {locating ? "Locating…" : "Find Nearby"}
               </button>
             </div>
-            {locateError && <p className="mp-error mp-locate__error">{locateError}</p>}
+            {locateError && (
+              <p className="mp-error mp-locate__error">{locateError}</p>
+            )}
             {userCoords && (
               <p className="mp-locate__result">
                 Showing boxes near your address, closest first.
@@ -657,12 +670,20 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
                               </span>
                             )}
                             {isPreferred(vendor.id) && (
-                              <span className="mp-vendor-badge" aria-label="Your preferred location">
+                              <span
+                                className="mp-vendor-badge"
+                                aria-label="Your preferred location"
+                              >
                                 ✓ Preferred
                               </span>
                             )}
-                            <span className="mp-vendor-chevron" aria-hidden="true">
-                              {expandedVendorIds.includes(vendor.id) ? "▲" : "▼"}
+                            <span
+                              className="mp-vendor-chevron"
+                              aria-hidden="true"
+                            >
+                              {expandedVendorIds.includes(vendor.id)
+                                ? "▲"
+                                : "▼"}
                             </span>
                           </span>
                         </button>
@@ -709,12 +730,18 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
               <div
                 className="mp-card mp-map-wrap"
                 role="region"
-                aria-label={mapView ? "Map of partner locations" : "List of partner locations"}
+                aria-label={
+                  mapView
+                    ? "Map of partner locations"
+                    : "List of partner locations"
+                }
                 aria-describedby="map-instructions"
               >
                 <div className="mp-map-toolbar">
                   <span className="mp-map-toolbar__hint" id="map-instructions">
-                    {mapView ? "Map of partner locations" : "List of partner locations"}
+                    {mapView
+                      ? "Map of partner locations"
+                      : "List of partner locations"}
                   </span>
                   <button
                     type="button"
@@ -758,55 +785,58 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
                     aria-label="All partner locations"
                     tabIndex={-1}
                   >
-                    {markersWithDistance.map(({ vendor, lat, lng, distance }) => (
-                      <li
-                        key={vendor.id}
-                        id={`sr-loc-${vendor.id}`}
-                        aria-current={
-                          focusedMarkerId === vendor.id ? "location" : undefined
-                        }
-                      >
-                        <button
-                          type="button"
-                          className="mp-map-list__btn"
-                          onFocus={() => {
-                            setFocusedMarkerId(vendor.id);
-                            if (
-                              mapRef.current &&
-                              typeof mapRef.current.panTo === "function"
-                            ) {
-                              mapRef.current.panTo([lat, lng]);
-                            }
-                          }}
-                          onBlur={() => setFocusedMarkerId(null)}
+                    {markersWithDistance.map(
+                      ({ vendor, lat, lng, distance }) => (
+                        <li
+                          key={vendor.id}
+                          id={`sr-loc-${vendor.id}`}
+                          aria-current={
+                            focusedMarkerId === vendor.id
+                              ? "location"
+                              : undefined
+                          }
                         >
-                          <span className="mp-map-list__name">
-                            {vendor.businessName || "Partner location"}
-                          </span>
-                          <span className="mp-map-list__addr">
-                            {[vendor.streetAddress, vendor.city, vendor.state]
-                              .filter(Boolean)
-                              .join(", ")}
-                          </span>
-                          {userCoords && Number.isFinite(distance) && (
-                            <span className="mp-map-list__dist">
-                              {formatDistance(distance)}
+                          <button
+                            type="button"
+                            className="mp-map-list__btn"
+                            onFocus={() => {
+                              setFocusedMarkerId(vendor.id);
+                              if (
+                                mapRef.current &&
+                                typeof mapRef.current.panTo === "function"
+                              ) {
+                                mapRef.current.panTo([lat, lng]);
+                              }
+                            }}
+                            onBlur={() => setFocusedMarkerId(null)}
+                          >
+                            <span className="mp-map-list__name">
+                              {vendor.businessName || "Partner location"}
                             </span>
-                          )}
-                          {isPreferred(vendor.id) && (
-                            <span className="mp-map-list__pref">
-                              <span aria-hidden="true">✓</span> Your preferred
-                              location
+                            <span className="mp-map-list__addr">
+                              {[vendor.streetAddress, vendor.city, vendor.state]
+                                .filter(Boolean)
+                                .join(", ")}
                             </span>
-                          )}
-                        </button>
-                      </li>
-                    ))}
+                            {userCoords && Number.isFinite(distance) && (
+                              <span className="mp-map-list__dist">
+                                {formatDistance(distance)}
+                              </span>
+                            )}
+                            {isPreferred(vendor.id) && (
+                              <span className="mp-map-list__pref">
+                                <span aria-hidden="true">✓</span> Your preferred
+                                location
+                              </span>
+                            )}
+                          </button>
+                        </li>
+                      ),
+                    )}
                   </ul>
                 )}
               </div>
             )}
-
           </div>
 
           {isActiveMember ? (
@@ -861,7 +891,10 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
         </div>
       </section>
 
-      <section className="mp-section mp-section--tight mp-more" aria-label="Next steps">
+      <section
+        className="mp-section mp-section--tight mp-more"
+        aria-label="Next steps"
+      >
         <div className="mp-container mp-more__grid">
           <div className="mp-more__card">
             <h2 className="mp-more__title">For local businesses</h2>
@@ -870,7 +903,7 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
               every subscriber you refer.
             </p>
             <Link className="mp-btn mp-btn--green" to="/become-a-partner">
-              Become a partner
+              Become a paid partner
             </Link>
           </div>
           <div className="mp-more__card">
