@@ -1611,6 +1611,243 @@
   }
 }
 
+.partner-disclosure__summary {
+  position: relative;
+  cursor: pointer;
+  list-style: none;
+  padding-right: 44px;
+  text-align: center;
+}
+
+.partner-disclosure__summary::-webkit-details-marker {
+  display: none;
+}
+
+.partner-disclosure__summary::after {
+  content: "+";
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  transform: translateY(-50%);
+  border: 1px solid #dbe6fb;
+  border-radius: 50%;
+  background: var(--light-blue);
+  color: var(--blue);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.partner-disclosure[open] > .partner-disclosure__summary::after {
+  content: "−";
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.partner-disclosure__summary--card {
+  text-align: center;
+}
+
+.partner-disclosure__summary--card .mp-partnership__title {
+  margin: 0;
+}
+
+.partner-page {
+  font-size: 15px;
+}
+
+.partner-page .mp-income,
+.partner-page .mp-earnings,
+.partner-page .mp-partnership,
+.partner-page .mp-faq {
+  margin-bottom: 16px;
+}
+
+.partner-hero__subtitle {
+  margin: -10px 0 14px;
+  color: var(--navy);
+  font-size: 20px;
+}
+
+.partner-hero__copy {
+  max-width: 620px;
+  margin: 0 auto 22px;
+  color: #4b5563;
+  line-height: 1.75;
+}
+
+.partner-hero__flow {
+  max-width: 680px;
+  margin: 22px auto 0;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+  border: 1px solid rgba(21,87,214,0.14);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.72);
+  color: #374151;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.partner-hero__flow b {
+  color: var(--blue);
+}
+
+.partner-hero__flow strong {
+  color: var(--navy);
+}
+
+.partner-responsibilities__intro {
+  margin: 18px 0 8px;
+  text-align: center;
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+.partner-ready {
+  background: linear-gradient(135deg, #fff 0%, #f4f7fc 100%) !important;
+  text-align: center;
+}
+
+.partner-ready__heading span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.partner-ready__heading .mp-partnership__title {
+  margin-bottom: 6px;
+}
+
+.partner-ready__heading p {
+  margin: 0 0 22px;
+  color: var(--gray);
+}
+
+.partner-ready__steps {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  counter-reset: ready-step;
+  text-align: left;
+}
+
+.partner-ready__steps li {
+  position: relative;
+  counter-increment: ready-step;
+  padding: 10px 10px 10px 48px;
+  border-bottom: 1px solid #edf1f7;
+  line-height: 1.55;
+}
+
+.partner-ready__steps li::before {
+  content: counter(ready-step);
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--light-blue);
+  color: var(--blue);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.partner-ready__action {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.partner-ready__button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 10px 22px rgba(16,43,85,0.18);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.partner-ready__button:hover {
+  background: var(--blue);
+  transform: translateY(-1px);
+}
+
+.partner-ready__action strong {
+  color: #667085;
+  font-size: 13px;
+}
+
+.partner-contact-card {
+  background: #eef4ff !important;
+  border-color: #dbe6fb !important;
+  text-align: center;
+}
+
+.mp-faq__item summary {
+  list-style: none;
+  cursor: pointer;
+  position: relative;
+  padding-right: 28px;
+  margin-bottom: 0;
+}
+
+.mp-faq__item summary::-webkit-details-marker {
+  display: none;
+}
+
+.mp-faq__item summary::after {
+  content: "+";
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--blue);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.mp-faq__item[open] summary {
+  margin-bottom: 8px;
+}
+
+.mp-faq__item[open] summary::after {
+  content: "−";
+  background: var(--navy);
+  color: #fff;
+}
+
 /* ── Partner FAQ (Partner page) ───────────────────────────────── */
 
 .mp-faq {

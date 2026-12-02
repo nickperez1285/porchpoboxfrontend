@@ -4,11 +4,11 @@ import Seo from "./Seo";
 
 const sectionCardStyle = {
   background: "#fff",
-  border: "1px solid rgba(0,0,0,0.08)",
+  border: "1px solid rgba(16,43,85,0.09)",
   borderRadius: 20,
-  padding: "32px 28px",
-  boxShadow: "0 12px 28px rgba(0,0,0,0.08)",
-  marginBottom: 24,
+  padding: "28px",
+  boxShadow: "0 10px 24px rgba(16,43,85,0.07)",
+  marginBottom: 16,
   color: "#222",
 };
 
@@ -28,8 +28,8 @@ const listItemStyle = {
   display: "flex",
   gap: 12,
   alignItems: "flex-start",
-  padding: "10px 0",
-  borderBottom: "1px solid #f0f0f0",
+  padding: "12px 0",
+  borderBottom: "1px solid #edf1f7",
 };
 
 const markerStyle = {
@@ -50,11 +50,12 @@ const markerStyle = {
 const PartnerPage = () => {
   return (
     <div
+      className="partner-page"
       style={{
         minHeight: "calc(100vh - 180px)",
         background:
-          "radial-gradient(circle at top, rgba(21, 87, 214, 0.1), transparent 32%), linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
-        padding: "48px 20px",
+          "radial-gradient(circle at top, rgba(21,87,214,0.09), transparent 28%), linear-gradient(180deg, #fff 0%, #f7f9fc 100%)",
+        padding: "40px 20px",
       }}
     >
       <Seo
@@ -65,19 +66,15 @@ const PartnerPage = () => {
       />
       <div style={{ maxWidth: 860, margin: "0 auto" }}>
         <section className="mp-income" aria-labelledby="income-heading">
-          {/* <div className="mp-income__eyebrow">Earn Extra Income</div> */}
+          <div className="mp-income__eyebrow">Earn Extra Income</div>
           <h2 id="income-heading" className="mp-income__title">
-            Turn Your Location Into Extra Income.{" "}
-          </h2>{" "}
-          <h3>
-            <strong>Become a PorchPObox Partner</strong>
+            Turn Your Location Into Extra Income
+          </h2>
+          <h3 className="partner-hero__subtitle">
+            Become a Porch P.O. Box Partner
           </h3>
           <p
-            style={{
-              margin: 0,
-              color: "rgba(60, 16, 16, 0.9)",
-              lineHeight: 1.6,
-            }}
+            className="partner-hero__copy"
           >
             Have a business, office, or community location people already trust?
             <br />
@@ -95,141 +92,117 @@ const PartnerPage = () => {
           <Link className="mp-btn mp-btn--primary" to="/partner/register">
             Become a Partner
           </Link>
-          <br />
-          <br />
-          <h5>
-            It's simple - <br />
-            We send you the packages. <br /> <br />
-            You securely hold them. <br />
-            <br />
-            Customers pick them up.
-            <br /> <br />
-            <u>
-              <strong>You get paid! </strong>
-            </u>
-          </h5>
-        </section>
-
-        <section className="mp-earnings" aria-labelledby="earnings-heading">
-          <div className="mp-earnings__label">Earn Extra Income</div>
-          <h2 id="earnings-heading" className="mp-earnings__title">
-            HOW MUCH CAN YOU EARN?
-          </h2>
-          <p className="mp-earnings__sub">
-            You earn $10/person/month for every subscriber that uses your
-            location. Here's what that could look like for your location each
-            month.
-          </p>
-          <div className="mp-earnings__grid">
-            {[
-              { count: "10", amount: "$100", highlight: false },
-              { count: "25", amount: "$250", highlight: false },
-              { count: "50", amount: "$500", highlight: true },
-              { count: "100", amount: "$1,000", highlight: false },
-            ].map((tier) => (
-              <div
-                className={`mp-earnings__tier${
-                  tier.highlight ? " mp-earnings__tier--highlight" : ""
-                }`}
-                key={tier.count}
-              >
-                <div className="mp-earnings__count">{tier.count}</div>
-                <div className="mp-earnings__people">subscribers</div>
-                <div className="mp-earnings__amount">{tier.amount}</div>
-                <div className="mp-earnings__per">/month</div>
-              </div>
-            ))}
+          <div className="partner-hero__flow" aria-label="How earning works">
+            <span>We send packages</span>
+            <b aria-hidden="true">→</b>
+            <span>You hold them securely</span>
+            <b aria-hidden="true">→</b>
+            <span>Customers pick up</span>
+            <b aria-hidden="true">→</b>
+            <strong>You get paid</strong>
           </div>
-          <br />
-          <h4>
-            The more customers your location serves, the more you can earn.
-          </h4>
         </section>
 
-        <section
-          className="mp-partnership"
+        <details className="mp-earnings partner-disclosure" aria-labelledby="earnings-heading">
+          <summary className="partner-disclosure__summary">
+            {/* <span className="mp-earnings__label">Earn Extra Income</span> */}
+            <h2 id="earnings-heading" className="mp-earnings__title">
+              HOW MUCH CAN YOU EARN?
+            </h2>
+          </summary>
+          <div>
+            <p className="mp-earnings__sub">
+              You earn $10/person/month for every subscriber that uses your
+              location. Here's what that could look like for your location each
+              month.
+            </p>
+            <div className="mp-earnings__grid">
+              {[
+                { count: "10", amount: "$100", highlight: false },
+                { count: "25", amount: "$250", highlight: false },
+                { count: "50", amount: "$500", highlight: true },
+                { count: "100", amount: "$1,000", highlight: false },
+              ].map((tier) => (
+                <div
+                  className={`mp-earnings__tier${
+                    tier.highlight ? " mp-earnings__tier--highlight" : ""
+                  }`}
+                  key={tier.count}
+                >
+                  <div className="mp-earnings__count">{tier.count}</div>
+                  <div className="mp-earnings__people">subscribers</div>
+                  <div className="mp-earnings__amount">{tier.amount}</div>
+                  <div className="mp-earnings__per">/month</div>
+                </div>
+              ))}
+            </div>
+            <br />
+            <h4>
+              The more customers your location serves, the more you can earn.
+            </h4>
+          </div>
+        </details>
+
+        <details
+          className="mp-partnership partner-disclosure"
           aria-labelledby="partnership-heading"
         >
-          <div className="mp-partnership__label">Simple & Straightforward</div>
-          <h2 id="partnership-heading" className="mp-partnership__title">
-            How it Works
-          </h2>
-          <p className="mp-partnership__sub">
-            Getting started as a Porch P.O. Box partner is quick and easy.
-          </p>
-          <div className="mp-partnership__grid">
-            {[
-              {
-                num: 1,
-                icon: "✅",
-                title: "Get Approved",
-                text: "Tell us about your location and we'll review your application.",
-              },
-              {
-                num: 2,
-                icon: "📦",
-                title: "Receive Packages",
-                text: "Customers use your Porch P.O. Box address when ordering packages.",
-              },
-              {
-                num: 3,
-                icon: "🔒",
-                title: "Store & Release",
-                text: "Securely hold packages until customers come to pick them up.",
-              },
-              {
-                num: 4,
-                icon: "💰",
-                title: "Get Paid",
-                text: "Earn monthly payments based on the customers you serve.",
-              },
-            ].map((step) => (
-              <div className="mp-partnership__step" key={step.num}>
-                <div className="mp-partnership__step-num">{step.num}</div>
-                <div className="mp-partnership__step-icon" aria-hidden="true">
-                  {step.icon}
-                </div>
-                <h3 className="mp-partnership__step-title">{step.title}</h3>
-                <p className="mp-partnership__step-desc">{step.text}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* <div style={sectionCardStyle}>
-          <center>
-            <h3 style={sectionHeadingStyle}>What Partners Do</h3>
-
-            <p style={{ lineHeight: 1.75, margin: "0 0 8px" }}>
-              Receive, Securely Store, and Release Packages to Authorized
-              Customers.
-            </p>
-          </center>
-          <center>
-            <h3> Your responsibilities:</h3>
-            <p style={{ lineHeight: 1.75, margin: 0 }}>
-              ✓ Accept packages addressed to your location
-              <br />
-              ✓ Store packages
-              <br />
-              securely until pickup
-              <br />
-              ✓ Release packages only to the intended
-              <br />
-              customer ✓ Respect customer privacy
-              <br />
-              ✓ Notify Porch P.O. Box if there
-              <br />
-              is a problem
-            </p>
-          </center>
-        </div> */}
-        <div style={sectionCardStyle}>
-          <center>
+          <summary className="partner-disclosure__summary">
+            {/* <span className="mp-partnership__label">Simple & Straightforward</span> */}
             <h2 id="partnership-heading" className="mp-partnership__title">
+              How it Works
+            </h2>
+          </summary>
+          <div>
+            <p className="mp-partnership__sub">
+              Getting started as a Porch P.O. Box partner is quick and easy.
+            </p>
+            <div className="mp-partnership__grid">
+              {[
+                {
+                  num: 1,
+                  icon: "✅",
+                  title: "Get Approved",
+                  text: "Tell us about your location and we'll review your application.",
+                },
+                {
+                  num: 2,
+                  icon: "📦",
+                  title: "Receive Packages",
+                  text: "Customers use your Porch P.O. Box address when ordering packages.",
+                },
+                {
+                  num: 3,
+                  icon: "🔒",
+                  title: "Store & Release",
+                  text: "Securely hold packages until customers come to pick them up.",
+                },
+                {
+                  num: 4,
+                  icon: "💰",
+                  title: "Get Paid",
+                  text: "Earn monthly payments based on the customers you serve.",
+                },
+              ].map((step) => (
+                <div className="mp-partnership__step" key={step.num}>
+                  <div className="mp-partnership__step-num">{step.num}</div>
+                  <div className="mp-partnership__step-icon" aria-hidden="true">
+                    {step.icon}
+                  </div>
+                  <h3 className="mp-partnership__step-title">{step.title}</h3>
+                  <p className="mp-partnership__step-desc">{step.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </details>
+
+        <details style={sectionCardStyle} className="partner-disclosure">
+          <summary className="partner-disclosure__summary partner-disclosure__summary--card">
+            <h2 id="partners-get-heading" className="mp-partnership__title">
               What Partners Get
             </h2>
-          </center>
+          </summary>
           <ul style={listStyle}>
             <li style={listItemStyle}>
               {/* <span style={markerStyle} aria-hidden="true">✓</span> */}
@@ -280,14 +253,14 @@ const PartnerPage = () => {
               </span>
             </li>
           </ul>
-        </div>
+        </details>
 
-        <div style={sectionCardStyle}>
-          <center>
-            <h2 id="partnership-heading" className="mp-partnership__title">
+        <details style={sectionCardStyle} className="partner-disclosure">
+          <summary className="partner-disclosure__summary partner-disclosure__summary--card">
+            <h2 id="what-you-need-heading" className="mp-partnership__title">
               What You Need
             </h2>
-          </center>
+          </summary>
 
           <ul style={listStyle}>
             <li style={listItemStyle}>
@@ -314,20 +287,23 @@ const PartnerPage = () => {
               </span>
             </li>
           </ul>
-        </div>
-        <div style={sectionCardStyle}>
-          <center>
-            <h2 id="partnership-heading" className="mp-partnership__title">
+        </details>
+        <details
+          style={sectionCardStyle}
+          className="partner-disclosure"
+          aria-labelledby="responsibilities-heading"
+        >
+          <summary className="partner-disclosure__summary partner-disclosure__summary--card">
+            <h2 id="responsibilities-heading" className="mp-partnership__title">
               Partnership Responsibilities
             </h2>
-
-            <h6>
-              <strong>
-                Your role is simple: keep packages safe and make them available
-                for pickup.
-              </strong>
-            </h6>
-          </center>
+          </summary>
+          <p className="partner-responsibilities__intro">
+            <strong>
+              Your role is simple: keep packages safe and make them available
+              for pickup.
+            </strong>
+          </p>
           <ul style={listStyle}>
             <li style={listItemStyle}>
               <span style={markerStyle} aria-hidden="true">
@@ -383,67 +359,7 @@ const PartnerPage = () => {
               </span>
             </li>
           </ul>
-        </div>
-
-        <div style={sectionCardStyle}>
-          <center>
-            <h2 id="partnership-heading" className="mp-partnership__title">
-              Ready to Become a Partner?
-            </h2>
-          </center>
-          <h5>Applying takes just a few minutes.</h5>
-          <ol
-            style={{
-              margin: 0,
-              paddingLeft: 20,
-              lineHeight: 2,
-              fontSize: 15,
-            }}
-          >
-            <li>
-              <strong>Submit your application</strong> — tell us about your
-              business and location.
-            </li>
-            <li>
-              <strong>We review</strong> your application and reach out to you.
-            </li>
-            <li>
-              <strong>Get approved</strong> — once approved, your location goes
-              live on our site.
-            </li>
-            <li>
-              <strong>Start receiving packages</strong> — check deliveries in
-            </li>
-            <li>
-              <strong>Get paid</strong> — earn payouts every month.
-            </li>
-          </ol>
-
-          <div style={{ marginTop: 24 }}>
-            <center>
-              <Link
-                to="/partner/register"
-                style={{
-                  display: "inline-block",
-                  background: "#1557d6",
-                  color: "#fff",
-                  padding: "14px 26px",
-                  borderRadius: 999,
-                  fontWeight: 700,
-                  fontSize: 15,
-                  textDecoration: "none",
-                  boxShadow: "0 4px 14px rgba(21, 87, 214, 0.35)",
-                  transition: "transform 0.15s ease, background 0.2s ease",
-                }}
-              >
-                Apply to become a partner →
-              </Link>
-              <br />
-              <br />
-              <strong>No upfront fee to apply.</strong>
-            </center>
-          </div>
-        </div>
+        </details>
 
         <section className="mp-faq" aria-labelledby="faq-heading">
           <div className="mp-faq__label">Partner FAQ</div>
@@ -484,18 +400,54 @@ const PartnerPage = () => {
                 a: "Locations are reviewed before approval.",
               },
             ].map((item) => (
-              <div className="mp-faq__item" key={item.q}>
-                <p className="mp-faq__q">
+              <details className="mp-faq__item" key={item.q}>
+                <summary className="mp-faq__q">
                   <span className="mp-faq__q-icon">Q.</span>
-                  {item.q}
-                </p>
+                  <span>{item.q}</span>
+                </summary>
                 <p className="mp-faq__a">{item.a}</p>
-              </div>
+              </details>
             ))}
           </div>
         </section>
 
-        <div style={sectionCardStyle}>
+        <div className="partner-ready" style={sectionCardStyle}>
+          <div className="partner-ready__heading">
+            <span>Next step</span>
+            <h2 id="ready-heading" className="mp-partnership__title">
+              Ready to Become a Partner?
+            </h2>
+            <p>Applying takes just a few minutes.</p>
+          </div>
+          <ol className="partner-ready__steps">
+            <li>
+              <strong>Submit your application</strong> — tell us about your
+              business and location.
+            </li>
+            <li>
+              <strong>We review</strong> your application and reach out to you.
+            </li>
+            <li>
+              <strong>Get approved</strong> — once approved, your location goes
+              live on our site.
+            </li>
+            <li>
+              <strong>Start receiving packages</strong> — check deliveries in
+            </li>
+            <li>
+              <strong>Get paid</strong> — earn payouts every month.
+            </li>
+          </ol>
+
+          <div className="partner-ready__action">
+            <Link className="partner-ready__button" to="/partner/register">
+              Apply to become a partner →
+            </Link>
+            {/* <strong>No cost to apply.</strong> */}
+          </div>
+        </div>
+
+        <div className="partner-contact-card" style={sectionCardStyle}>
           <h3 style={sectionHeadingStyle}>Have questions?</h3>
           <p style={{ lineHeight: 1.75, margin: 0 }}>
             We are happy to walk you through the program. Send us a message

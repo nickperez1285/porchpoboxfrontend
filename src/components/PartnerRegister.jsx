@@ -207,8 +207,8 @@ const PartnerRegister = () => {
         title="Become a partner"
         subtitle={
           signedInUser
-            ? "You're signed in with Google. Complete your business details to apply."
-            : "Tell us about your business. We will review your application before you can sign in."
+            ? "You're signed in with Google. Complete your details to apply."
+            : "Apply here to become a Porch P.O. Box partner! Sign up is free and takes just a few minutes. Once approved, you'll be able to start  receiveing  packages for your community."
         }
       >
       {!authReady ? (
@@ -227,17 +227,17 @@ const PartnerRegister = () => {
             paddingBottom: 8,
           }}
         >
-          Business Details
+Partner Registration
         </div>
         <RegField
           id="vendor-business"
-          label="Business or Apartment name"
+          label="Name of Business , Apartment,  or General Location "
           type="text"
           value={businessName}
           onChange={(e) => setBusinessName(e.target.value)}
           required
           autoComplete="organization"
-          placeholder="Your business or apartment name"
+          placeholder="Name you want to appear on the Porch P.O. Box app"
         />
         <div className="reg-field-container">
           <label htmlFor="vendor-phone" className="reg-field-label">
@@ -331,7 +331,7 @@ const PartnerRegister = () => {
             paddingBottom: 8,
           }}
         >
-          Physical Location
+          Physical Location Where You Can Accept Packages 
         </div>
         <RegField
           id="vendor-street"

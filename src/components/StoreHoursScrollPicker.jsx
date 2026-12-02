@@ -208,7 +208,7 @@ const StoreHoursScrollPicker = ({ value, onChange, id }) => {
       <center>
         <p className="reg-section-label" style={{ marginTop: 16 }}>
           Hours of Operation
-          <br /> (When can customers pick up deliveries?)
+          <br /> (Time when can customers pick up deliveries from you )
         </p>
       </center>
       <div

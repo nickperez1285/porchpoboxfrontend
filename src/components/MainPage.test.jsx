@@ -80,19 +80,17 @@ describe("MainPage", () => {
       await screen.findByText(/NEVER MISS A PACKAGE/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        /Secure package delivery through trusted local community partners/,
-      ),
+      screen.getByText(/Ship to a trusted local partner/i),
     ).toBeInTheDocument();
   });
 
   it("renders hero action links", async () => {
     renderMainPage();
     expect(
-      await screen.findByText("Find a PorchPObox"),
+      await screen.findByRole("button", { name: /find a location/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getAllByText("Become a Partner").length,
+      screen.getAllByText("Become paid partner").length,
     ).toBeGreaterThan(0);
   });
 
@@ -168,46 +166,44 @@ describe("MainPage", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows Trial card label for trial user", async () => {
+  it("shows active membership access for trial user", async () => {
     renderMainPage({ user: { uid: "u1" }, userStatus: "trial" });
-    expect(await screen.findByText("Trial")).toBeInTheDocument();
-    expect(screen.getByText(/in trial status/)).toBeInTheDocument();
-    expect(screen.queryByText("Member access")).not.toBeInTheDocument();
+    expect(await screen.findByText("Your membership is active")).toBeInTheDocument();
   });
 
-  it("shows Member access card label for active user", async () => {
+  it("shows active membership for active user", async () => {
     renderMainPage({ user: { uid: "u1" }, userStatus: "active" });
-    expect(await screen.findByText("Member access")).toBeInTheDocument();
-    expect(screen.getByText(/Your subscription is active/)).toBeInTheDocument();
+    expect(await screen.findByText("Your membership is active")).toBeInTheDocument();
+    expect(screen.getByText(/No packages waiting for pickup/i)).toBeInTheDocument();
   });
 
-  it("shows Subscription plans / Sign up for non-logged-in user", async () => {
+  it("shows plan pricing for non-logged-in user", async () => {
     renderMainPage();
-    expect(await screen.findByText("Subscription plans")).toBeInTheDocument();
+    expect(await screen.findByText("From $20/month")).toBeInTheDocument();
     expect(screen.getByText("From $20/month")).toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("button", { name: /compare plan options/i }),
+      screen.getByRole("button", { name: /compare options/i }),
     );
     expect(await screen.findByText("OneTimeProduct")).toBeInTheDocument();
   });
 
   it("plans area collapses and links to the plans page", async () => {
     renderMainPage();
-    await screen.findByText("Subscription plans");
+    await screen.findByText("From $20/month");
 
     expect(screen.queryByText("OneTimeProduct")).not.toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("button", { name: /compare plan options/i }),
+      screen.getByRole("button", { name: /compare options/i }),
     );
     expect(await screen.findByText("OneTimeProduct")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /hide plan options/i }));
+    fireEvent.click(screen.getByRole("button", { name: /hide options/i }));
     expect(screen.queryByText("OneTimeProduct")).not.toBeInTheDocument();
 
     const plansLink = screen.getByRole("link", {
-      name: /choose your plan/i,
+      name: /choose a plan/i,
     });
     expect(plansLink).toHaveAttribute("href", "/plans");
   });
@@ -250,14 +246,14 @@ describe("MainPage", () => {
     renderMainPage({ user: { uid: "u1" }, userStatus: "active" });
 
     const manageLink = await screen.findByRole("link", {
-      name: /manage your deliveries/i,
+      name: /go to profile/i,
     });
     expect(manageLink).toHaveAttribute("href", "/profile");
   });
 
   it("renders referral banner", async () => {
     renderMainPage();
-    expect(await screen.findByText("Submit a referral →")).toBeInTheDocument();
+    expect(await screen.findByText("Submit a referral")).toBeInTheDocument();
   });
 
   it("renders map when markers are available", async () => {

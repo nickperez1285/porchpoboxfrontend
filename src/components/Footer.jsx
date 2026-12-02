@@ -21,9 +21,9 @@ const Footer = () => {
               />
               <span>Porch P.O. Box</span>
             </Link>
-            <span>Secure. Local. Convenient.</span>
+            <span className="mp-footer-tagline">Secure. Local. Convenient.</span>
             <a
-              href="https://www.facebook.com/profile.php?id=61593214381152"
+              href="https://www.facebook.com/porchpobox"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Porch P.O. Box on Facebook"

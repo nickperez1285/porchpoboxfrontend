@@ -1,0 +1,24 @@
+import React from "react";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import Footer from "./Footer";
+
+describe("Footer", () => {
+  it("links the Facebook button to the public Porch P.O. Box page", () => {
+    render(
+      <MemoryRouter>
+        <Footer />
+      </MemoryRouter>,
+    );
+
+    const facebookLink = screen.getByRole("link", {
+      name: "Porch P.O. Box on Facebook",
+    });
+
+    expect(facebookLink).toHaveAttribute(
+      "href",
+      "https://www.facebook.com/porchpobox",
+    );
+    expect(facebookLink).toHaveAttribute("target", "_blank");
+  });
+});
