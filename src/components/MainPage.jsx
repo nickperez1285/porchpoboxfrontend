@@ -462,6 +462,9 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
               >
                 Find a location
               </button>
+              <Link className="mp-btn mp-btn--outline-green" to="/register">
+                Sign up now and get your first delivery free
+              </Link>
               <Link className="mp-btn mp-btn--outline-green" to="/plans">
                 See pricing
               </Link>
