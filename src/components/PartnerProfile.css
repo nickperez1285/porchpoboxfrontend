@@ -52,6 +52,35 @@
   background: #fff;
 }
 
+.partner-card__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #eee;
+}
+
+.partner-edit-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  min-height: 38px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #121212;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.partner-edit-link:hover {
+  background: #1557d6;
+  transform: translateY(-1px);
+}
+
 .partner-card__header {
   display: flex;
   justify-content: space-between;

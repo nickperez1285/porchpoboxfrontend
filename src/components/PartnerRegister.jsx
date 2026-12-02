@@ -38,6 +38,8 @@ const PartnerRegister = () => {
   const [showPhoneInfo, setShowPhoneInfo] = useState(false);
   const [signedInUser, setSignedInUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
+  const [passwordTouched, setPasswordTouched] = useState(false);
+  const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -70,6 +72,25 @@ const PartnerRegister = () => {
       return "ZIP code must be exactly 5 digits.";
     return "";
   };
+
+  const passwordMissingRequirements = [
+    password.length < 8 ? "at least 8 characters" : "",
+    !/[A-Z]/.test(password) ? "an uppercase letter" : "",
+    !/[a-z]/.test(password) ? "a lowercase letter" : "",
+    !/[0-9]/.test(password) ? "a number" : "",
+    !/[^A-Za-z0-9]/.test(password) ? "a symbol" : "",
+  ].filter(Boolean);
+
+  const showPasswordError =
+    !signedInUser &&
+    passwordTouched &&
+    password.length > 0 &&
+    passwordMissingRequirements.length > 0;
+  const showConfirmPasswordError =
+    !signedInUser &&
+    confirmPasswordTouched &&
+    confirmPassword.length > 0 &&
+    password !== confirmPassword;
 
   const handleRegister = async (e) => {
     e.preventDefault();
@@ -208,7 +229,12 @@ const PartnerRegister = () => {
         subtitle={
           signedInUser
             ? "You're signed in with Google. Complete your details to apply."
-            : "Apply here to become a Porch P.O. Box partner! Sign up is free and takes just a few minutes. Once approved, you'll be able to start  receiveing  packages for your community."
+            : (
+  <>
+    Apply here to become a Porch P.O. Box partner! Sign up is free and takes just a few minutes. Once approved, you'll be able to start receiving packages for your community.More details {" "}
+    <Link to="/how-it-works">  here</Link>
+  </>
+)
         }
       >
       {!authReady ? (
@@ -227,7 +253,7 @@ const PartnerRegister = () => {
             paddingBottom: 8,
           }}
         >
-Partner Registration
+{/* Partner Registration */}
         </div>
         <RegField
           id="vendor-business"
@@ -237,7 +263,7 @@ Partner Registration
           onChange={(e) => setBusinessName(e.target.value)}
           required
           autoComplete="organization"
-          placeholder="Name you want to appear on the Porch P.O. Box app"
+          placeholder="Name you want the community you serve to identify you by "
         />
         <div className="reg-field-container">
           <label htmlFor="vendor-phone" className="reg-field-label">
@@ -480,19 +506,35 @@ Partner Registration
           label="Password"
           type="password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            setPasswordTouched(true);
+          }}
           required
           autoComplete="new-password"
         />
+        {showPasswordError && (
+          <div className="password-live-error" role="alert">
+            Password needs {passwordMissingRequirements.join(", ")}.
+          </div>
+        )}
         <RegField
           id="vendor-confirm-password"
           label="Confirm password"
           type="password"
           value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
+          onChange={(e) => {
+            setConfirmPassword(e.target.value);
+            setConfirmPasswordTouched(true);
+          }}
           required
           autoComplete="new-password"
         />
+        {showConfirmPasswordError && (
+          <div className="password-live-error" role="alert">
+            Passwords do not match.
+          </div>
+        )}
 
         <p
           style={{

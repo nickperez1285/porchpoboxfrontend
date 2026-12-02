@@ -83,6 +83,11 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
     "/vendor/login",
     "/admin/login",
   ].includes(location.pathname);
+  const isPartnerLandingPage = ["/become-a-partner", "/partner"].includes(
+    location.pathname,
+  );
+  const loginPath = isPartnerLandingPage ? "/partner/login" : "/login";
+  const signupPath = isPartnerLandingPage ? "/partner/register" : "/register";
   const primaryLink = {
     to: user ? (partnerProfile ? "/partner" : "/profile") : "/login",
     label: user
@@ -152,10 +157,10 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
               </>
             ) : (
               <>
-                <Link to="/login" className="header-link">
+                <Link to={loginPath} className="header-link">
                   Login
                 </Link>
-                <Link to="/register" className="header-signup-btn">
+                <Link to={signupPath} className="header-signup-btn">
                   Sign Up
                 </Link>
               </>
@@ -342,7 +347,7 @@ function App() {
             }
           />
           <Route path="/partner/:partnerId" element={<PartnerInfoPage />} />
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<Login title="Customer Login" />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/register" element={<Register />} />
           <Route

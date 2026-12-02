@@ -177,6 +177,15 @@ const PartnerProfile = ({ user, partnerProfile }) => {
               {user.email || partnerProfile.email || "Not available"}
             </div>
           </div>
+          <div className="partner-card__footer">
+            <Link
+              className="partner-edit-link"
+              to="/partner/profile/edit"
+              aria-label="Edit business information"
+            >
+              Edit
+            </Link>
+          </div>
         </div>
 
         <div className="partner-card">
@@ -540,7 +549,6 @@ const PartnerProfile = ({ user, partnerProfile }) => {
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
             <Link to="/partner">Partner Portal</Link>
-            <Link to="/partner/profile/edit">Edit</Link>
             <button type="button" onClick={handleLogout}>
               Logout
             </button>
