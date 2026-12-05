@@ -18,6 +18,23 @@ This repo is not the source of truth for the production backend.
 - Production backend repo: `nickperez1285/poboxbackend`
 - Production backend URL: configured through `REACT_APP_API_URL`
 
+## Local Development Isolation
+
+Local development uses the Firebase Auth and Firestore emulators with the
+`demo-porchpobox-dev` project. It does not read or write production Firebase
+data.
+
+1. In one terminal, run `npm run emulators`.
+2. In another terminal, run `npm start`.
+3. Start the local backend separately with `npm run start:local` from the
+   `poboxbackend` repository. It also connects to the local emulators and only
+   reads optional local secrets from `backend/.env.local`.
+
+The emulator UI is available at `http://127.0.0.1:4000`. Firebase emulators
+require Java. Do not put production credentials in local environment files.
+Production deployments are handled by Vercel's Git integration; local file
+changes do not publish to production.
+
 ## Important Client Env Vars
 
 - `REACT_APP_API_URL`

@@ -5,6 +5,8 @@ import Login from "./Login";
 import { onAuthStateChanged, signInWithEmailAndPassword } from "firebase/auth";
 import { getDoc } from "firebase/firestore";
 
+const originalFetch = global.fetch;
+
 // Mock Firebase
 jest.mock("../firebase", () => ({
   auth: {},
@@ -37,13 +39,49 @@ describe("Login Component", () => {
     onAuthStateChanged.mockReturnValue(jest.fn());
   });
 
+  afterEach(() => {
+    if (originalFetch) {
+      global.fetch = originalFetch;
+    } else {
+      delete global.fetch;
+    }
+  });
+
   it("redirects partners to /partner after successful login", async () => {
     signInWithEmailAndPassword.mockResolvedValue({
       user: { uid: "partner-123", email: "partner@example.com" },
     });
-    // Mock getDoc to return exists: true for the partners collection check
-    getDoc.mockResolvedValue({
-      exists: () => true,
+    getDoc
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({ exists: () => true });
+
+    render(
+      <Router>
+        <Login title="Partner Login" redirectTo="/partner" />
+      </Router>,
+    );
+
+    fireEvent.change(screen.getByLabelText(/Email Address/i), {
+      target: { value: "partner@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/Password/i), {
+      target: { value: "password123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^Sign in$/i }));
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/partner");
+    });
+  });
+
+  it("shows a partner login hint when a partner uses customer login", async () => {
+    signInWithEmailAndPassword.mockRejectedValue({
+      code: "auth/invalid-credential",
+      message: "Invalid credential",
+    });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ accountType: "partner" }),
     });
 
     render(
@@ -60,9 +98,42 @@ describe("Login Component", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /^Sign in$/i }));
 
-    await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith("/partner");
+    expect(
+      await screen.findByText(
+        "This email belongs to a partner account. Please use Partner Login.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a customer login hint when a customer uses partner login", async () => {
+    signInWithEmailAndPassword.mockRejectedValue({
+      code: "auth/invalid-credential",
+      message: "Invalid credential",
     });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ accountType: "customer" }),
+    });
+
+    render(
+      <Router>
+        <Login title="Partner Login" redirectTo="/partner" />
+      </Router>,
+    );
+
+    fireEvent.change(screen.getByLabelText(/Email Address/i), {
+      target: { value: "customer@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/Password/i), {
+      target: { value: "password123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^Sign in$/i }));
+
+    expect(
+      await screen.findByText(
+        "This email belongs to a customer account. Please use Customer Login.",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("redirects standard users to /profile after successful login", async () => {

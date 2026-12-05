@@ -15,7 +15,7 @@ import {
 } from "firebase/firestore";
 import { db } from "../firebase";
 
-const PAYOUT_RATE = 10;
+const PAYOUT_RATE = 20;
 
 const AdminPayoutsPage = () => {
   const [partners, setPartners] = useState([]);
@@ -124,6 +124,7 @@ const AdminPayoutsPage = () => {
             month: currentMonth,
             amount,
             subscriberCount: subscriberCounts[p.id] || 0,
+            payoutRate: PAYOUT_RATE,
             status: "pending",
             createdAt: serverTimestamp(),
           });
@@ -518,6 +519,7 @@ const AdminPayoutsPage = () => {
                             month: currentMonth,
                             amount: defaultAmount,
                             subscriberCount: subCount,
+                            payoutRate: PAYOUT_RATE,
                             status: "pending",
                             createdAt: serverTimestamp(),
                           },
@@ -589,7 +591,8 @@ const AdminPayoutsPage = () => {
                           style={{ fontSize: 12, color: "#667085", marginTop: 2 }}
                         >
                           {p.subscriberCount} subscriber
-                          {p.subscriberCount !== 1 ? "s" : ""} × $10
+                          {p.subscriberCount !== 1 ? "s" : ""} × $
+                          {p.payoutRate ?? 10}
                         </div>
                       </div>
                       <div

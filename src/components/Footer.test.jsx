@@ -21,4 +21,17 @@ describe("Footer", () => {
     );
     expect(facebookLink).toHaveAttribute("target", "_blank");
   });
+
+  it("links Help to the contact form", () => {
+    render(
+      <MemoryRouter>
+        <Footer />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("link", { name: "Help" })).toHaveAttribute(
+      "href",
+      "/contact",
+    );
+  });
 });

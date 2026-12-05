@@ -13,6 +13,30 @@ import { doc, getDoc } from "firebase/firestore";
 import { RegPage, RegField, RegAlert } from "./RegFormPrimitives";
 import Seo from "./Seo";
 import { resolvePartnerLogin } from "../utils/partnerLogin";
+import { getApiUrl } from "../config/api";
+
+const getAccountTypeMismatchMessage = (accountType) => {
+  if (accountType === "partner") {
+    return "This email belongs to a partner account. Please use Partner Login.";
+  }
+  if (accountType === "customer") {
+    return "This email belongs to a customer account. Please use Customer Login.";
+  }
+  return "";
+};
+
+const checkAccountTypeByEmail = async (email) => {
+  const response = await fetch(getApiUrl("/api/notifications/login-account-type"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: email.trim().toLowerCase() }),
+  });
+  if (!response.ok) {
+    throw new Error(`Account type lookup failed with status ${response.status}`);
+  }
+  const data = await response.json();
+  return data.accountType;
+};
 
 const Login = ({ title = "Login", redirectTo = "/profile" }) => {
   const navigate = useNavigate();
@@ -41,6 +65,13 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
       );
 
       if (isPartnerLogin) {
+        const customerDoc = await getDoc(doc(db, "users", credential.user.uid));
+        if (customerDoc.exists()) {
+          await signOut(auth);
+          setError(getAccountTypeMismatchMessage("customer"));
+          return;
+        }
+
         const result = await resolvePartnerLogin(credential.user);
         if (result.action === "error") {
           setError(result.message);
@@ -53,11 +84,30 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
 
       const vendorDoc = await getDoc(doc(db, "partners", credential.user.uid));
       if (vendorDoc.exists()) {
-        navigate("/partner");
+        await signOut(auth);
+        setError(getAccountTypeMismatchMessage("partner"));
         return;
       }
       navigate(redirectTo);
     } catch (err) {
+      if (
+        ["auth/invalid-credential", "auth/user-not-found", "auth/wrong-password"].includes(
+          err.code,
+        )
+      ) {
+        try {
+          const accountType = await checkAccountTypeByEmail(email);
+          const isWrongAccountType =
+            (isPartnerLogin && accountType === "customer") ||
+            (!isPartnerLogin && accountType === "partner");
+          if (isWrongAccountType) {
+            setError(getAccountTypeMismatchMessage(accountType));
+            return;
+          }
+        } catch (lookupError) {
+          console.error("Could not check login account type:", lookupError);
+        }
+      }
       setError(err.message);
     } finally {
       setLoading(false);
@@ -73,6 +123,13 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
       const result = await signInWithPopup(auth, provider);
 
       if (isPartnerLogin) {
+        const customerDoc = await getDoc(doc(db, "users", result.user.uid));
+        if (customerDoc.exists()) {
+          await signOut(auth);
+          setError(getAccountTypeMismatchMessage("customer"));
+          return;
+        }
+
         const partnerResult = await resolvePartnerLogin(result.user);
         if (partnerResult.action === "error") {
           setError(partnerResult.message);
@@ -85,7 +142,8 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
 
       const vendorDoc = await getDoc(doc(db, "partners", result.user.uid));
       if (vendorDoc.exists()) {
-        navigate("/partner");
+        await signOut(auth);
+        setError(getAccountTypeMismatchMessage("partner"));
         return;
       }
 

@@ -9,19 +9,19 @@ const PLAN_CONFIG = [
   {
     id: "monthly",
     label: "1 Month",
-    price: "$20",
+    price: "$30",
     description: "Monthly  package receiving",
   },
   {
     id: "semiannual",
     label: "6 Months",
-    price: "$100",
+    price: "$150",
     description: "Longer coverage with one month included",
   },
   {
     id: "yearly",
     label: "1 Year",
-    price: "$200",
+    price: "$300",
     description: "Best value for year-round deliveries",
   },
 ];

@@ -865,7 +865,7 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
             !partnerProfile && (
               <div className="mp-strip">
                 <div>
-                  <h3 className="mp-strip__title">From $20/month</h3>
+                  <h3 className="mp-strip__title">From $30/month</h3>
                   <p className="mp-strip__text">
                     Unlimited receiving. No contracts. Cancel anytime.
                   </p>
@@ -902,7 +902,7 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
           <div className="mp-more__card">
             <h2 className="mp-more__title">For local businesses</h2>
             <p className="mp-more__text">
-              Use space you already have, bring in neighbors, and earn $10 for
+              Use space you already have, bring in neighbors, and earn $20 for
               every subscriber you refer.
             </p>
             <Link className="mp-btn mp-btn--green" to="/become-a-partner">

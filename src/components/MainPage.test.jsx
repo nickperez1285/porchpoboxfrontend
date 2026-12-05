@@ -179,8 +179,8 @@ describe("MainPage", () => {
 
   it("shows plan pricing for non-logged-in user", async () => {
     renderMainPage();
-    expect(await screen.findByText("From $20/month")).toBeInTheDocument();
-    expect(screen.getByText("From $20/month")).toBeInTheDocument();
+    expect(await screen.findByText("From $30/month")).toBeInTheDocument();
+    expect(screen.getByText("From $30/month")).toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole("button", { name: /compare options/i }),
@@ -190,7 +190,7 @@ describe("MainPage", () => {
 
   it("plans area collapses and links to the plans page", async () => {
     renderMainPage();
-    await screen.findByText("From $20/month");
+    await screen.findByText("From $30/month");
 
     expect(screen.queryByText("OneTimeProduct")).not.toBeInTheDocument();
 

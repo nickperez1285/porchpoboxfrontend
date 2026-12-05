@@ -112,16 +112,16 @@ const PartnerPage = () => {
           </summary>
           <div>
             <p className="mp-earnings__sub">
-              You earn $10/person/month for every subscriber that uses your
+              You earn $20/person/month for every subscriber that uses your
               location. Here's what that could look like for your location each
               month.
             </p>
             <div className="mp-earnings__grid">
               {[
-                { count: "10", amount: "$100", highlight: false },
-                { count: "25", amount: "$250", highlight: false },
-                { count: "50", amount: "$500", highlight: true },
-                { count: "100", amount: "$1,000", highlight: false },
+                { count: "10", amount: "$200", highlight: false },
+                { count: "25", amount: "$500", highlight: false },
+                { count: "50", amount: "$1,000", highlight: true },
+                { count: "100", amount: "$2,000", highlight: false },
               ].map((tier) => (
                 <div
                   className={`mp-earnings__tier${

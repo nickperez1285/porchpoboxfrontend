@@ -95,9 +95,9 @@ describe("SubscriptionSettings", () => {
   it("renders plan prices", async () => {
     global.fetch = jest.fn().mockResolvedValueOnce(configResponse);
     renderSettings({});
-    expect(await screen.findByText("$20")).toBeInTheDocument();
-    expect(screen.getByText("$100")).toBeInTheDocument();
-    expect(screen.getByText("$200")).toBeInTheDocument();
+    expect(await screen.findByText("$30")).toBeInTheDocument();
+    expect(screen.getByText("$150")).toBeInTheDocument();
+    expect(screen.getByText("$300")).toBeInTheDocument();
   });
 
   it("renders plan descriptions", async () => {

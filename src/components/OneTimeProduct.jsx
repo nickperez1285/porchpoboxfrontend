@@ -9,19 +9,19 @@ const PLAN_CONFIG = [
   {
     id: "monthly",
     label: "1 Month",
-    price: "$20",
+    price: "$30",
     description: " Get service  for 30 days",
   },
   {
     id: "semiannual",
     label: "6 Months",
-    price: "$100",
+    price: "$150",
     description: "Pay for 5 months and get a 6 month free",
   },
   {
     id: "yearly",
     label: "1 Year",
-    price: "$200",
+    price: "$300",
     description:
       "Pay for 10 months and get 2 months FREE for a full year of  access! ",
   },

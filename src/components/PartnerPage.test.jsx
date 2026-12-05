@@ -44,4 +44,19 @@ describe("PartnerPage", () => {
       screen.getByText(/Check in packages promptly/i),
     ).toBeInTheDocument();
   });
+
+  it("shows partner earnings at the updated per-subscriber rate", () => {
+    render(
+      <MemoryRouter>
+        <PartnerPage />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByText("HOW MUCH CAN YOU EARN?"));
+
+    expect(
+      screen.getByText(/\$20\/person\/month for every subscriber/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText("$2,000")).toBeInTheDocument();
+  });
 });

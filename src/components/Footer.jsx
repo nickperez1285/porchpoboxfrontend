@@ -57,6 +57,9 @@ const Footer = () => {
               <li>
                 <Link to="/register">Sign Up</Link>
               </li>
+              <li>
+                <Link to="/contact">Help</Link>
+              </li>
             </ul>
           </div>
 

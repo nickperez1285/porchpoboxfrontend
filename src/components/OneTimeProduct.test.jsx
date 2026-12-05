@@ -73,7 +73,9 @@ describe("OneTimeProduct (ProductList)", () => {
     expect(screen.getByText("1 Month")).toBeInTheDocument();
     expect(screen.getByText("6 Months")).toBeInTheDocument();
     expect(screen.getByText("1 Year")).toBeInTheDocument();
-    expect(screen.getByText("$20")).toBeInTheDocument();
+    expect(screen.getByText("$30")).toBeInTheDocument();
+    expect(screen.getByText("$150")).toBeInTheDocument();
+    expect(screen.getByText("$300")).toBeInTheDocument();
   });
 
   it("shows an error when pricing config is empty", async () => {

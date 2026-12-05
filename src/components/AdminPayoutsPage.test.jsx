@@ -74,7 +74,12 @@ describe("AdminPayoutsPage", () => {
     await waitFor(() => {
       expect(addDoc).toHaveBeenCalledWith(
         expect.stringContaining("partners/p1/payouts"),
-        expect.objectContaining({ status: "pending", subscriberCount: 5 })
+        expect.objectContaining({
+          amount: 100,
+          payoutRate: 20,
+          status: "pending",
+          subscriberCount: 5,
+        })
       );
     });
   });
