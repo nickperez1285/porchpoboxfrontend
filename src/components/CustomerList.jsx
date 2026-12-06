@@ -286,30 +286,76 @@ const CustomerList = ({
         <span style={{ padding: "7px 11px", borderRadius: 999, background: "#f2f5f9", color: "#475467", fontSize: 12, fontWeight: 700 }}>{users.length} {users.length === 1 ? "customer" : "customers"} with packages</span>
       </div>
 
-      <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
-        <button type="button" onClick={() => setSortBy("name")} style={{ padding: "8px 13px", fontSize: 12, fontWeight: 600, borderRadius: 9, border: "1px solid #d0d5dd", cursor: "pointer", background: sortBy === "name" ? "#172033" : "#fff", color: sortBy === "name" ? "#fff" : "#344054" }}>Sort by Name</button>
-        <button type="button" onClick={() => setSortBy("packageCount")} style={{ padding: "8px 13px", fontSize: 12, fontWeight: 600, borderRadius: 9, border: "1px solid #d0d5dd", cursor: "pointer", background: sortBy === "packageCount" ? "#172033" : "#fff", color: sortBy === "packageCount" ? "#fff" : "#344054" }}>Sort by Packages</button>
-      </div>
-      <button
-        type="button"
-        onClick={() => handleDeliverSelected()}
-        disabled={selectedUserIds.length === 0 || deliveringUserId}
+      <div
         style={{
-          padding: "10px 16px",
-          background: selectedUserIds.length === 0 ? "#e4e7ec" : "#1557d6",
-          color: selectedUserIds.length === 0 ? "#667085" : "white",
-          border: "none",
-          borderRadius: 9,
-          fontWeight: 700,
-          fontSize: 12,
-          cursor: selectedUserIds.length === 0 ? "not-allowed" : "pointer",
+          display: "flex",
+          flexWrap: "nowrap",
+          alignItems: "center",
+          gap: 8,
           marginBottom: 16,
+          overflowX: "auto",
+          WebkitOverflowScrolling: "touch",
+          paddingBottom: 2,
         }}
       >
-        {deliveringUserId
-          ? "Delivering..."
-          : `Mark Selected as Delivered (${selectedUserIds.length})`}
-      </button>
+        <button
+          type="button"
+          onClick={() => setSortBy("name")}
+          style={{
+            flex: "0 0 auto",
+            whiteSpace: "nowrap",
+            padding: "10px 16px",
+            fontSize: 13,
+            fontWeight: 700,
+            borderRadius: 10,
+            border: "1px solid #d0d5dd",
+            cursor: "pointer",
+            background: sortBy === "name" ? "#172033" : "#fff",
+            color: sortBy === "name" ? "#fff" : "#344054",
+          }}
+        >
+          Sort by Name
+        </button>
+        <button
+          type="button"
+          onClick={() => setSortBy("packageCount")}
+          style={{
+            flex: "0 0 auto",
+            whiteSpace: "nowrap",
+            padding: "10px 16px",
+            fontSize: 13,
+            fontWeight: 700,
+            borderRadius: 10,
+            border: "1px solid #d0d5dd",
+            cursor: "pointer",
+            background: sortBy === "packageCount" ? "#172033" : "#fff",
+            color: sortBy === "packageCount" ? "#fff" : "#344054",
+          }}
+        >
+          Sort by Packages
+        </button>
+        <button
+          type="button"
+          onClick={() => handleDeliverSelected()}
+          disabled={selectedUserIds.length === 0 || deliveringUserId}
+          style={{
+            flex: "0 0 auto",
+            whiteSpace: "nowrap",
+            padding: "10px 16px",
+            background: selectedUserIds.length === 0 ? "#e4e7ec" : "#1557d6",
+            color: selectedUserIds.length === 0 ? "#667085" : "white",
+            border: "none",
+            borderRadius: 10,
+            fontWeight: 700,
+            fontSize: 13,
+            cursor: selectedUserIds.length === 0 ? "not-allowed" : "pointer",
+          }}
+        >
+          {deliveringUserId
+            ? "Delivering..."
+            : `Mark Selected as Delivered (${selectedUserIds.length})`}
+        </button>
+      </div>
 
       <PartnerStatusLegend />
 
