@@ -12,6 +12,7 @@ import { doc, getDoc } from "firebase/firestore";
 import MainPage from "./components/MainPage";
 import Login from "./components/Login";
 import Register from "./components/Register";
+import AccountAccess from "./components/AccountAccess";
 import Contact from "./components/Contact";
 import ForgotPassword from "./components/ForgotPassword";
 import UserTermsPage from "./components/UserTermsPage";
@@ -112,6 +113,7 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
 
   const location = useLocation();
   const hideAuthLinks = [
+    "/account",
     "/login",
     "/partner/login",
     "/vendor/login",
@@ -121,10 +123,10 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
     location.pathname.startsWith("/partner") ||
     location.pathname.startsWith("/vendor") ||
     location.pathname === "/become-a-partner";
-  const loginPath = isPartnerArea ? "/partner/login" : "/login";
-  const signupPath = isPartnerArea ? "/partner/register" : "/register";
-  const alternateLoginPath = isPartnerArea ? "/login" : "/partner/login";
-  const alternateLoginLabel = isPartnerArea ? "Customer Login" : "Partner Login";
+  const loginPath = "/account";
+  const signupPath = isPartnerArea ? "/account?mode=signup&role=partner" : "/account?mode=signup&role=customer";
+  const alternateLoginPath = "/account";
+  const alternateLoginLabel = "Sign in";
   const primaryLink = {
     to: user ? (partnerProfile ? "/partner" : "/profile") : "/login",
     label: user
@@ -292,13 +294,14 @@ function App() {
         >
         <Routes>
           <Route path="/vendor" element={<Navigate to="/partner" replace />} />
+          <Route path="/account" element={<AccountAccess />} />
           <Route
             path="/vendor/login"
-            element={<Navigate to="/partner/login" replace />}
+            element={<Navigate to="/account" replace />}
           />
           <Route
             path="/vendor/register"
-            element={<Navigate to="/partner/register" replace />}
+            element={<Navigate to="/account?mode=signup&role=partner" replace />}
           />
           <Route
             path="/vendor/pending"
@@ -330,7 +333,7 @@ function App() {
             path="/partner/login"
             element={<Login title="Partner Login" redirectTo="/partner" />}
           />
-          <Route path="/partner/register" element={<PartnerRegister />} />
+          <Route path="/partner/register" element={<Navigate to="/account?mode=signup&role=partner" replace />} />
           <Route
             path="/partner/pending"
             element={<PartnerRegistrationPending />}
@@ -383,9 +386,9 @@ function App() {
             }
           />
           <Route path="/partner/:partnerId" element={<PartnerInfoPage />} />
-          <Route path="/login" element={<Login title="Customer Login" />} />
+          <Route path="/login" element={<Navigate to="/account" replace />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/register" element={<Navigate to="/account?mode=signup&role=customer" replace />} />
           <Route
             path="/profile"
             element={
