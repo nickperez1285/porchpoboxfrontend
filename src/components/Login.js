@@ -40,7 +40,6 @@ const checkAccountTypeByEmail = async (email) => {
 
 const Login = ({ title = "Login", redirectTo = "/profile" }) => {
   const navigate = useNavigate();
-  const isPartnerLogin = false;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -85,25 +84,11 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
       await signOut(auth);
       setError("We couldn't find a Porch P.O. Box account for this email. Create an account below to get started.");
     } catch (err) {
-      if (
-        ["auth/invalid-credential", "auth/user-not-found", "auth/wrong-password"].includes(
-          err.code,
-        )
-      ) {
-        try {
-          const accountType = await checkAccountTypeByEmail(email);
-          const isWrongAccountType =
-            (isPartnerLogin && accountType === "customer") ||
-            (!isPartnerLogin && accountType === "partner");
-          if (isWrongAccountType) {
-            setError(getAccountTypeMismatchMessage(accountType));
-            return;
-          }
-        } catch (lookupError) {
-          console.error("Could not check login account type:", lookupError);
-        }
-      }
-      setError(err.message);
+      setError(
+        ["auth/invalid-credential", "auth/user-not-found", "auth/wrong-password"].includes(err.code)
+          ? "The email or password is incorrect. If you haven't created an account yet, use the sign-up links above."
+          : err.message,
+      );
     } finally {
       setLoading(false);
     }
