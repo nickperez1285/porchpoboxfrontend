@@ -244,3 +244,68 @@
     white-space: nowrap;
   }
 }
+
+
+/* Icon-only navigation on phones; descriptive labels remain visible on larger screens. */
+.mobile-nav-icon {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .header-nav {
+    flex-flow: row nowrap;
+    justify-content: space-between;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 0;
+  }
+
+  .header-nav .header-link,
+  .header-nav .header-logout-btn {
+    flex: 0 0 42px;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e5eaf2;
+    border-radius: 12px;
+    background: #f8faff;
+    color: #0b1e3b;
+  }
+
+  .header-nav .header-signup-btn {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    min-height: 46px;
+    padding: 0;
+    margin: 0;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mobile-nav-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+  }
+
+  .desktop-nav-label {
+    display: none;
+  }
+
+  .header-nav .header-link:hover,
+  .header-nav .header-logout-btn:hover {
+    color: #1557d6;
+    border-color: #1557d6;
+    background: #eef4ff;
+  }
+}
