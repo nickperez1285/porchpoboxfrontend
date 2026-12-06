@@ -223,7 +223,7 @@ const PartnerRegister = () => {
       navigate("/partner/pending");
     } catch (err) {
       console.error(err);
-      setError(err.message);
+      setError(err.code === "auth/email-already-in-use" ? "This email already has a Porch P.O. Box account. Sign in with that email, or use a different email address for a separate account." : err.message);
     } finally {
       setLoading(false);
     }
