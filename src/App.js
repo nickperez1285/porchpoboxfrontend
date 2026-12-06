@@ -67,6 +67,38 @@ const PartnerInfoPage = lazy(() => import("./components/PartnerInfoPage"));
 const PartnerPage = lazy(() => import("./components/PartnerPage"));
 
 
+const HeaderIcon = ({ name }) => {
+  const common = {
+    width: 21,
+    height: 21,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.9,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": true,
+    focusable: "false",
+  };
+
+  switch (name) {
+    case "how":
+      return <svg {...common}><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z" /><path d="M4 5.5v16M8 7h8M8 11h7" /></svg>;
+    case "pricing":
+      return <svg {...common}><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>;
+    case "partners":
+      return <svg {...common}><path d="m8 12 2.2 2.2a2 2 0 0 0 2.8 0l4-4" /><path d="m3 8 4-4 4 3-4 4zM21 8l-4-4-4 3 4 4z" /><path d="m7 13-2 2 3 3 2-2M17 13l2 2-3 3-2-2" /></svg>;
+    case "login":
+      return <svg {...common}><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg>;
+    case "signup":
+      return <svg {...common}><circle cx="9" cy="8" r="4" /><path d="M2.5 21a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6" /></svg>;
+    case "logout":
+      return <svg {...common}><path d="M14 17l5-5-5-5M19 12H8" /><path d="M12 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6" /></svg>;
+    default:
+      return null;
+  }
+};
+
 const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 640);
 
@@ -108,6 +140,13 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
     }
   };
 
+  const navLink = (to, label, icon, className = "header-link") => (
+    <Link to={to} className={className} aria-label={label} title={label}>
+      <span className="mobile-nav-icon"><HeaderIcon name={icon} /></span>
+      <span className="desktop-nav-label">{label}</span>
+    </Link>
+  );
+
   return (
     <header className="app-header">
       <div className="header-top">
@@ -125,44 +164,30 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
           </Link>
         </div>
         {!authLoading && !hideAuthLinks && (
-          <nav className="header-nav">
-            <Link to="/how-it-works" className="header-link">
-              How it Works
-            </Link>
-            <Link to="/plans" className="header-link">
-              Pricing
-            </Link>
-            <Link to="/become-a-partner" className="header-link">
-              Partners
-            </Link>
-            {isAdmin && (
-              <Link to="/admin" className="header-link">
-                Admin
-              </Link>
-            )}
+          <nav className="header-nav" aria-label="Main navigation">
+            {navLink("/how-it-works", "How it Works", "how")}
+            {navLink("/plans", "Pricing", "pricing")}
+            {navLink("/become-a-partner", "Partners", "partners")}
+            {isAdmin && navLink("/admin", "Admin", "partners")}
             {user ? (
               <>
-                {!onPrimaryRoute && (
-                  <Link to={primaryLink.to} className="header-link">
-                    {primaryLink.label}
-                  </Link>
-                )}
+                {!onPrimaryRoute &&
+                  navLink(primaryLink.to, primaryLink.label, "login")}
                 <button
                   type="button"
                   onClick={handleLogout}
                   className="header-logout-btn"
+                  aria-label="Logout"
+                  title="Logout"
                 >
-                  Logout
+                  <span className="mobile-nav-icon"><HeaderIcon name="logout" /></span>
+                  <span className="desktop-nav-label">Logout</span>
                 </button>
               </>
             ) : (
               <>
-                <Link to={loginPath} className="header-link">
-                  Login
-                </Link>
-                <Link to={signupPath} className="header-signup-btn">
-                  Sign Up
-                </Link>
+                {navLink(loginPath, "Login", "login")}
+                {navLink(signupPath, "Sign Up", "signup", "header-signup-btn")}
               </>
             )}
           </nav>
