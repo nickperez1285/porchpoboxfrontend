@@ -183,6 +183,8 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
       <RegPage
         title={isPartnerLogin ? "Partner Login" : "Customer Login"}
         subtitle="Welcome back to Porch P.O. Box. Sign in to manage your deliveries."
+        headerLinkTo={isPartnerLogin ? "/login" : "/partner/login"}
+        headerLinkLabel={isPartnerLogin ? "Customer Login" : "Partner Login"}
       >
       {/* Google Sign-In Button */}
       <button
