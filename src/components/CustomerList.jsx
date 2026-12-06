@@ -290,43 +290,6 @@ const CustomerList = ({
         <button type="button" onClick={() => setSortBy("name")} style={{ padding: "8px 13px", fontSize: 12, fontWeight: 600, borderRadius: 9, border: "1px solid #d0d5dd", cursor: "pointer", background: sortBy === "name" ? "#172033" : "#fff", color: sortBy === "name" ? "#fff" : "#344054" }}>Sort by Name</button>
         <button type="button" onClick={() => setSortBy("packageCount")} style={{ padding: "8px 13px", fontSize: 12, fontWeight: 600, borderRadius: 9, border: "1px solid #d0d5dd", cursor: "pointer", background: sortBy === "packageCount" ? "#172033" : "#fff", color: sortBy === "packageCount" ? "#fff" : "#344054" }}>Sort by Packages</button>
       </div>
-      >
-        <button
-          type="button"
-          onClick={() => setSortBy("name")}
-          style={{
-            padding: "6px 14px",
-            fontSize: 12,
-            fontWeight: 600,
-            borderRadius: 8,
-            border: "1px solid #ccc",
-            cursor: "pointer",
-            background: sortBy === "name" ? "#111" : "#fff",
-            color: sortBy === "name" ? "#fff" : "#111",
-            transition: "all 0.2s",
-          }}
-        >
-          Sort by Name
-        </button>
-        <button
-          type="button"
-          onClick={() => setSortBy("packageCount")}
-          style={{
-            padding: "6px 14px",
-            fontSize: 12,
-            fontWeight: 600,
-            borderRadius: 8,
-            border: "1px solid #ccc",
-            cursor: "pointer",
-            background: sortBy === "packageCount" ? "#111" : "#fff",
-            color: sortBy === "packageCount" ? "#fff" : "#111",
-            transition: "all 0.2s",
-          }}
-        >
-          Sort by Packages
-        </button>
-      </div>
-
       <button
         type="button"
         onClick={() => handleDeliverSelected()}
