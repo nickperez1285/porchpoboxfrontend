@@ -172,7 +172,6 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
           <nav className="header-nav" aria-label="Main navigation">
             {navLink("/how-it-works", "How it Works", "how")}
             {navLink("/plans", "Pricing", "pricing")}
-            {navLink("/become-a-partner", "Partners", "partners")}
             {isAdmin && navLink("/admin", "Admin", "partners")}
             {user ? (
               <>
