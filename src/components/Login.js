@@ -13,30 +13,6 @@ import { doc, getDoc } from "firebase/firestore";
 import { RegPage, RegField, RegAlert } from "./RegFormPrimitives";
 import Seo from "./Seo";
 import { resolvePartnerLogin } from "../utils/partnerLogin";
-import { getApiUrl } from "../config/api";
-
-const getAccountTypeMismatchMessage = (accountType) => {
-  if (accountType === "partner") {
-    return "This email belongs to a partner account. Please use Partner Login.";
-  }
-  if (accountType === "customer") {
-    return "This email belongs to a customer account. Please use Customer Login.";
-  }
-  return "";
-};
-
-const checkAccountTypeByEmail = async (email) => {
-  const response = await fetch(getApiUrl("/api/notifications/login-account-type"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: email.trim().toLowerCase() }),
-  });
-  if (!response.ok) {
-    throw new Error(`Account type lookup failed with status ${response.status}`);
-  }
-  const data = await response.json();
-  return data.accountType;
-};
 
 const Login = ({ title = "Login", redirectTo = "/profile" }) => {
   const navigate = useNavigate();
