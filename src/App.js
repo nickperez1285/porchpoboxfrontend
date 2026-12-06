@@ -115,11 +115,14 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
     "/vendor/login",
     "/admin/login",
   ].includes(location.pathname);
-  const isPartnerLandingPage = ["/become-a-partner", "/partner"].includes(
-    location.pathname,
-  );
-  const loginPath = isPartnerLandingPage ? "/partner/login" : "/login";
-  const signupPath = isPartnerLandingPage ? "/partner/register" : "/register";
+  const isPartnerArea =
+    location.pathname.startsWith("/partner") ||
+    location.pathname.startsWith("/vendor") ||
+    location.pathname === "/become-a-partner";
+  const loginPath = isPartnerArea ? "/partner/login" : "/login";
+  const signupPath = isPartnerArea ? "/partner/register" : "/register";
+  const alternateLoginPath = isPartnerArea ? "/login" : "/partner/login";
+  const alternateLoginLabel = isPartnerArea ? "Customer Login" : "Partner Login";
   const primaryLink = {
     to: user ? (partnerProfile ? "/partner" : "/profile") : "/login",
     label: user
@@ -173,6 +176,7 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
               <>
                 {!onPrimaryRoute &&
                   navLink(primaryLink.to, primaryLink.label, "login")}
+                {navLink(alternateLoginPath, alternateLoginLabel, "login")}
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -188,6 +192,7 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
             ) : (
               <>
                 {navLink(loginPath, "Login", "login")}
+                {navLink(alternateLoginPath, alternateLoginLabel, "login")}
                 {navLink(signupPath, "Sign Up", "signup", "header-signup-btn")}
               </>
             )}
