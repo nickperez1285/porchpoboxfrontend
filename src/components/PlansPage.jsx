@@ -15,7 +15,7 @@ const PlansPage = ({ user }) => {
       <div className="plans-page__inner">
         <div className="plans-hero">
           <div className="plans-hero__label">Porch P.O. Box</div>
-          <h2 className="plans-hero__title">Subscription Plans</h2>
+          <h1 className="plans-hero__title">Pricing</h1>
           <p className="plans-hero__sub">
             Choose the plan that fits your delivery needs and start receiving
             packages today.
