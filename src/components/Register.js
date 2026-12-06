@@ -319,7 +319,7 @@ const Register = () => {
         path="/register"
       />
       <RegPage
-        title="Create account"
+        title="Sign Up"
         subtitle={
           fromGoogle ? "" : "Join Porch P.O. Box with your contact details and mailing address."
         }
