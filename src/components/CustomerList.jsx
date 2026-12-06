@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { db } from "../firebase";
+import PartnerStatusLegend from "./PartnerStatusLegend";
 import { apiPost } from "../utils/apiClient";
 import {
   collection,
@@ -347,6 +348,8 @@ const CustomerList = ({
           ? "Delivering..."
           : `Mark Selected as Delivered (${selectedUserIds.length})`}
       </button>
+
+      <PartnerStatusLegend />
 
       {loading ? (
         <p>Loading...</p>
