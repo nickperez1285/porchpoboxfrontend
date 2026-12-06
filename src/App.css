@@ -194,9 +194,9 @@
 
   .header-nav {
     display: flex;
-    flex-flow: row wrap;
+    flex-flow: row nowrap;
     width: 100%;
-    gap: 8px clamp(10px, 3vw, 18px);
+    gap: 8px clamp(8px, 2vw, 14px);
     justify-content: center;
     align-items: center;
     overflow-x: auto;
@@ -229,15 +229,15 @@
   }
 
   .header-nav .header-signup-btn {
-    flex: 0 0 100%;
+    flex: 0 0 auto;
     justify-self: auto;
-    width: min(100%, 220px);
+    width: auto;
     box-sizing: border-box;
     min-height: 42px;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin: 2px auto 0;
+    margin: 2px 0 0;
     padding: 10px 18px;
     font-size: 12px;
   }
