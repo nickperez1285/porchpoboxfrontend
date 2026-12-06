@@ -26,6 +26,7 @@ const AccountAccess = () => {
   return (
     <>
       <div style={{ maxWidth: 480, margin: "28px auto 0", padding: "0 20px" }}>
+        <div style={{ textAlign: "center", fontSize: 13, fontWeight: 700, color: "#344054", marginBottom: 9 }}>Choose how you want to continue</div>
         <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
           <Link to="/account" style={linkStyle(mode === "login")}>Log in</Link>
           <Link to="/account?mode=signup&role=customer" style={linkStyle(mode === "signup" && role === "customer")}>Customer sign up</Link>
