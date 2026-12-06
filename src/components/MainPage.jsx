@@ -14,12 +14,12 @@ import {
   doc,
   query,
   where,
-  updateDoc,
 } from "firebase/firestore";
 import OneTimeProduct from "./OneTimeProduct";
 import Seo from "./Seo";
 import { db } from "../firebase";
 import { getApiUrl } from "../config/api";
+import { apiPost } from "../utils/apiClient";
 import "./MainPage.css";
 
 const PartnerMap = lazy(() => import("./PartnerMap"));
@@ -340,16 +340,13 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
     setPrefMessage("");
     setPrefSaving(true);
     try {
-      await updateDoc(doc(db, "users", user.uid), {
-        prefLocation: {
-          id: vendor.id,
-          businessName: vendor.businessName || "Unknown",
-          streetAddress: vendor.streetAddress || "",
-          city: vendor.city || "",
-          state: vendor.state || "",
-          zipCode: vendor.zipCode || "",
-        },
+      const response = await apiPost("/api/notifications/preferred-location", {
+        partnerId: vendor.id,
       });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.message || "Could not save your preferred location.");
+      }
       setPrefLocation({
         id: vendor.id,
         businessName: vendor.businessName || "Unknown",
@@ -360,7 +357,7 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
     } catch (err) {
       console.error("Error saving preferred location:", err);
       setPrefMessage(
-        "Could not save your preferred location. Please try again.",
+        err.message || "Could not save your preferred location. Please try again.",
       );
     } finally {
       setPrefSaving(false);

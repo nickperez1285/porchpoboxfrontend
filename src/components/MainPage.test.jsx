@@ -2,18 +2,19 @@ import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import MainPage from "./MainPage";
-import { getDocs, getDoc, updateDoc } from "firebase/firestore";
+import { getDocs, getDoc } from "firebase/firestore";
+import { apiPost } from "../utils/apiClient";
 
 jest.mock("../firebase", () => ({ db: "mock-db" }));
 jest.mock("firebase/firestore", () => ({
   collection: jest.fn(() => "mock-db/partners"),
   getDocs: jest.fn(),
   getDoc: jest.fn(),
-  updateDoc: jest.fn(() => Promise.resolve()),
   doc: jest.fn(() => "mock-db/doc"),
   query: jest.fn(() => "mock-query"),
   where: jest.fn(() => "mock-where"),
 }));
+jest.mock("../utils/apiClient", () => ({ apiPost: jest.fn() }));
 jest.mock("./OneTimeProduct", () => () => <div>OneTimeProduct</div>);
 jest.mock("react-leaflet", () => ({
   MapContainer: ({ children }) => <div data-testid="map">{children}</div>,
@@ -71,6 +72,10 @@ describe("MainPage", () => {
     getDoc.mockResolvedValue({
       exists: () => true,
       data: () => ({ count: 0 }),
+    });
+    apiPost.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ success: true }),
     });
   });
 
@@ -163,6 +168,28 @@ describe("MainPage", () => {
     expect(screen.getByText("Hours: 9-5 M-F")).toBeInTheDocument();
     expect(
       screen.getByText("123 Main St, Portland, OR, 97201"),
+    ).toBeInTheDocument();
+  });
+
+  it("saves a selected preferred location through the API", async () => {
+    renderMainPage({ user: { uid: "u1" } });
+    await screen.findByText("Main Street Shop");
+
+    fireEvent.click(screen.getByText("Main Street Shop"));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Set as my preferred Porch P.O. Box",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(apiPost).toHaveBeenCalledWith(
+        "/api/notifications/preferred-location",
+        { partnerId: "v1" },
+      );
+    });
+    expect(
+      await screen.findByText(/is now your preferred Porch P\.O\. Box/i),
     ).toBeInTheDocument();
   });
 

@@ -93,25 +93,11 @@ const ActivityPanel = ({ partnerProfile }) => {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          padding: "20px 24px 12px",
+          padding: "12px 16px",
           borderBottom: "1px solid #f0f0f0",
         }}
       >
-        <div>
-          <div
-            style={{
-              fontSize: 11,
-              color: "#8a6a00",
-              letterSpacing: 1,
-              textTransform: "uppercase",
-            }}
-          >
-            Live
-          </div>
-          <div style={{ fontWeight: 700, fontSize: 16, marginTop: 2 }}>
-            Activity Log
-          </div>
-        </div>
+        <div style={{ fontWeight: 700, fontSize: 15 }}>Activity Log</div>
         <Link
           to="/partner/activity-log"
           style={{ fontSize: 12, color: "#1557d6", fontWeight: 600 }}
@@ -125,96 +111,121 @@ const ActivityPanel = ({ partnerProfile }) => {
           Loading...
         </p>
       ) : entries.length === 0 ? (
-        <p style={{ padding: "16px 24px", color: "#667085", fontSize: 13 }}>
+        <p style={{ padding: "12px 16px", color: "#667085", fontSize: 13 }}>
           No activity yet.
         </p>
       ) : (
-        <div style={{ overflowY: "auto", flex: 1, maxHeight: 340 }}>
-          {entries.map((entry, i) => {
-            const ts = typeStyle(entry.type);
-            return (
-              <div
-                key={entry.id}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "10px 24px",
-                  borderBottom: "1px solid #f5f5f5",
-                  background: i % 2 === 0 ? "#fff" : "#fafafa",
-                  gap: 12,
-                }}
-              >
-                <div style={{ minWidth: 0 }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 6,
-                      marginBottom: 2,
-                    }}
-                  >
-                    <span
+        <div style={{ overflow: "auto", flex: 1, maxHeight: 340 }}>
+          <table
+            style={{
+              width: "100%",
+              minWidth: 560,
+              borderCollapse: "collapse",
+              fontSize: 12,
+              textAlign: "left",
+            }}
+          >
+            <thead>
+              <tr style={{ background: "#f8fafc", color: "#667085" }}>
+                {["Date & time", "Type", "Customer / month", "Details"].map(
+                  (label) => (
+                    <th
+                      key={label}
+                      scope="col"
                       style={{
-                        background: ts.bg,
-                        color: ts.color,
-                        borderRadius: 999,
-                        padding: "2px 8px",
-                        fontSize: 11,
-                        fontWeight: 600,
+                        padding: "6px 10px",
+                        borderBottom: "1px solid #e8edf4",
+                        fontSize: 10,
+                        fontWeight: 700,
+                        letterSpacing: 0.5,
+                        textTransform: "uppercase",
                         whiteSpace: "nowrap",
                       }}
                     >
-                      {ts.label}
-                    </span>
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: "#333",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                    }}
+                      {label}
+                    </th>
+                  ),
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {entries.map((entry, i) => {
+                const ts = typeStyle(entry.type);
+                return (
+                  <tr
+                    key={entry.id}
+                    style={{ background: i % 2 === 0 ? "#fff" : "#fafafa" }}
                   >
-                    {isPayout(entry.type)
-                      ? entry.month
-                      : entry.customerName || "Unknown"}
-                  </div>
-                  {!isPayout(entry.type) && entry.customerEmail && (
-                    <div style={{ fontSize: 11, color: "#667085" }}>
-                      {entry.customerEmail}
-                    </div>
-                  )}
-                  {!isPayout(entry.type) && isSubscription(entry.type) && (
-                    <div
+                    <td
                       style={{
-                        fontSize: 10,
-                        color: "#1557d6",
-                        fontWeight: 600,
-                        marginTop: 2,
+                        padding: "6px 10px",
+                        borderBottom: "1px solid #f0f2f5",
+                        color: "#667085",
+                        whiteSpace: "nowrap",
                       }}
                     >
-                      Subscribed at your location
-                    </div>
-                  )}
-                </div>
-                <div style={{ textAlign: "right", flexShrink: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: "#222" }}>
-                    {isPayout(entry.type)
-                      ? `$${entry.amount}`
-                      : isSubscription(entry.type)
-                        ? "Subscribed"
-                        : `${entry.packageCount} pkg${entry.packageCount !== 1 ? "s" : ""}`}
-                  </div>
-                  <div style={{ fontSize: 11, color: "#bbb", marginTop: 2 }}>
-                    {fmt(entry.timestamp)}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+                      {fmt(entry.timestamp)}
+                    </td>
+                    <td
+                      style={{
+                        padding: "6px 10px",
+                        borderBottom: "1px solid #f0f2f5",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      <span
+                        style={{
+                          background: ts.bg,
+                          color: ts.color,
+                          borderRadius: 4,
+                          padding: "2px 6px",
+                          fontSize: 10,
+                          fontWeight: 700,
+                        }}
+                      >
+                        {ts.label}
+                      </span>
+                    </td>
+                    <td
+                      style={{
+                        padding: "6px 10px",
+                        borderBottom: "1px solid #f0f2f5",
+                      }}
+                    >
+                      <div style={{ fontWeight: 600, color: "#333" }}>
+                        {isPayout(entry.type)
+                          ? entry.month
+                          : entry.customerName || "Unknown"}
+                      </div>
+                      {!isPayout(entry.type) && entry.customerEmail && (
+                        <div style={{ color: "#667085", fontSize: 10 }}>
+                          {entry.customerEmail}
+                        </div>
+                      )}
+                    </td>
+                    <td
+                      style={{
+                        padding: "6px 10px",
+                        borderBottom: "1px solid #f0f2f5",
+                        color: "#344054",
+                        fontWeight: 600,
+                        textAlign: "right",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {isPayout(entry.type)
+                        ? `$${entry.amount}`
+                        : isSubscription(entry.type)
+                          ? "Subscribed"
+                          : entry.packageCount == null
+                            ? "—"
+                            : `${entry.packageCount} pkg${entry.packageCount !== 1 ? "s" : ""}`}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

@@ -89,63 +89,54 @@ describe("UserSettings — Notifications", () => {
     expect(await screen.findByText("On")).toBeInTheDocument();
   });
 
-  describe("Location change limit", () => {
-    it("shows confirmation popup when clicking Change Location", async () => {
-      renderSettings({
-        status: "active",
-        prefLocation: { id: "p1", businessName: "Shop" },
-      });
-
-      await screen.findByText("Change Location");
-      fireEvent.click(screen.getByText("Change Location"));
-
-      expect(
-        screen.getByText(/once per month/i),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: "Cancel" }),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: "Yes, continue" }),
-      ).toBeInTheDocument();
-    });
-
-    it("shows blocked popup when location changed within last 30 days", async () => {
+  describe("Preferred location locking", () => {
+    it("allows changes before the first check-in even after changing recently", async () => {
       const recentChange = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000);
       renderSettings({
         status: "active",
         prefLocation: { id: "p1", businessName: "Shop" },
         prefLocationLastChangedAt: recentChange,
+        packagesCheckedIn: 0,
       });
 
       await screen.findByText("Change Location");
       fireEvent.click(screen.getByText("Change Location"));
 
-      expect(
-        screen.getByText("Change limit reached"),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: "Got it" }),
-      ).toBeInTheDocument();
+      expect(screen.queryByText(/once per month/i)).not.toBeInTheDocument();
     });
 
-    it("shows confirmation popup when last change was 30+ days ago", async () => {
-      const oldChange = new Date(Date.now() - 35 * 24 * 60 * 60 * 1000);
+    it("blocks changes during the first-check-in lock", async () => {
+      const lockedUntil = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000);
       renderSettings({
         status: "active",
         prefLocation: { id: "p1", businessName: "Shop" },
-        prefLocationLastChangedAt: oldChange,
+        packagesCheckedIn: 1,
+        firstPackageCheckedInAt: new Date(),
+        prefLocationLockedUntil: lockedUntil,
+      });
+
+      expect(
+        await screen.findByRole("status"),
+      ).toHaveTextContent("Location locked until");
+      expect(screen.queryByText("Change Location")).not.toBeInTheDocument();
+    });
+
+    it("allows changes once the first-check-in lock expires", async () => {
+      const lockedUntil = new Date(Date.now() - 1);
+      renderSettings({
+        status: "active",
+        prefLocation: { id: "p1", businessName: "Shop" },
+        firstPackageCheckedInAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000),
+        prefLocationLockedUntil: lockedUntil,
       });
 
       await screen.findByText("Change Location");
       fireEvent.click(screen.getByText("Change Location"));
 
-      expect(
-        screen.getByRole("button", { name: "Yes, continue" }),
-      ).toBeInTheDocument();
+      expect(screen.queryByText(/once per month/i)).not.toBeInTheDocument();
     });
 
-    it("shows Set Location without limit for first-time", async () => {
+    it("allows selecting a location before the first check-in", async () => {
       renderSettings({
         status: "active",
         prefLocation: null,
@@ -154,9 +145,7 @@ describe("UserSettings — Notifications", () => {
       await screen.findByText("Set Location");
       fireEvent.click(screen.getByText("Set Location"));
 
-      expect(
-        screen.getByText(/once per month/i),
-      ).toBeInTheDocument();
+      expect(screen.queryByText(/once per month/i)).not.toBeInTheDocument();
     });
   });
 });

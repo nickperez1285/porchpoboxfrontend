@@ -17,14 +17,8 @@ const Profile = ({ user }) => {
   const [profileData, setProfileData] = useState(null);
   const [packageHistory, setPackageHistory] = useState([]);
   const [packagesLoading, setPackagesLoading] = useState(false);
+  const [packageNotice, setPackageNotice] = useState(null);
   const [showPrefModal, setShowPrefModal] = useState(false);
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-
-  useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth <= 768);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
 
   const currentPackagesWaiting = packageHistory.reduce(
     (sum, entry) => sum + (Number(entry.currentWaiting) || 0),
@@ -34,7 +28,17 @@ const Profile = ({ user }) => {
   useEffect(() => {
     let isCancelled = false;
 
-    if (!user?.uid) return;
+    if (!user?.uid) {
+      setProfileData(null);
+      setPackageHistory([]);
+      setPackageNotice(null);
+      setPackagesLoading(false);
+      return;
+    }
+
+    setProfileData(null);
+    setPackageHistory([]);
+    setPackageNotice(null);
 
     // 1. Subscribe to User Profile
     const unsubscribeProfile = onSnapshot(
@@ -43,6 +47,7 @@ const Profile = ({ user }) => {
         if (!isCancelled && snapshot.exists()) setProfileData(snapshot.data());
       },
       (error) => {
+        if (isCancelled) return;
         if (error.code === "permission-denied") {
           console.error(
             "CRITICAL: Permission denied reading user doc. Check /users/{userId} rule.",
@@ -56,17 +61,57 @@ const Profile = ({ user }) => {
 
     // 2. Subscribe to Package History
     setPackagesLoading(true);
+    let hasInitialHistorySnapshot = false;
+    let previousWaitingByPartner = new Map();
     const unsubscribePackageHistory = onSnapshot(
       collection(db, "users", user.uid, "packageHistory"),
       (snapshot) => {
+        if (isCancelled) return;
         const nextHistory = snapshot.docs.map((entry) => ({
           partnerId: entry.id,
           ...entry.data(),
         }));
+
+        const newPackages = [];
+        if (hasInitialHistorySnapshot) {
+          nextHistory.forEach((entry) => {
+            const currentWaiting = Number(entry.currentWaiting) || 0;
+            const previousWaiting =
+              previousWaitingByPartner.get(entry.partnerId) || 0;
+            const increase = currentWaiting - previousWaiting;
+            if (increase > 0) {
+              newPackages.push({
+                partnerName: entry.partnerName || "your partner location",
+                count: increase,
+              });
+            }
+          });
+        }
+
+        previousWaitingByPartner = new Map(
+          nextHistory.map((entry) => [
+            entry.partnerId,
+            Number(entry.currentWaiting) || 0,
+          ]),
+        );
+        hasInitialHistorySnapshot = true;
         setPackageHistory(nextHistory);
         setPackagesLoading(false);
+
+        if (newPackages.length > 0) {
+          setPackageNotice({
+            packageCount: newPackages.reduce(
+              (sum, entry) => sum + entry.count,
+              0,
+            ),
+            partnerNames: [
+              ...new Set(newPackages.map((entry) => entry.partnerName)),
+            ],
+          });
+        }
       },
       (error) => {
+        if (isCancelled) return;
         if (error.code === "permission-denied") {
           console.error(
             "CRITICAL: Permission denied reading packageHistory. Check /users/{userId}/packageHistory rule.",
@@ -122,7 +167,7 @@ const Profile = ({ user }) => {
       <div className="profile-container">
         {/* ── Hero ── */}
         <div className="profile-hero">
-          <div style={{ minWidth: isMobile ? "100%" : "auto" }}>
+          <div style={{ minWidth: 0, flex: "1 1 260px" }}>
             <div className="profile-hero-eyebrow">My Profile</div>
             <div className="profile-hero-title">
               {user.displayName || profileData?.name || "Account Holder"}
@@ -176,6 +221,41 @@ const Profile = ({ user }) => {
             );
           })()}
         </div>
+
+        {packageNotice && (
+          <section
+            className="profile-package-notice"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <div className="profile-package-notice-icon" aria-hidden="true">
+              📦
+            </div>
+            <div className="profile-package-notice-content">
+              <div className="profile-package-notice-title">
+                {packageNotice.packageCount === 1
+                  ? "A new package just arrived"
+                  : `${packageNotice.packageCount} new packages just arrived`}
+              </div>
+              <p className="profile-package-notice-text">
+                {packageNotice.partnerNames.length === 1
+                  ? `Checked in at ${packageNotice.partnerNames[0]}.`
+                  : `Checked in at ${packageNotice.partnerNames.join(", ")}.`}
+              </p>
+            </div>
+            <div className="profile-package-notice-actions">
+              <Link to="/profile/packages">View package history</Link>
+              <button
+                type="button"
+                onClick={() => setPackageNotice(null)}
+                aria-label="Dismiss new package notification"
+              >
+                Dismiss
+              </button>
+            </div>
+          </section>
+        )}
 
         {/* ── Delivery Address ── (single section: choose a partner, or show the saved address) */}
         <div style={{ marginBottom: 28 }}>
@@ -245,8 +325,9 @@ const Profile = ({ user }) => {
                       )}
                   </div>
                   <p className="profile-address-hint">
-                    Use this address when placing orders online. Packages are
-                    held securely until you pick them up.
+                    Use this address as your new PorchPoBox and have your
+                    packages shipped to the location to be securely stored
+                    until you can pick them up.
                   </p>
                 </div>
                 <button
@@ -348,7 +429,13 @@ const Profile = ({ user }) => {
                       <div>
                         <div className="package-detail-label">Received</div>
                         <div className="package-detail-value">
-                          {pkg.totalPickedUp}
+                          {Number(pkg.totalReceived) || 0}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="package-detail-label">Picked Up</div>
+                        <div className="package-detail-value">
+                          {Number(pkg.totalPickedUp) || 0}
                         </div>
                       </div>
                       <div>
@@ -356,7 +443,7 @@ const Profile = ({ user }) => {
                         <div
                           className={`package-detail-value ${pkg.currentWaiting > 0 ? "package-detail-value--active" : ""}`}
                         >
-                          {pkg.currentWaiting}
+                          {Number(pkg.currentWaiting) || 0}
                         </div>
                       </div>
                     </div>

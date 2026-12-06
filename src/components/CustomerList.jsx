@@ -239,6 +239,20 @@ const CustomerList = ({
     return "#ffd9d9";
   };
 
+  const getCustomerStatusLabel = (user) => {
+    const status = (userDetails[user.id]?.status || user.status || "")
+      .trim()
+      .toLowerCase();
+
+    if (status === "trial") return "Trial / renewal";
+    if (status === "active" || status === "member") {
+      return getCustomerBackgroundColor(user) === "#d4edda"
+        ? "Active subscription"
+        : "Trial / renewal";
+    }
+    return "Payment required";
+  };
+
   const toggleSelection = (userId) => {
     setSelectedUserIds((current) =>
       current.includes(userId)
@@ -369,214 +383,323 @@ const CustomerList = ({
           location.
         </p>
       ) : (
-        <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-          {sortedUsers.map((user) => (
-            <li
-              key={user.id}
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 14,
-                border: "1px solid rgba(23,32,51,.10)",
-                borderRadius: 13,
-                padding: "15px 16px",
-                marginBottom: 10,
-                background: getCustomerBackgroundColor(user),
-              }}
-            >
-              <div style={{ flex: 1 }}>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    marginBottom: 8,
-                  }}
-                >
-                  <div
-                    style={{ display: "flex", alignItems: "center", gap: 8 }}
+        <div
+          style={{
+            overflowX: "auto",
+            border: "1px solid #e4e7ec",
+            borderRadius: 8,
+          }}
+        >
+          <table
+            style={{
+              width: "100%",
+              minWidth: 620,
+              borderCollapse: "collapse",
+              tableLayout: "fixed",
+              fontSize: 12,
+              textAlign: "left",
+            }}
+          >
+            <thead>
+              <tr style={{ background: "#f2f4f7", color: "#475467" }}>
+                {[
+                  ["Customer", "34%"],
+                  ["Status", "24%"],
+                  ["Waiting", "12%"],
+                  ["Deliver now", "20%"],
+                  ["Select", "10%"],
+                ].map(([label, width]) => (
+                  <th
+                    key={label}
+                    scope="col"
+                    style={{
+                      width,
+                      padding: "7px 8px",
+                      fontSize: 10,
+                      fontWeight: 700,
+                      letterSpacing: 0.4,
+                      textTransform: "uppercase",
+                      whiteSpace: "nowrap",
+                    }}
                   >
-                    <strong>{user.name || "Unnamed user"}</strong>
-                    <button
-                      type="button"
-                      onClick={() => toggleExpanded(user.id)}
+                    {label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {sortedUsers.map((user) => {
+                const statusLabel = getCustomerStatusLabel(user);
+                const statusColor =
+                  statusLabel === "Active subscription"
+                    ? "#0f5132"
+                    : statusLabel === "Payment required"
+                      ? "#842029"
+                      : "#856404";
+                const expanded = expandedUserIds.includes(user.id);
+                const details = userDetails[user.id] || {};
+                const address = [
+                  details.streetAddress,
+                  details.city,
+                  details.state,
+                  details.zipCode,
+                ]
+                  .filter(Boolean)
+                  .join(", ");
+
+                return (
+                  <React.Fragment key={user.id}>
+                    <tr
                       style={{
-                        padding: 0,
-                        border: "none",
-                        background: "none",
-                        color: "#1557d6",
-                        cursor: "pointer",
-                        textDecoration: "underline",
-                        fontSize: "0.9em",
+                        background: getCustomerBackgroundColor(user),
+                        borderBottom: "1px solid rgba(23,32,51,.10)",
                       }}
                     >
-                      {expandedUserIds.includes(user.id) ? "Hide Info" : "Info"}
-                    </button>
-                  </div>
-                </div>
-
-                {expandedUserIds.includes(user.id) && (
-                  <div style={{ marginTop: 12 }}>
-                    <div>
-                      Subscription Status:{" "}
-                      {userDetails[user.id]?.status ||
-                        user.status ||
-                        "loading..."}
-                    </div>
-                    <div>
-                      Email:{" "}
-                      {userDetails[user.id]?.email || user.email || "No email"}
-                    </div>
-                    <div>Phone: {userDetails[user.id]?.phoneNumber || "—"}</div>
-                    <div>
-                      Address: {userDetails[user.id]?.streetAddress || "—"}
-                      {userDetails[user.id]?.city
-                        ? `, ${userDetails[user.id].city}`
-                        : ""}
-                      {userDetails[user.id]?.state
-                        ? `, ${userDetails[user.id].state}`
-                        : ""}
-                      {userDetails[user.id]?.zipCode
-                        ? ` ${userDetails[user.id].zipCode}`
-                        : ""}
-                    </div>
-                    <div>User ID: {user.id}</div>
-
-                    <div style={{ marginTop: 12 }}>
-                      <div
-                        style={{
-                          fontSize: 12,
-                          fontWeight: 700,
-                          color: "#555",
-                          textTransform: "uppercase",
-                          letterSpacing: 0.8,
-                          marginBottom: 6,
-                        }}
-                      >
-                        Activity
-                      </div>
-                      {userActivityLog[user.id] === undefined ? (
-                        <span style={{ fontSize: 12, color: "#667085" }}>
-                          Loading...
-                        </span>
-                      ) : userActivityLog[user.id].length === 0 ? (
-                        <span style={{ fontSize: 12, color: "#667085" }}>
-                          No activity yet.
-                        </span>
-                      ) : (
+                      <td style={{ padding: "6px 8px", overflow: "hidden" }}>
                         <div
                           style={{
-                            maxHeight: 180,
-                            overflowY: "auto",
-                            fontSize: 12,
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 7,
+                            minWidth: 0,
                           }}
                         >
-                          {userActivityLog[user.id].map((entry) => {
-                            const ts = entry.timestamp?.toDate
-                              ? entry.timestamp.toDate()
-                              : new Date(entry.timestamp);
-                            const label =
-                              entry.type === "check-in"
-                                ? "Check In"
-                                : entry.type === "delivery"
-                                  ? "Delivered"
-                                  : entry.type === "subscription"
-                                    ? "Subscribed"
-                                    : entry.type;
-                            return (
-                              <div
-                                key={entry.id}
-                                style={{
-                                  display: "flex",
-                                  justifyContent: "space-between",
-                                  padding: "4px 0",
-                                  borderBottom: "1px solid #f0f0f0",
-                                }}
-                              >
-                                <span style={{ fontWeight: 600 }}>
-                                  {label}
-                                </span>
-                                <span style={{ color: "#666" }}>
-                                  {entry.packageCount != null
-                                    ? `${entry.packageCount} pkg`
-                                    : ""}
-                                </span>
-                                <span style={{ color: "#667085" }}>
-                                  {ts.toLocaleDateString("en-US", {
-                                    month: "short",
-                                    day: "numeric",
-                                  })}{" "}
-                                  {ts.toLocaleTimeString("en-US", {
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                  })}
-                                </span>
-                              </div>
-                            );
-                          })}
+                          <strong
+                            style={{
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {user.name || "Unnamed user"}
+                          </strong>
+                          <button
+                            type="button"
+                            onClick={() => toggleExpanded(user.id)}
+                            style={{
+                              padding: 0,
+                              border: "none",
+                              background: "none",
+                              color: "#1557d6",
+                              cursor: "pointer",
+                              textDecoration: "underline",
+                              fontSize: 11,
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {expanded ? "Hide" : "Info"}
+                          </button>
                         </div>
-                      )}
-                    </div>
-                  </div>
-                )}
+                      </td>
+                      <td style={{ padding: "6px 8px" }}>
+                        <span
+                          style={{
+                            color: statusColor,
+                            fontSize: 11,
+                            fontWeight: 700,
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {statusLabel}
+                        </span>
+                      </td>
+                      <td
+                        style={{
+                          padding: "6px 8px",
+                          fontVariantNumeric: "tabular-nums",
+                          textAlign: "center",
+                        }}
+                      >
+                        {user.packageCount || 0}
+                      </td>
+                      <td style={{ padding: "6px 8px", textAlign: "center" }}>
+                        <input
+                          type="number"
+                          min="1"
+                          max={user.packageCount || 0}
+                          step="1"
+                          value={
+                            packageQuantities[user.id] ??
+                            String(user.packageCount || 1)
+                          }
+                          onChange={(event) =>
+                            updatePackageQuantity(user.id, event.target.value)
+                          }
+                          onBlur={() => finalizePackageQuantity(user.id)}
+                          style={{
+                            width: 52,
+                            padding: "3px 5px",
+                            border: "1px solid #cbd5e1",
+                            borderRadius: 4,
+                            MozAppearance: "textfield",
+                            WebkitAppearance: "none",
+                            appearance: "none",
+                          }}
+                          aria-label={`Packages to deliver now for ${user.name || "user"}`}
+                        />
+                      </td>
+                      <td style={{ padding: "6px 8px", textAlign: "center" }}>
+                        <input
+                          type="checkbox"
+                          checked={selectedUserIds.includes(user.id)}
+                          onChange={() => toggleSelection(user.id)}
+                          aria-label={`Select ${user.name || "user"} for delivery`}
+                        />
+                      </td>
+                    </tr>
+                    {expanded && (
+                      <tr>
+                        <td
+                          colSpan={5}
+                          style={{
+                            padding: "8px 10px",
+                            borderBottom: "1px solid #e4e7ec",
+                            background: "#fff",
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns:
+                                "repeat(auto-fit, minmax(170px, 1fr))",
+                              gap: "4px 12px",
+                              fontSize: 11,
+                              color: "#475467",
+                            }}
+                          >
+                            <div>
+                              <strong>Status:</strong>{" "}
+                              {details.status || user.status || "loading..."}
+                            </div>
+                            <div>
+                              <strong>Email:</strong>{" "}
+                              {details.email || user.email || "No email"}
+                            </div>
+                            <div>
+                              <strong>Phone:</strong>{" "}
+                              {details.phoneNumber || "—"}
+                            </div>
+                            <div>
+                              <strong>Address:</strong> {address || "—"}
+                            </div>
+                            <div>
+                              <strong>User ID:</strong> {user.id}
+                            </div>
+                          </div>
 
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 16,
-                    flexWrap: "wrap",
-                    color: "#444",
-                    fontSize: 14,
-                  }}
-                >
-                  <div>Packages Waiting: {user.packageCount || 0}</div>
-                </div>
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  marginLeft: 16,
-                }}
-              >
-                <label
-                  style={{ fontSize: 12, color: "#666", whiteSpace: "nowrap" }}
-                >
-                  Deliver now
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max={user.packageCount || 0}
-                  step="1"
-                  value={
-                    packageQuantities[user.id] ?? String(user.packageCount || 1)
-                  }
-                  onChange={(event) =>
-                    updatePackageQuantity(user.id, event.target.value)
-                  }
-                  onBlur={() => finalizePackageQuantity(user.id)}
-                  style={{
-                    width: 50,
-                    padding: 6,
-                    MozAppearance: "textfield",
-                    WebkitAppearance: "none",
-                    appearance: "none",
-                  }}
-                  aria-label={`Packages to deliver now for ${user.name || "user"}`}
-                />
-                <input
-                  type="checkbox"
-                  checked={selectedUserIds.includes(user.id)}
-                  onChange={() => toggleSelection(user.id)}
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
+                          <div style={{ marginTop: 8 }}>
+                            <div
+                              style={{
+                                marginBottom: 4,
+                                color: "#475467",
+                                fontSize: 10,
+                                fontWeight: 700,
+                                letterSpacing: 0.5,
+                                textTransform: "uppercase",
+                              }}
+                            >
+                              Activity
+                            </div>
+                            {userActivityLog[user.id] === undefined ? (
+                              <span style={{ fontSize: 11, color: "#667085" }}>
+                                Loading...
+                              </span>
+                            ) : userActivityLog[user.id].length === 0 ? (
+                              <span style={{ fontSize: 11, color: "#667085" }}>
+                                No activity yet.
+                              </span>
+                            ) : (
+                              <div style={{ maxHeight: 150, overflowY: "auto" }}>
+                                <table
+                                  style={{
+                                    width: "100%",
+                                    borderCollapse: "collapse",
+                                    fontSize: 11,
+                                    textAlign: "left",
+                                  }}
+                                >
+                                  <thead>
+                                    <tr style={{ background: "#f8fafc" }}>
+                                      <th scope="col" style={{ padding: "4px 6px" }}>
+                                        Activity
+                                      </th>
+                                      <th scope="col" style={{ padding: "4px 6px" }}>
+                                        Packages
+                                      </th>
+                                      <th scope="col" style={{ padding: "4px 6px" }}>
+                                        Date
+                                      </th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {userActivityLog[user.id].map((entry) => {
+                                      const ts = entry.timestamp?.toDate
+                                        ? entry.timestamp.toDate()
+                                        : new Date(entry.timestamp);
+                                      const label =
+                                        entry.type === "check-in"
+                                          ? "Check In"
+                                          : entry.type === "delivery"
+                                            ? "Delivered"
+                                            : entry.type === "subscription"
+                                              ? "Subscribed"
+                                              : entry.type;
+                                      return (
+                                        <tr
+                                          key={entry.id}
+                                          style={{
+                                            borderTop: "1px solid #f0f2f5",
+                                          }}
+                                        >
+                                          <td
+                                            style={{
+                                              padding: "4px 6px",
+                                              fontWeight: 600,
+                                            }}
+                                          >
+                                            {label}
+                                          </td>
+                                          <td
+                                            style={{
+                                              padding: "4px 6px",
+                                              color: "#667085",
+                                            }}
+                                          >
+                                            {entry.packageCount ?? "—"}
+                                          </td>
+                                          <td
+                                            style={{
+                                              padding: "4px 6px",
+                                              color: "#667085",
+                                              whiteSpace: "nowrap",
+                                            }}
+                                          >
+                                            {ts.toLocaleDateString("en-US", {
+                                              month: "short",
+                                              day: "numeric",
+                                            })}{" "}
+                                            {ts.toLocaleTimeString("en-US", {
+                                              hour: "2-digit",
+                                              minute: "2-digit",
+                                            })}
+                                          </td>
+                                        </tr>
+                                      );
+                                    })}
+                                  </tbody>
+                                </table>
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

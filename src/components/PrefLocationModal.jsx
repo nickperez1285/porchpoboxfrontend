@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { collection, doc, getDocs, query, updateDoc, where } from "firebase/firestore";
+import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "../firebase";
+import { apiPost } from "../utils/apiClient";
 
-const PrefLocationModal = ({ user, onDone, required = false }) => {
+const PrefLocationModal = ({ onDone, required = false }) => {
   const [partners, setPartners] = useState([]);
   const [selected, setSelected] = useState("");
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState(null);
+  const [saveError, setSaveError] = useState("");
 
   useEffect(() => {
     const load = async () => {
@@ -26,22 +28,30 @@ const PrefLocationModal = ({ user, onDone, required = false }) => {
   const handleSave = async () => {
     if (!selected) return;
     setSaving(true);
+    setSaveError("");
     try {
-      const partner = partners.find((p) => p.id === selected);
-      await updateDoc(doc(db, "users", user.uid), {
-        prefLocation: {
-          id: selected,
-          businessName: partner?.businessName || "Unknown",
-          streetAddress: partner?.streetAddress || "",
-          city: partner?.city || "",
-          state: partner?.state || "",
-          zipCode: partner?.zipCode || "",
-        },
-        prefLocationLastChangedAt: new Date(),
+      const response = await apiPost("/api/notifications/preferred-location", {
+        partnerId: selected,
       });
+      const result = await response.json();
+      if (!response.ok) {
+        const lockedDate = result.lockedUntil
+          ? new Date(result.lockedUntil)
+          : null;
+        const lockMessage =
+          lockedDate && !Number.isNaN(lockedDate.getTime())
+            ? ` You can change it after ${lockedDate.toLocaleDateString()}.`
+            : "";
+        throw new Error(
+          `${result.message || "Unable to update preferred location."}${lockMessage}`,
+        );
+      }
       onDone();
     } catch (err) {
       console.error("Error saving preferred location:", err);
+      setSaveError(
+        err.message || "Unable to update preferred location. Please try again.",
+      );
       setSaving(false);
     }
   };
@@ -76,7 +86,7 @@ const PrefLocationModal = ({ user, onDone, required = false }) => {
         <p style={{ color: "#555", lineHeight: 1.6, marginBottom: 24 }}>
           {required
             ? "Please select a partner location before subscribing. This is where your packages will be delivered."
-            : "Select the partner location where you'd like your packages delivered. You can change this anytime in your profile settings."}
+            : "Choose where you'd like your packages delivered. You can change your preferred location as often as you like until your first package is checked in. Then, that partner is locked as your preferred location for 30 days."}
         </p>
 
         {loadError ? (
@@ -104,7 +114,10 @@ const PrefLocationModal = ({ user, onDone, required = false }) => {
                   name="prefLocation"
                   value={partner.id}
                   checked={selected === partner.id}
-                  onChange={() => setSelected(partner.id)}
+                  onChange={() => {
+                    setSelected(partner.id);
+                    setSaveError("");
+                  }}
                   style={{ marginTop: 3 }}
                 />
                 <div>
@@ -121,6 +134,21 @@ const PrefLocationModal = ({ user, onDone, required = false }) => {
               </label>
             ))}
           </div>
+        )}
+
+        {saveError && (
+          <p
+            role="alert"
+            style={{
+              color: "#b42318",
+              background: "#fff0f0",
+              padding: 12,
+              borderRadius: 8,
+              margin: "0 0 16px",
+            }}
+          >
+            {saveError}
+          </p>
         )}
 
         <div style={{ display: "flex", gap: 12, justifyContent: "flex-end" }}>

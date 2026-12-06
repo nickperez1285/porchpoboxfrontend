@@ -102,11 +102,12 @@ describe("CustomerList", () => {
     );
 
     const userEl = await screen.findByText("Trial User");
-    const li = userEl.closest("li");
+    const row = userEl.closest("tr");
     // Wait for userDetails to load and re-render
     await waitFor(() => {
-      expect(li).toHaveStyle("background: rgb(255, 246, 191)");
+      expect(row).toHaveStyle("background: rgb(255, 246, 191)");
     });
+    expect(screen.getByText("Trial / renewal")).toBeInTheDocument();
   });
 
   it("shows yellow background for active status with no subscription", async () => {
@@ -120,9 +121,9 @@ describe("CustomerList", () => {
     );
 
     const userEl = await screen.findByText("Expired User");
-    const li = userEl.closest("li");
+    const row = userEl.closest("tr");
     await waitFor(() => {
-      expect(li).toHaveStyle("background: rgb(255, 246, 191)");
+      expect(row).toHaveStyle("background: rgb(255, 246, 191)");
     });
   });
 
@@ -142,10 +143,11 @@ describe("CustomerList", () => {
     );
 
     const userEl = await screen.findByText("Active Subscriber");
-    const li = userEl.closest("li");
+    const row = userEl.closest("tr");
     await waitFor(() => {
-      expect(li).toHaveStyle("background: rgb(212, 237, 218)");
+      expect(row).toHaveStyle("background: rgb(212, 237, 218)");
     });
+    expect(screen.getAllByText("Active subscription").length).toBeGreaterThan(0);
   });
 
   it("shows pink background for user with unknown status", async () => {
@@ -159,9 +161,9 @@ describe("CustomerList", () => {
     );
 
     const userEl = await screen.findByText("Unknown User");
-    const li = userEl.closest("li");
+    const row = userEl.closest("tr");
     await waitFor(() => {
-      expect(li).toHaveStyle("background: rgb(255, 217, 217)");
+      expect(row).toHaveStyle("background: rgb(255, 217, 217)");
     });
   });
 

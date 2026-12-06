@@ -3,22 +3,20 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import PrefLocationModal from "./PrefLocationModal";
 import {
   collection,
-  doc,
   getDocs,
   query,
   where,
-  updateDoc,
 } from "firebase/firestore";
+import { apiPost } from "../utils/apiClient";
 
 jest.mock("../firebase", () => ({ db: "mock-db" }));
 jest.mock("firebase/firestore", () => ({
   collection: jest.fn(),
   getDocs: jest.fn(),
-  doc: jest.fn(),
   query: jest.fn(),
   where: jest.fn(),
-  updateDoc: jest.fn(),
 }));
+jest.mock("../utils/apiClient", () => ({ apiPost: jest.fn() }));
 
 const partner1 = {
   id: "p1",
@@ -45,15 +43,11 @@ const renderModal = (overrides = {}) => {
   collection.mockImplementation((...segments) =>
     segments.map((s) => (typeof s === "string" ? s : "mock-db")).join("/"),
   );
-  doc.mockImplementation((...segments) =>
-    segments.map((s) => (typeof s === "string" ? s : "mock-db")).join("/"),
-  );
   query.mockImplementation((...args) => args);
   where.mockImplementation(() => "where-clause");
   getDocs.mockResolvedValue({
     docs: mockPartners.map((p) => ({ id: p.id, data: () => p })),
   });
-  updateDoc.mockResolvedValue();
 
   return render(
     <PrefLocationModal
@@ -67,6 +61,10 @@ const renderModal = (overrides = {}) => {
 describe("PrefLocationModal", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    apiPost.mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true }),
+    });
   });
 
   it("renders the modal with title and description", async () => {
@@ -75,7 +73,7 @@ describe("PrefLocationModal", () => {
       await screen.findByText("Choose Your Preferred Location"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Select the partner location where/),
+      screen.getByText(/Choose where you'd like your packages delivered/),
     ).toBeInTheDocument();
   });
 
@@ -148,7 +146,7 @@ describe("PrefLocationModal", () => {
     expect(saveBtn).not.toBeDisabled();
   });
 
-  it("saves preferred location with prefLocationLastChangedAt on save", async () => {
+  it("saves the selected preferred location through the API", async () => {
     const onDone = jest.fn();
     renderModal({ onDone });
     await screen.findByText("Main Street Shop");
@@ -157,19 +155,32 @@ describe("PrefLocationModal", () => {
     fireEvent.click(screen.getByText("Save"));
 
     await waitFor(() => {
-      expect(updateDoc).toHaveBeenCalledWith(
-        "mock-db/users/u1",
-        expect.objectContaining({
-          prefLocation: expect.objectContaining({
-            id: "p1",
-            businessName: "Main Street Shop",
-          }),
-          prefLocationLastChangedAt: expect.any(Date),
-        }),
+      expect(apiPost).toHaveBeenCalledWith(
+        "/api/notifications/preferred-location",
+        { partnerId: "p1" },
       );
     });
 
-    expect(onDone).toHaveBeenCalled();
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+  });
+
+  it("shows a clear error when the backend blocks a location change", async () => {
+    apiPost.mockResolvedValue({
+      ok: false,
+      json: async () => ({
+        message: "Your preferred location is locked after your first package check-in.",
+      }),
+    });
+    const onDone = jest.fn();
+    renderModal({ onDone });
+
+    fireEvent.click(await screen.findByText("Main Street Shop"));
+    fireEvent.click(screen.getByText("Save"));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Your preferred location is locked after your first package check-in.",
+    );
+    expect(onDone).not.toHaveBeenCalled();
   });
 
   it("calls onDone when Skip is clicked", async () => {
@@ -182,11 +193,11 @@ describe("PrefLocationModal", () => {
   it("does not call updateDoc when nothing selected and Save is disabled", async () => {
     renderModal();
     await screen.findByText("Save");
-    expect(updateDoc).not.toHaveBeenCalled();
+    expect(apiPost).not.toHaveBeenCalled();
   });
 
   it("shows Saving... while saving", async () => {
-    updateDoc.mockImplementation(() => new Promise(() => {}));
+    apiPost.mockImplementation(() => new Promise(() => {}));
     renderModal();
     await screen.findByText("Main Street Shop");
 

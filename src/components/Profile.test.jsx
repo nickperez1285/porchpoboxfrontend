@@ -1,5 +1,12 @@
 import React from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { BrowserRouter as Router } from "react-router-dom";
 import Profile from "./Profile";
 import { auth } from "../firebase";
@@ -265,9 +272,82 @@ describe("Profile Component", () => {
 
     await waitFor(() => {
       const packageItem = screen.getByText(/ABC Store/);
-      const link = packageItem.closest("a");
-      expect(link).toHaveAttribute("href", "/partner/partner-abc");
+      const packageLink = packageItem.closest("a");
+      expect(packageLink).toHaveAttribute("href", "/partner/partner-abc");
+      expect(within(packageLink).getByText("Received")).toBeInTheDocument();
+      expect(within(packageLink).getByText("5")).toBeInTheDocument();
+      expect(within(packageLink).getByText("Picked Up")).toBeInTheDocument();
+      expect(within(packageLink).getByText("3")).toBeInTheDocument();
+      expect(within(packageLink).getByText("Waiting")).toBeInTheDocument();
+      expect(within(packageLink).getByText("2")).toBeInTheDocument();
     });
+  });
+
+  test("notifies the customer when new packages arrive after the initial load", async () => {
+    let packageHistoryListener;
+    mockOnSnapshot.mockImplementation((_ref, callback) => {
+      if (_ref === "user-doc") {
+        callback({
+          exists: () => true,
+          data: () => ({
+            status: "active",
+            prefLocation: { id: "partner-abc", businessName: "ABC Store" },
+          }),
+        });
+      } else {
+        packageHistoryListener = callback;
+        callback({
+          docs: [
+            {
+              id: "partner-abc",
+              data: () => ({
+                partnerName: "ABC Store",
+                currentWaiting: 1,
+                totalReceived: 1,
+                totalPickedUp: 0,
+              }),
+            },
+          ],
+        });
+      }
+      return mockUnsubscribe;
+    });
+
+    renderProfile();
+
+    expect(
+      screen.queryByText("A new package just arrived"),
+    ).not.toBeInTheDocument();
+
+    act(() => {
+      packageHistoryListener({
+        docs: [
+          {
+            id: "partner-abc",
+            data: () => ({
+              partnerName: "ABC Store",
+              currentWaiting: 3,
+              totalReceived: 3,
+              totalPickedUp: 0,
+            }),
+          },
+        ],
+      });
+    });
+
+    expect(
+      screen.getByText("2 new packages just arrived"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Checked in at ABC Store.")).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Dismiss new package notification",
+      }),
+    );
+    expect(
+      screen.queryByText("2 new packages just arrived"),
+    ).not.toBeInTheDocument();
   });
 
   test("preferred location name links to partner page", async () => {

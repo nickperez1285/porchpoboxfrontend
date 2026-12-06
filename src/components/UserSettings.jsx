@@ -53,7 +53,6 @@ const UserSettings = ({ user }) => {
   const [success, setSuccess] = useState("");
   const [editing, setEditing] = useState(false);
   const [showPrefModal, setShowPrefModal] = useState(false);
-  const [locationChangeConfirm, setLocationChangeConfirm] = useState(null); // null | "confirm" | "blocked"
   const [searchParams] = useSearchParams();
 
   const [name, setName] = useState("");
@@ -154,16 +153,20 @@ const UserSettings = ({ user }) => {
       </div>
     );
 
+  const firstPackageCheckedInAt = toDate(
+    profileData?.firstPackageCheckedInAt,
+  );
+  const locationLockedUntil =
+    toDate(profileData?.prefLocationLockedUntil) ||
+    (firstPackageCheckedInAt
+      ? new Date(firstPackageCheckedInAt.getTime() + 30 * 24 * 60 * 60 * 1000)
+      : null);
+  const locationIsLocked =
+    locationLockedUntil && locationLockedUntil.getTime() > Date.now();
+
   const handleLocationClick = () => {
-    const lastChanged = toDate(profileData?.prefLocationLastChangedAt);
-    if (
-      lastChanged &&
-      Date.now() - lastChanged.getTime() < 30 * 24 * 60 * 60 * 1000
-    ) {
-      setLocationChangeConfirm("blocked");
-    } else {
-      setLocationChangeConfirm("confirm");
-    }
+    if (locationIsLocked) return;
+    setShowPrefModal(true);
   };
 
   const handlePrefDone = async () => {
@@ -174,15 +177,6 @@ const UserSettings = ({ user }) => {
     } catch (err) {
       console.error("Error refreshing profile:", err);
     }
-  };
-
-  const handlePrefConfirmed = () => {
-    setLocationChangeConfirm(null);
-    setShowPrefModal(true);
-  };
-
-  const dismissLocationConfirm = () => {
-    setLocationChangeConfirm(null);
   };
 
   const shouldHighlightLocation =
@@ -207,109 +201,6 @@ const UserSettings = ({ user }) => {
         <PrefLocationModal user={user} onDone={handlePrefDone} />
       )}
 
-      {locationChangeConfirm && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0,0,0,0.6)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 9999,
-            padding: 20,
-          }}
-        >
-          <div
-            style={{
-              background: "#fff",
-              borderRadius: 20,
-              padding: "32px 28px",
-              maxWidth: 460,
-              width: "100%",
-              boxShadow: "0 20px 60px rgba(0,0,0,0.2)",
-            }}
-          >
-            <div
-              style={{
-                fontSize: 12,
-                color: "#8a6a00",
-                letterSpacing: 1,
-                textTransform: "uppercase",
-                marginBottom: 8,
-              }}
-            >
-              Preferred Location
-            </div>
-            <h2 style={{ margin: "0 0 10px" }}>
-              {locationChangeConfirm === "blocked"
-                ? "Change limit reached"
-                : "Confirm change"}
-            </h2>
-            {locationChangeConfirm === "blocked" ? (
-              <>
-                <p style={{ color: "#555", lineHeight: 1.6, marginBottom: 16 }}>
-                  You can only change your preferred location once per month.
-                </p>
-                <p style={{ color: "#555", lineHeight: 1.6, marginBottom: 24 }}>
-                  You last changed it on{" "}
-                  <strong>
-                    {formatDate(profileData?.prefLocationLastChangedAt)}
-                  </strong>
-                  . Please try again after{" "}
-                  <strong>
-                    {new Date(
-                      toDate(profileData?.prefLocationLastChangedAt).getTime() +
-                        30 * 24 * 60 * 60 * 1000,
-                    ).toLocaleDateString()}
-                  </strong>
-                  .
-                </p>
-              </>
-            ) : (
-              <p style={{ color: "#555", lineHeight: 1.6, marginBottom: 24 }}>
-                You can only change your preferred location{" "}
-                <strong>once per month</strong>. Are you sure you want to
-                proceed?
-              </p>
-            )}
-            <div
-              style={{ display: "flex", gap: 12, justifyContent: "flex-end" }}
-            >
-              <button
-                type="button"
-                onClick={dismissLocationConfirm}
-                style={{
-                  padding: "10px 18px",
-                  borderRadius: 10,
-                  border: "1px solid #ccc",
-                  background: "#fff",
-                  cursor: "pointer",
-                }}
-              >
-                {locationChangeConfirm === "blocked" ? "Got it" : "Cancel"}
-              </button>
-              {locationChangeConfirm === "confirm" && (
-                <button
-                  type="button"
-                  onClick={handlePrefConfirmed}
-                  style={{
-                    padding: "10px 20px",
-                    borderRadius: 10,
-                    border: "none",
-                    background: "#121212",
-                    color: "#fff",
-                    cursor: "pointer",
-                    fontWeight: 600,
-                  }}
-                >
-                  Yes, continue
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
       <div className="settings-hero">
         <div className="settings-hero-eyebrow">User Profile</div>
         <h2 style={{ margin: "8px 0 6px" }}>Settings</h2>
@@ -498,9 +389,10 @@ const UserSettings = ({ user }) => {
           >
             <h3 style={{ marginTop: 0 }}>Preferred Location</h3>
             <p style={{ fontSize: 13, color: "#667085", margin: "0 0 14px" }}>
-              This is where your packages will be delivered. It was
-              automatically set when your first package was checked in. You can
-              change it anytime.
+              You can choose or change this location as often as you like until
+              your first package is checked in. The location that checks in
+              that package becomes your preferred location and is locked for 30
+              days.
             </p>
             {profileData?.prefLocation ? (
               <>
@@ -525,13 +417,20 @@ const UserSettings = ({ user }) => {
                 a partner checks in your first package.
               </p>
             )}
-            <button
-              type="button"
-              onClick={handleLocationClick}
-              style={{ marginTop: 14 }}
-            >
-              {profileData?.prefLocation ? "Change Location" : "Set Location"}
-            </button>
+            {locationIsLocked ? (
+              <p role="status" style={{ color: "#667085", margin: "14px 0 0" }}>
+                Location locked until {formatDate(locationLockedUntil)} after
+                your first package check-in.
+              </p>
+            ) : (
+              <button
+                type="button"
+                onClick={handleLocationClick}
+                style={{ marginTop: 14 }}
+              >
+                {profileData?.prefLocation ? "Change Location" : "Set Location"}
+              </button>
+            )}
           </div>
         </div>
       ) : (
