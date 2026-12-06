@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   createUserWithEmailAndPassword,
   updateProfile,
+  signOut,
   onAuthStateChanged,
 } from "firebase/auth";
 import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
@@ -52,6 +53,18 @@ const PartnerRegister = () => {
         const partnerDoc = await getDoc(doc(db, "partners", currentUser.uid));
         if (partnerDoc.exists()) {
           navigate(partnerDoc.data().approved ? "/partner" : "/partner/pending");
+          setAuthReady(true);
+          return;
+        }
+
+        const customerDoc = await getDoc(doc(db, "users", currentUser.uid));
+        if (customerDoc.exists()) {
+          await signOut(auth);
+          setSignedInUser(null);
+          setEmail("");
+          setError("This email is already registered as a customer. To create a separate partner account, sign up with a different email address.");
+          setAuthReady(true);
+          return;
         }
       }
 
