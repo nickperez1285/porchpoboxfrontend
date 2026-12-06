@@ -40,7 +40,7 @@ const checkAccountTypeByEmail = async (email) => {
 
 const Login = ({ title = "Login", redirectTo = "/profile" }) => {
   const navigate = useNavigate();
-  const isPartnerLogin = redirectTo === "/partner";
+  const isPartnerLogin = false;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -64,14 +64,8 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
         password,
       );
 
-      if (isPartnerLogin) {
-        const customerDoc = await getDoc(doc(db, "users", credential.user.uid));
-        if (customerDoc.exists()) {
-          await signOut(auth);
-          setError(getAccountTypeMismatchMessage("customer"));
-          return;
-        }
-
+      const partnerDoc = await getDoc(doc(db, "partners", credential.user.uid));
+      if (partnerDoc.exists()) {
         const result = await resolvePartnerLogin(credential.user);
         if (result.action === "error") {
           setError(result.message);
@@ -82,13 +76,14 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
         return;
       }
 
-      const vendorDoc = await getDoc(doc(db, "partners", credential.user.uid));
-      if (vendorDoc.exists()) {
-        await signOut(auth);
-        setError(getAccountTypeMismatchMessage("partner"));
+      const customerDoc = await getDoc(doc(db, "users", credential.user.uid));
+      if (customerDoc.exists()) {
+        navigate("/profile");
         return;
       }
-      navigate(redirectTo);
+
+      await signOut(auth);
+      setError("We couldn't find a Porch P.O. Box account for this email. Create an account below to get started.");
     } catch (err) {
       if (
         ["auth/invalid-credential", "auth/user-not-found", "auth/wrong-password"].includes(
@@ -122,14 +117,8 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
 
-      if (isPartnerLogin) {
-        const customerDoc = await getDoc(doc(db, "users", result.user.uid));
-        if (customerDoc.exists()) {
-          await signOut(auth);
-          setError(getAccountTypeMismatchMessage("customer"));
-          return;
-        }
-
+      const partnerDoc = await getDoc(doc(db, "partners", result.user.uid));
+      if (partnerDoc.exists()) {
         const partnerResult = await resolvePartnerLogin(result.user);
         if (partnerResult.action === "error") {
           setError(partnerResult.message);
@@ -140,23 +129,14 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
         return;
       }
 
-      const vendorDoc = await getDoc(doc(db, "partners", result.user.uid));
-      if (vendorDoc.exists()) {
-        await signOut(auth);
-        setError(getAccountTypeMismatchMessage("partner"));
-        return;
-      }
-
-      // Check if user has a registered account with terms accepted
       const userDoc = await getDoc(doc(db, "users", result.user.uid));
-      if (!userDoc.exists() || !userDoc.data().termsAccepted) {
-        // New or unregistered user — sign them out and send to registration
-        await signOut(auth);
-        navigate("/register?google=1");
+      if (userDoc.exists() && userDoc.data().termsAccepted) {
+        navigate("/profile");
         return;
       }
 
-      navigate(redirectTo);
+      await signOut(auth);
+      navigate("/account?mode=signup&role=customer&google=1");
     } catch (err) {
       console.error("Google sign-in error:", err);
 
@@ -178,13 +158,11 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
         title={title}
         description="Sign in to Porch P.O. Box to manage your secure package delivery, pickup location, and subscription."
         keywords="package receiving login, secure package delivery, package pickup account, Porch P.O. Box"
-        path={title === "Partner Login" ? "/partner/login" : "/login"}
+        path="/account"
       />
       <RegPage
-        title={isPartnerLogin ? "Partner Login" : "Customer Login"}
+        title="Sign in"
         subtitle="Welcome back to Porch P.O. Box. Sign in to manage your deliveries."
-        headerLinkTo={isPartnerLogin ? "/login" : "/partner/login"}
-        headerLinkLabel={isPartnerLogin ? "Customer Login" : "Partner Login"}
       >
       {/* Google Sign-In Button */}
       <button
@@ -303,10 +281,10 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
           Forgot Password?
         </Link>
         <Link
-          to="/register"
+          to="/account?mode=signup&role=customer"
           style={{ color: "#1557d6", fontWeight: 700, textDecoration: "none" }}
         >
-          Create Account
+          Create an account
         </Link>
       </div>
     </RegPage>
