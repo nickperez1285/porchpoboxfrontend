@@ -223,13 +223,6 @@ const ActivityPanel = ({ partnerProfile }) => {
 
 const Partners = ({ user, partnerProfile, authLoading }) => {
   const [packageCountTotal, setPackageCountTotal] = useState(0);
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-
-  useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth <= 768);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
 
   useEffect(() => {
     if (!partnerProfile?.id || !partnerProfile.approved) {
@@ -239,10 +232,7 @@ const Partners = ({ user, partnerProfile, authLoading }) => {
     const unsub = onSnapshot(
       collection(db, "partners", partnerProfile.id, "packageCounts"),
       (snap) => {
-        const total = snap.docs.reduce(
-          (sum, d) => sum + (Number(d.data().count) || 0),
-          0,
-        );
+        const total = snap.docs.reduce((sum, d) => sum + (Number(d.data().count) || 0), 0);
         setPackageCountTotal(Math.max(0, total));
       },
       (err) => {
@@ -257,290 +247,74 @@ const Partners = ({ user, partnerProfile, authLoading }) => {
     setPackageCountTotal((current) => Math.max(0, current - deliveredCount));
   };
 
+  const pageStyle = { maxWidth: 1180, margin: "0 auto", padding: "clamp(20px, 4vw, 44px) clamp(14px, 3vw, 28px) 56px", color: "#172033" };
+  const cardStyle = { background: "#fff", border: "1px solid #e8edf4", borderRadius: 18, boxShadow: "0 8px 24px rgba(16,24,40,.05)" };
+  const quickLinkStyle = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 42, padding: "0 16px", borderRadius: 11, border: "1px solid #e1e7ef", background: "#fff", color: "#24334d", fontSize: 13, fontWeight: 700, textDecoration: "none" };
+
   if (authLoading) {
-    return (
-      <div style={{ maxWidth: 700, margin: "80px auto", textAlign: "center" }}>
-        <h2>Partner Portal</h2>
-        <p>Loading partner access...</p>
-      </div>
-    );
+    return <div style={{ ...pageStyle, textAlign: "center", paddingTop: 90 }}><div style={{ ...cardStyle, maxWidth: 520, margin: "0 auto", padding: 32 }}><h2 style={{ margin: "0 0 8px" }}>Partner Portal</h2><p style={{ margin: 0, color: "#667085" }}>Loading partner access...</p></div></div>;
   }
 
   if (user && partnerProfile) {
     if (!partnerProfile.approved) {
       return (
-        <div style={{ maxWidth: 760, margin: "60px auto", padding: "0 20px" }}>
-          <div
-            style={{
-              background: "linear-gradient(135deg, #121212 0%, #1d1d1d 100%)",
-              color: "#f5f5f5",
-              borderRadius: 20,
-              padding: "28px 24px",
-              textAlign: "center",
-            }}
-          >
-            <h2 style={{ marginTop: 0 }}>Partner Portal</h2>
-            <p style={{ color: "#d6d6d6" }}>
-              {partnerProfile.status === "deactivated"
-                ? "Your partner account has been deactivated. Please contact Porch P.O. Box for assistance."
-                : "Your registration information has been received and your request to become a partner is being reviewed."}
+        <div style={{ ...pageStyle, maxWidth: 760 }}>
+          <section style={{ ...cardStyle, background: "linear-gradient(135deg,#111827,#24334d)", color: "#fff", padding: "clamp(24px,5vw,40px)", textAlign: "center", border: 0 }}>
+            <div style={{ color: "#e4bd52", fontSize: 11, fontWeight: 800, letterSpacing: 1.5, textTransform: "uppercase" }}>Porch P.O. Box</div>
+            <h2 style={{ margin: "10px 0", fontSize: 26 }}>Partner Portal</h2>
+            <p style={{ color: "#e2e8f0", lineHeight: 1.65, margin: "0 auto 18px", maxWidth: 520 }}>
+              {partnerProfile.status === "deactivated" ? "Your partner account has been deactivated. Please contact Porch P.O. Box for assistance." : "Your registration has been received and your partner application is being reviewed."}
             </p>
-            <p style={{ marginBottom: 0 }}>
-              <Link to="/partner/profile">Partner Profile</Link>
-            </p>
-          </div>
+            <Link to="/partner/profile" style={{ ...quickLinkStyle, background: "#e4bd52", borderColor: "#e4bd52", color: "#172033" }}>View Partner Profile</Link>
+          </section>
         </div>
       );
     }
 
     return (
-      <div style={{ maxWidth: 1280, margin: "60px auto", padding: "0 20px" }}>
-        <div
-          style={{
-            background: "linear-gradient(135deg, #121212 0%, #1d1d1d 100%)",
-            color: "#f5f5f5",
-            borderRadius: 24,
-            padding: "30px 28px",
-            marginBottom: 24,
-            boxShadow: "0 16px 36px rgba(0, 0, 0, 0.18)",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              justifyContent: "space-between",
-              gap: 20,
-              alignItems: "flex-start",
-            }}
-          >
-            <div style={{ maxWidth: 540 }}>
-              <div
-                style={{
-                  color: "#d4af37",
-                  fontSize: 12,
-                  letterSpacing: 1.2,
-                  textTransform: "uppercase",
-                }}
-              >
-                Partner Portal
-              </div>
-              <h2 style={{ margin: "10px 0 8px" }}>
-                {partnerProfile.businessName}
-              </h2>
-              <p style={{ margin: 0, color: "#d6d6d6", lineHeight: 1.6 }}>
-                Review active customer deliveries, manage package intake, and
-                clear delivered packages from your location.
-              </p>
+      <main style={pageStyle}>
+        <section style={{ ...cardStyle, position: "relative", overflow: "hidden", background: "linear-gradient(120deg,#111827 0%,#1d2b43 68%,#263b57 100%)", color: "#fff", border: 0, padding: "clamp(22px,4vw,36px)", marginBottom: 18 }}>
+          <div aria-hidden="true" style={{ position: "absolute", width: 260, height: 260, right: -100, top: -145, borderRadius: "50%", border: "1px solid rgba(228,189,82,.22)", boxShadow: "0 0 0 28px rgba(228,189,82,.04),0 0 0 58px rgba(228,189,82,.03)" }} />
+          <div style={{ position: "relative", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 24 }}>
+            <div style={{ flex: "1 1 300px", minWidth: 0 }}>
+              <div style={{ color: "#e4bd52", fontSize: 11, fontWeight: 800, letterSpacing: 1.6, textTransform: "uppercase" }}>Partner Dashboard</div>
+              <h1 style={{ margin: "9px 0 8px", fontSize: "clamp(25px,4vw,34px)", lineHeight: 1.15, letterSpacing: "-.7px" }}>{partnerProfile.businessName || "Your Location"}</h1>
+              <p style={{ margin: 0, maxWidth: 510, color: "#d5deeb", fontSize: 14, lineHeight: 1.65 }}>Your package hub at a glance. Manage incoming parcels, keep track of customer pickups, and review recent activity.</p>
             </div>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-                gap: 14,
-                flex: "1 1 320px",
-              }}
-            >
-              <div
-                style={{
-                  background: "rgba(255,255,255,0.06)",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                  borderRadius: 16,
-                  padding: 16,
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: 12,
-                    textTransform: "uppercase",
-                    letterSpacing: 1,
-                    color: "#c8c8c8",
-                  }}
-                >
-                  Packages In Stock
-                </div>
-                <div
-                  style={{
-                    marginTop: 8,
-                    fontSize: 36,
-                    fontWeight: 700,
-                    color: packageCountTotal > 0 ? "#d4af37" : "#fff",
-                  }}
-                >
-                  {packageCountTotal}
-                </div>
-              </div>
-
-              <div
-                style={{
-                  background: "rgba(255,255,255,0.06)",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                  borderRadius: 16,
-                  padding: 16,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 10,
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: 12,
-                    textTransform: "uppercase",
-                    letterSpacing: 1,
-                    color: "#c8c8c8",
-                    marginBottom: 2,
-                  }}
-                >
-                  More
-                </div>
-                <Link
-                  to="/partner/activity-log"
-                  style={{ color: "#d4af37", fontSize: 14, fontWeight: 600 }}
-                >
-                  Activity Log
-                </Link>
-                <Link
-                  to="/partner/profile"
-                  style={{ color: "#d4af37", fontSize: 14, fontWeight: 600 }}
-                >
-                  Partner Profile
-                </Link>
-                <Link
-                  to="/partner/package-check-in"
-                  style={{ color: "#d4af37", fontSize: 14, fontWeight: 600 }}
-                >
-                  Check-in Packages
-                </Link>
-              </div>
+            <div style={{ display: "flex", flex: "0 1 250px", alignItems: "center", gap: 16, padding: "17px 20px", borderRadius: 15, background: "rgba(255,255,255,.08)", border: "1px solid rgba(255,255,255,.13)" }}>
+              <div aria-hidden="true" style={{ width: 48, height: 48, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: 14, background: "rgba(228,189,82,.16)", color: "#f2cf70", fontSize: 24 }}>📦</div>
+              <div><div style={{ color: "#cbd5e1", fontSize: 11, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase" }}>Packages in stock</div><div style={{ fontSize: 34, lineHeight: 1.15, fontWeight: 800, color: "#fff", fontVariantNumeric: "tabular-nums" }}>{packageCountTotal}</div></div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
-            gap: 20,
-            alignItems: "start",
-          }}
-        >
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <div
-              style={{
-                background: "#fff",
-                border: "1px solid rgba(0,0,0,0.08)",
-                borderRadius: 20,
-                boxShadow: "0 12px 28px rgba(0,0,0,0.08)",
-                display: "flex",
-                flexDirection: "column",
-                maxHeight: 420,
-                overflow: "hidden",
-              }}
-            >
-              <ActivityPanel partnerProfile={partnerProfile} />
-            </div>
-          </div>
+        <nav aria-label="Partner dashboard shortcuts" style={{ ...cardStyle, padding: 12, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 9, marginBottom: 22 }}>
+          <Link to="/partner/package-check-in" style={{ ...quickLinkStyle, background: "#e4bd52", borderColor: "#e4bd52", color: "#172033", flex: "1 1 190px" }}><span aria-hidden="true">＋</span> Check In Packages</Link>
+          <Link to="/partner/activity-log" style={quickLinkStyle}>Activity Log <span aria-hidden="true">↗</span></Link>
+          <Link to="/partner/profile" style={quickLinkStyle}>Partner Profile <span aria-hidden="true">↗</span></Link>
+        </nav>
 
-          <div
-            style={{
-              background: "#fff",
-              border: "1px solid rgba(0,0,0,0.08)",
-              borderRadius: 20,
-              boxShadow: "0 12px 28px rgba(0,0,0,0.08)",
-            }}
-          >
-            <CustomerList
-              vendorId={partnerProfile.id}
-              partnerLocationName={
-                partnerProfile.businessName ||
-                partnerProfile.streetAddress ||
-                "Unnamed partner"
-              }
-              onPackagesDelivered={handlePackagesDelivered}
-            />
-          </div>
-        </div>
-      </div>
+        <section style={{ ...cardStyle, overflow: "hidden", marginBottom: 22 }}>
+          <CustomerList vendorId={partnerProfile.id} partnerLocationName={partnerProfile.businessName || partnerProfile.streetAddress || "Unnamed partner"} onPackagesDelivered={handlePackagesDelivered} />
+        </section>
+
+        <section style={{ ...cardStyle, overflow: "hidden" }}><ActivityPanel partnerProfile={partnerProfile} /></section>
+      </main>
     );
   }
 
   return (
-    <div style={{ maxWidth: 760, margin: "60px auto", padding: "0 20px" }}>
-      <div
-        style={{
-          background: "linear-gradient(135deg, #121212 0%, #1d1d1d 100%)",
-          color: "#f5f5f5",
-          borderRadius: 20,
-          padding: "28px 24px",
-          textAlign: "center",
-        }}
-      >
-        <h2 style={{ marginTop: 0 }}>Partner Portal</h2>
-        <p style={{ color: "#d6d6d6" }}>
-          If you already have a partner account, log in to access your partner
-          dashboard. If you don't have one yet, register and apply to become a
-          partner.
-        </p>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            gap: 16,
-            flexWrap: "wrap",
-          }}
-        >
-          <Link
-            to="/partner/login"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              background: "#d4af37",
-              borderRadius: 12,
-              padding: "12px 24px",
-              textDecoration: "none",
-              fontWeight: 700,
-              fontSize: 15,
-              color: "#121212",
-            }}
-          >
-            Partner Login
-          </Link>
-          <Link
-            to="/partner/register"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              background: "rgba(255,255,255,0.08)",
-              border: "1px solid rgba(255,255,255,0.15)",
-              borderRadius: 12,
-              padding: "12px 24px",
-              textDecoration: "none",
-              fontWeight: 700,
-              fontSize: 15,
-              color: "#fff",
-            }}
-          >
-            Register &amp; Apply
-          </Link>
+    <div style={{ ...pageStyle, maxWidth: 760, paddingTop: 64 }}>
+      <section style={{ ...cardStyle, background: "linear-gradient(135deg,#111827,#24334d)", color: "#fff", border: 0, padding: "clamp(26px,5vw,42px)", textAlign: "center" }}>
+        <div style={{ color: "#e4bd52", fontSize: 11, fontWeight: 800, letterSpacing: 1.5, textTransform: "uppercase" }}>Porch P.O. Box</div>
+        <h1 style={{ margin: "10px 0", fontSize: 28 }}>Partner Portal</h1>
+        <p style={{ color: "#d5deeb", lineHeight: 1.65, maxWidth: 500, margin: "0 auto 22px" }}>Log in to manage packages at your location, or register to apply to become a Porch P.O. Box partner.</p>
+        <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 10 }}>
+          <Link to="/partner/login" style={{ ...quickLinkStyle, background: "#e4bd52", borderColor: "#e4bd52", color: "#172033", minWidth: 145 }}>Partner Login</Link>
+          <Link to="/partner/register" style={{ ...quickLinkStyle, background: "rgba(255,255,255,.08)", borderColor: "rgba(255,255,255,.2)", color: "#fff", minWidth: 145 }}>Register &amp; Apply</Link>
         </div>
-        {user && !partnerProfile && (
-          <p style={{ marginTop: 20, color: "#667085", maxWidth: 520, marginInline: "auto" }}>
-            You're signed in but don't have a partner account yet. If you registered
-            with email and password, use Partner Login with those credentials instead
-            of Google. Otherwise,
-            <Link
-              to="/partner/register"
-              style={{ color: "#d4af37", marginLeft: 4 }}
-            >
-              complete partner registration here
-            </Link>
-            .
-          </p>
-        )}
-      </div>
+        {user && !partnerProfile && <p style={{ margin: "22px auto 0", color: "#d5deeb", maxWidth: 520, fontSize: 13, lineHeight: 1.6 }}>You're signed in but don't have a partner account yet. If you registered with email and password, use Partner Login with those credentials instead of Google. Otherwise, <Link to="/partner/register" style={{ color: "#f2cf70" }}>complete partner registration here</Link>.</p>}
+      </section>
     </div>
   );
 };
