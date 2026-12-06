@@ -181,7 +181,7 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
         path={title === "Partner Login" ? "/partner/login" : "/login"}
       />
       <RegPage
-        title="Login"
+        title={isPartnerLogin ? "Partner Login" : "Customer Login"}
         subtitle="Welcome back to Porch P.O. Box. Sign in to manage your deliveries."
       >
       {/* Google Sign-In Button */}
