@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import CustomerList from "./CustomerList";
-import PartnerStatusLegend from "./PartnerStatusLegend";
 import { db } from "../firebase";
 
 const ActivityPanel = ({ partnerProfile }) => {
@@ -451,7 +450,6 @@ const Partners = ({ user, partnerProfile, authLoading }) => {
               boxShadow: "0 12px 28px rgba(0,0,0,0.08)",
             }}
           >
-            <PartnerStatusLegend />
             <CustomerList
               vendorId={partnerProfile.id}
               partnerLocationName={
