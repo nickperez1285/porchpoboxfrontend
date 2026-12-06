@@ -67,9 +67,10 @@ const PartnerPage = () => {
       <div style={{ maxWidth: 860, margin: "0 auto" }}>
         <section className="mp-income" aria-labelledby="income-heading">
           <div className="mp-income__eyebrow">Earn Extra Income</div>
-          <h2 id="income-heading" className="mp-income__title">
-            Turn Your Location Into Extra Income
-          </h2>
+          <h1 id="income-heading" className="mp-income__title">
+            Partners
+          </h1>
+          <p className="partner-hero__copy">Turn Your Location Into Extra Income</p>
           <h3 className="partner-hero__subtitle">
             Become a Porch P.O. Box Partner
           </h3>
