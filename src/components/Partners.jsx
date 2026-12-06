@@ -407,6 +407,12 @@ const Partners = ({ user, partnerProfile, authLoading }) => {
                 >
                   Partner Profile
                 </Link>
+                <Link
+                  to="/partner/package-check-in"
+                  style={{ color: "#d4af37", fontSize: 14, fontWeight: 600 }}
+                >
+                  Check-in Packages
+                </Link>
               </div>
             </div>
           </div>
@@ -420,29 +426,6 @@ const Partners = ({ user, partnerProfile, authLoading }) => {
             alignItems: "start",
           }}
         >
-          <Link
-            to="/partner/package-check-in"
-            style={{
-              gridColumn: "1 / -1",
-              width: "100%",
-              boxSizing: "border-box",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 10,
-              background: "#d4af37",
-              borderRadius: 16,
-              padding: "18px 24px",
-              textDecoration: "none",
-              fontWeight: 700,
-              fontSize: 16,
-              color: "#121212",
-              boxShadow: "0 4px 16px rgba(212,175,55,0.35)",
-            }}
-          >
-            Check In Packages
-          </Link>
-
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div
               style={{
