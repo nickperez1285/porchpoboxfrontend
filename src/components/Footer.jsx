@@ -55,7 +55,7 @@ const Footer = () => {
                 <Link to="/plans">Pricing</Link>
               </li>
               <li>
-                <Link to="/register">Sign Up</Link>
+                <Link to="/account?mode=signup&role=customer">Sign Up</Link>
               </li>
               <li>
                 <Link to="/contact">Help</Link>
@@ -72,7 +72,7 @@ const Footer = () => {
             </Link>
             <ul className="mp-footer-links">
               <li>
-                <Link to="/partner/login">Partner Login</Link>
+                <Link to="/account">Partner Login</Link>
               </li>
               <li>
                 <Link to="/partner">Partner Portal</Link>
