@@ -139,3 +139,48 @@
     flex-direction: column;
   }
 }
+
+/* Prominent partner recruitment call-to-action */
+.mp-footer-partner-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-width: 290px;
+  margin: 0 0 18px;
+  padding: 16px 17px;
+  border: 1px solid rgba(212, 175, 55, 0.75);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.08));
+  color: #ffffff;
+  text-decoration: none;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.16);
+  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+.mp-footer-partner-cta:hover {
+  transform: translateY(-2px);
+  border-color: #f1d477;
+  background: rgba(212, 175, 55, 0.25);
+}
+
+.mp-footer-partner-cta-title {
+  color: #f3d36e;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.mp-footer-partner-cta-copy {
+  color: #d5deed;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.mp-footer-partner-cta-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 3px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+}
