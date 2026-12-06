@@ -175,7 +175,11 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
             {user ? (
               <>
                 {!onPrimaryRoute &&
-                  navLink(primaryLink.to, primaryLink.label, "login")}
+                  navLink(
+                    primaryLink.to,
+                    primaryLink.label,
+                    partnerProfile ? "partners" : "login",
+                  )}
                 {navLink(alternateLoginPath, alternateLoginLabel, "login")}
                 <button
                   type="button"
