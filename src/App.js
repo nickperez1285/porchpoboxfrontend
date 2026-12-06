@@ -141,7 +141,7 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
   };
 
   const navLink = (to, label, icon, className = "header-link") => (
-    <Link to={to} className={className} aria-label={label} title={label}>
+    <Link to={to} className={className} aria-label={label} title={label} data-tooltip={label}>
       <span className="mobile-nav-icon"><HeaderIcon name={icon} /></span>
       <span className="desktop-nav-label">{label}</span>
     </Link>
@@ -179,6 +179,7 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
                   className="header-logout-btn"
                   aria-label="Logout"
                   title="Logout"
+                  data-tooltip="Logout"
                 >
                   <span className="mobile-nav-icon"><HeaderIcon name="logout" /></span>
                   <span className="desktop-nav-label">Logout</span>
