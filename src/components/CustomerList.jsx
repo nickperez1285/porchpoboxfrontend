@@ -277,22 +277,19 @@ const CustomerList = ({
 
   return (
     <div style={{ padding: "24px" }}>
-      <div style={{ marginBottom: 18 }}>
-        <div
-          style={{
-            fontSize: 12,
-            color: "#8a6a00",
-            letterSpacing: 1,
-            textTransform: "uppercase",
-          }}
-        >
-          Active Deliveries
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "end", gap: 10, marginBottom: 16 }}>
+        <div>
+          <div style={{ fontSize: 11, color: "#9a7412", letterSpacing: 1.2, textTransform: "uppercase", fontWeight: 800 }}>Package management</div>
+          <h2 style={{ margin: "6px 0 0", color: "#172033", fontSize: "clamp(20px, 3vw, 25px)", letterSpacing: "-.4px" }}>Packages Checked In</h2>
+          <p style={{ margin: "5px 0 0", color: "#667085", fontSize: 13 }}>Review packages by customer and mark pickups as delivered.</p>
         </div>
-        <h2 style={{ margin: "8px 0 0" }}> Packages Checked In</h2>
+        <span style={{ padding: "7px 11px", borderRadius: 999, background: "#f2f5f9", color: "#475467", fontSize: 12, fontWeight: 700 }}>{users.length} {users.length === 1 ? "customer" : "customers"} with packages</span>
       </div>
 
-      <div
-        style={{ display: "flex", gap: 10, marginBottom: 16, flexWrap: "wrap" }}
+      <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
+        <button type="button" onClick={() => setSortBy("name")} style={{ padding: "8px 13px", fontSize: 12, fontWeight: 600, borderRadius: 9, border: "1px solid #d0d5dd", cursor: "pointer", background: sortBy === "name" ? "#172033" : "#fff", color: sortBy === "name" ? "#fff" : "#344054" }}>Sort by Name</button>
+        <button type="button" onClick={() => setSortBy("packageCount")} style={{ padding: "8px 13px", fontSize: 12, fontWeight: 600, borderRadius: 9, border: "1px solid #d0d5dd", cursor: "pointer", background: sortBy === "packageCount" ? "#172033" : "#fff", color: sortBy === "packageCount" ? "#fff" : "#344054" }}>Sort by Packages</button>
+      </div>
       >
         <button
           type="button"
@@ -335,11 +332,13 @@ const CustomerList = ({
         onClick={() => handleDeliverSelected()}
         disabled={selectedUserIds.length === 0 || deliveringUserId}
         style={{
-          padding: "8px 16px",
-          background: selectedUserIds.length === 0 ? "#ccc" : "#007bff",
-          color: "white",
+          padding: "10px 16px",
+          background: selectedUserIds.length === 0 ? "#e4e7ec" : "#1557d6",
+          color: selectedUserIds.length === 0 ? "#667085" : "white",
           border: "none",
-          borderRadius: 4,
+          borderRadius: 9,
+          fontWeight: 700,
+          fontSize: 12,
           cursor: selectedUserIds.length === 0 ? "not-allowed" : "pointer",
           marginBottom: 16,
         }}
@@ -367,12 +366,14 @@ const CustomerList = ({
               key={user.id}
               style={{
                 display: "flex",
+                flexWrap: "wrap",
                 alignItems: "center",
                 justifyContent: "space-between",
-                border: "1px solid #ddd",
-                borderRadius: 14,
-                padding: 16,
-                marginBottom: 12,
+                gap: 14,
+                border: "1px solid rgba(23,32,51,.10)",
+                borderRadius: 13,
+                padding: "15px 16px",
+                marginBottom: 10,
                 background: getCustomerBackgroundColor(user),
               }}
             >
