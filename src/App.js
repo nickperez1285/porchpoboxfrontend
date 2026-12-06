@@ -125,8 +125,6 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
     location.pathname === "/become-a-partner";
   const loginPath = "/account";
   const signupPath = isPartnerArea ? "/account?mode=signup&role=partner" : "/account?mode=signup&role=customer";
-  const alternateLoginPath = "/account";
-  const alternateLoginLabel = "Sign in";
   const primaryLink = {
     to: user ? (partnerProfile ? "/partner" : "/profile") : "/login",
     label: user
@@ -183,7 +181,6 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
                     primaryLink.label,
                     partnerProfile ? "partner-portal" : "login",
                   )}
-                {navLink(alternateLoginPath, alternateLoginLabel, "login")}
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -199,7 +196,6 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
             ) : (
               <>
                 {navLink(loginPath, "Login", "login")}
-                {navLink(alternateLoginPath, alternateLoginLabel, "login")}
                 {navLink(signupPath, "Sign Up", "signup", "header-signup-btn")}
               </>
             )}
@@ -331,7 +327,7 @@ function App() {
           />
           <Route
             path="/partner/login"
-            element={<Login title="Partner Login" redirectTo="/partner" />}
+            element={<Navigate to="/account" replace />}
           />
           <Route path="/partner/register" element={<Navigate to="/account?mode=signup&role=partner" replace />} />
           <Route
