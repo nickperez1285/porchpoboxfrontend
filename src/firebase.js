@@ -21,7 +21,7 @@ const firebaseConfig = useFirebaseEmulators
     }
   : {
       apiKey: "AIzaSyAOdV3pij-DeLIUwd0CWzkMYn9u3u_57a4",
-      authDomain: "porchpobox.com",
+      authDomain: "www.porchpobox.com",
       projectId: "porchpobox-2025",
       storageBucket: "porchpobox-2025.firebasestorage.app",
       messagingSenderId: "748966877426",
