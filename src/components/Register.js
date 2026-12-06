@@ -6,6 +6,7 @@ import { getApiUrl } from "../config/api";
 import {
   createUserWithEmailAndPassword,
   signInWithPopup,
+  signOut,
   GoogleAuthProvider,
   updateProfile,
 } from "firebase/auth";
@@ -122,6 +123,12 @@ const Register = () => {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
+      const existingPartner = await getDoc(doc(db, "partners", user.uid));
+      if (existingPartner.exists()) {
+        await signOut(auth);
+        setError("This email is already registered as a partner. To create a separate customer account, sign up with a different email address.");
+        return;
+      }
 
       // Check if user profile already exists
       const userDocRef = doc(db, "users", user.uid);
