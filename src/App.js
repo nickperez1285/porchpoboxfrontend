@@ -88,6 +88,8 @@ const HeaderIcon = ({ name }) => {
       return <svg {...common}><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>;
     case "partners":
       return <svg {...common}><path d="m8 12 2.2 2.2a2 2 0 0 0 2.8 0l4-4" /><path d="m3 8 4-4 4 3-4 4zM21 8l-4-4-4 3 4 4z" /><path d="m7 13-2 2 3 3 2-2M17 13l2 2-3 3-2-2" /></svg>;
+    case "partner-portal":
+      return <svg {...common}><path d="M3 10.5 4.5 4h15L21 10.5" /><path d="M4 10.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2 2 0 0 0 2-2" /><path d="M5 13v7h14v-7M9 20v-5h6v5" /></svg>;
     case "login":
       return <svg {...common}><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg>;
     case "signup":
@@ -178,7 +180,7 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
                   navLink(
                     primaryLink.to,
                     primaryLink.label,
-                    partnerProfile ? "partners" : "login",
+                    partnerProfile ? "partner-portal" : "login",
                   )}
                 {navLink(alternateLoginPath, alternateLoginLabel, "login")}
                 <button
