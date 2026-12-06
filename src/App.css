@@ -309,3 +309,47 @@
     background: #eef4ff;
   }
 }
+
+
+/* Accessible labels for icon-only mobile navigation. */
+@media (max-width: 640px) {
+  .header-nav .header-link,
+  .header-nav .header-logout-btn {
+    position: relative;
+  }
+
+  .header-nav .header-link::after,
+  .header-nav .header-logout-btn::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    z-index: 1000;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translate(-50%, -4px);
+    padding: 7px 10px;
+    border-radius: 7px;
+    background: #0b1e3b;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.2px;
+    text-transform: none;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+  }
+
+  .header-nav .header-link:hover::after,
+  .header-nav .header-link:focus-visible::after,
+  .header-nav .header-link:active::after,
+  .header-nav .header-logout-btn:hover::after,
+  .header-nav .header-logout-btn:focus-visible::after,
+  .header-nav .header-logout-btn:active::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+}
