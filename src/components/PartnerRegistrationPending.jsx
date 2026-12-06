@@ -22,7 +22,7 @@ const PartnerRegistrationPending = () => {
       </p>
       <div style={{ display: "flex", justifyContent: "center" }}>
         <Link
-          to="/partner/login"
+          to="/account"
           style={{
             display: "inline-block",
             padding: "14px 32px",
