@@ -10,8 +10,6 @@ import {
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import MainPage from "./components/MainPage";
-import Login from "./components/Login";
-import Register from "./components/Register";
 import AccountAccess from "./components/AccountAccess";
 import Contact from "./components/Contact";
 import ForgotPassword from "./components/ForgotPassword";
@@ -31,7 +29,6 @@ const Profile = lazy(() => import("./components/Profile"));
 const EditProfile = lazy(() => import("./components/EditProfile"));
 const UserSettings = lazy(() => import("./components/UserSettings"));
 const PartnerProfile = lazy(() => import("./components/PartnerProfile"));
-const PartnerRegister = lazy(() => import("./components/PartnerRegister"));
 const PartnerEditProfile = lazy(() =>
   import("./components/PartnerEditProfile"),
 );
@@ -340,7 +337,7 @@ function App() {
               user && partnerProfile ? (
                 <PartnerProfile user={user} partnerProfile={partnerProfile} />
               ) : (
-                <Navigate to="/partner/login" replace />
+                <Navigate to="/account" replace />
               )
             }
           />
