@@ -181,3 +181,16 @@
 }
 .reg-alert--error { background: #fff3f3; border-color: #b02a37; color: #b02a37; }
 .reg-alert--success { background: #e6f4ea; border-color: #157347; color: #157347; }
+
+.reg-header-switch-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: #1557d6;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.reg-header-switch-link:hover {
+  text-decoration: underline;
+}
