@@ -199,15 +199,7 @@
     gap: clamp(4px, 1.2vw, 8px);
     justify-content: center;
     align-items: center;
-    overflow-x: auto;
-    overflow-y: hidden;
     white-space: nowrap;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .header-nav::-webkit-scrollbar {
-    display: none;
   }
 
   .header-nav .header-link,
@@ -256,8 +248,6 @@
     flex-flow: row nowrap;
     justify-content: space-between;
     gap: 6px;
-    overflow-x: auto;
-    overflow-y: hidden;
     padding: 2px 0;
   }
 
@@ -344,9 +334,11 @@
 
   .header-nav .header-link:hover::after,
   .header-nav .header-link:focus-visible::after,
+  .header-nav .header-link:focus::after,
   .header-nav .header-link:active::after,
   .header-nav .header-logout-btn:hover::after,
   .header-nav .header-logout-btn:focus-visible::after,
+  .header-nav .header-logout-btn:focus::after,
   .header-nav .header-logout-btn:active::after {
     opacity: 1;
     visibility: visible;

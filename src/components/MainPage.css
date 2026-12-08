@@ -151,7 +151,7 @@
   overflow: hidden;
   background: radial-gradient(circle at 85% 20%, #dce9ff 0, transparent 28%),
     linear-gradient(135deg, #ffffff 0%, #f7faff 100%);
-  padding: 56px 0 48px;
+  padding: 40px 0 36px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -293,6 +293,7 @@
   min-height: 380px;
   object-fit: cover;
   display: block;
+  opacity: 0.55;
 }
 
 /* ── Promo ────────────────────────────────────────────────────── */
@@ -356,13 +357,13 @@
 /* ── Sections ─────────────────────────────────────────────────── */
 
 .mp-section {
-  padding: 80px 0;
+  padding: 64px 0;
   content-visibility: auto;
   contain-intrinsic-size: auto 700px;
 }
 
 .mp-section--tight {
-  padding: 48px 0;
+  padding: 36px 0;
 }
 
 #locations {
@@ -2092,7 +2093,7 @@
   }
 
   .mp-hero {
-    padding-top: 52px;
+    padding-top: 36px;
   }
 
   .mp-hero__photo {
@@ -2101,6 +2102,32 @@
 
   .mp-hero__photo img {
     min-height: 380px;
+  }
+
+  .mp-hero__grid {
+    position: relative;
+  }
+
+  .mp-hero__content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .mp-hero__photo {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    min-height: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+  }
+
+  .mp-hero__photo img {
+    min-height: 0;
+    object-fit: contain;
+    opacity: 0.25;
   }
 
   .mp-benefit-grid {
@@ -2139,7 +2166,7 @@
   }
 
   .mp-hero {
-    padding: 44px 0;
+    padding: 28px 0;
   }
 
   .mp-hero__title {
@@ -2169,11 +2196,11 @@
   }
 
   .mp-section {
-    padding: 60px 0;
+    padding: 48px 0;
   }
 
   .mp-section--tight {
-    padding: 36px 0;
+    padding: 28px 0;
   }
 
   .mp-strip {
