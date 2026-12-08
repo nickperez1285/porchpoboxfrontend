@@ -548,7 +548,7 @@ const PartnerProfile = ({ user, partnerProfile }) => {
             <div style={{ marginTop: 4, fontSize: 18 }}>Approved Partner</div>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-            <Link to="/partner">Partner Portal</Link>
+            <Link to="/partner">Partner Dashboard</Link>
             <Link
               to={`/forgot-password?email=${encodeURIComponent(user.email || "")}`}
             >

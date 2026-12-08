@@ -326,13 +326,16 @@
 
 .pkg-checkin__actions {
   margin-top: 20px;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
   gap: 12px;
 }
 
 .pkg-checkin__btn-primary {
-  flex: 1 1 200px;
+  grid-column: 2;
+  justify-self: center;
+  width: min(100%, 320px);
   min-height: 48px;
   padding: 0 24px;
   border: none;
@@ -341,6 +344,8 @@
   color: #121212;
   font-size: 15px;
   font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
   font-family: inherit;
   box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
@@ -359,6 +364,8 @@
 }
 
 .pkg-checkin__btn-secondary {
+  grid-column: 3;
+  justify-self: end;
   min-height: 48px;
   padding: 0 22px;
   border-radius: 14px;
@@ -465,6 +472,17 @@
 }
 
 @media (max-width: 540px) {
+  .pkg-checkin__actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pkg-checkin__btn-primary,
+  .pkg-checkin__btn-secondary {
+    grid-column: 1;
+    justify-self: center;
+    width: min(100%, 320px);
+  }
+
   .pkg-checkin__row {
     flex-wrap: wrap;
   }

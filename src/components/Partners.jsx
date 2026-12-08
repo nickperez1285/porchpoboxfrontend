@@ -335,7 +335,7 @@ const Partners = ({ user, partnerProfile, authLoading }) => {
           <div aria-hidden="true" style={{ position: "absolute", width: 260, height: 260, right: -100, top: -145, borderRadius: "50%", border: "1px solid rgba(228,189,82,.22)", boxShadow: "0 0 0 28px rgba(228,189,82,.04),0 0 0 58px rgba(228,189,82,.03)" }} />
           <div className="partner-dashboard__hero-content">
             <div className="partner-dashboard__intro">
-              <div style={{ color: "#e4bd52", fontSize: 11, fontWeight: 800, letterSpacing: 1.6, textTransform: "uppercase" }}>Partner Dashboard</div>
+              <div style={{ color: "#e4bd52", fontSize: 11, fontWeight: 800, letterSpacing: 1.6, textTransform: "uppercase", textAlign: "center" }}>Partner Dashboard</div>
               <h1 style={{ margin: "9px 0 8px", fontSize: "clamp(25px,4vw,34px)", lineHeight: 1.15, letterSpacing: "-.7px" }}>{partnerProfile.businessName || "Your Location"}</h1>
               <p style={{ margin: 0, maxWidth: 510, color: "#d5deeb", fontSize: 14, lineHeight: 1.65 }}>Your package hub at a glance. Manage incoming parcels, keep track of customer pickups, and review recent activity.</p>
             </div>

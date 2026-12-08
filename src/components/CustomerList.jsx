@@ -380,196 +380,79 @@ const CustomerList = ({
           location.
         </p>
       ) : (
-        <div className="customer-list__table-wrap">
-          <table
-            className="customer-list__table"
-            style={{
-              width: "100%",
-              borderCollapse: "collapse",
-              tableLayout: "fixed",
-              fontSize: 12,
-              textAlign: "left",
-            }}
-          >
-            <thead>
-              <tr style={{ background: "#f2f4f7", color: "#475467" }}>
-                {[
-                  ["Customer", "34%"],
-                  ["Status", "24%"],
-                  ["Waiting", "12%"],
-                  ["Deliver now", "20%"],
-                  ["Select", "10%"],
-                ].map(([label, width]) => (
-                  <th
-                    key={label}
-                    scope="col"
-                    style={{
-                      width,
-                      padding: "7px 8px",
-                      fontSize: 10,
-                      fontWeight: 700,
-                      letterSpacing: 0.4,
-                      textTransform: "uppercase",
-                      whiteSpace: "nowrap",
-                    }}
+        <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+          {sortedUsers.map((user) => (
+            <li
+              key={user.id}
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 14,
+                border: "1px solid rgba(23,32,51,.10)",
+                borderRadius: 13,
+                padding: "15px 16px",
+                marginBottom: 10,
+                background: getCustomerBackgroundColor(user),
+              }}
+            >
+              <div style={{ flex: 1 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    marginBottom: 8,
+                  }}
+                >
+                  <div
+                    style={{ display: "flex", alignItems: "center", gap: 8 }}
                   >
-                    {label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {sortedUsers.map((user) => {
-                const statusLabel = getCustomerStatusLabel(user);
-                const statusColor =
-                  statusLabel === "Active subscription"
-                    ? "#0f5132"
-                    : statusLabel === "Payment required"
-                      ? "#842029"
-                      : "#856404";
-                const expanded = expandedUserIds.includes(user.id);
-                const details = userDetails[user.id] || {};
-
-                return (
-                  <React.Fragment key={user.id}>
-                    <tr
-                      className="customer-list__row"
+                    <strong>{user.name || "Unnamed user"}</strong>
+                    <button
+                      type="button"
+                      onClick={() => toggleExpanded(user.id)}
                       style={{
-                        background: getCustomerBackgroundColor(user),
-                        borderBottom: "1px solid rgba(23,32,51,.10)",
+                        padding: 0,
+                        border: "none",
+                        background: "none",
+                        color: "#1557d6",
+                        cursor: "pointer",
+                        textDecoration: "underline",
+                        fontSize: "0.9em",
                       }}
                     >
-                      <td data-label="Customer" style={{ padding: "6px 8px", overflow: "hidden" }}>
-                        <span className="customer-list__mobile-label">Customer</span>
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 7,
-                            minWidth: 0,
-                          }}
-                        >
-                          <strong
-                            style={{
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            {user.name || "Unnamed user"}
-                          </strong>
-                          <button
-                            type="button"
-                            onClick={() => toggleExpanded(user.id)}
-                            style={{
-                              padding: 0,
-                              border: "none",
-                              background: "none",
-                              color: "#1557d6",
-                              cursor: "pointer",
-                              textDecoration: "underline",
-                              fontSize: 11,
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            {expanded ? "Hide" : "Info"}
-                          </button>
-                        </div>
-                      </td>
-                      <td data-label="Status" style={{ padding: "6px 8px" }}>
-                        <span className="customer-list__mobile-label">Status</span>
-                        <span
-                          style={{
-                            color: statusColor,
-                            fontSize: 11,
-                            fontWeight: 700,
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {statusLabel}
-                        </span>
-                      </td>
-                      <td
-                        data-label="Waiting"
-                        style={{
-                          padding: "6px 8px",
-                          fontVariantNumeric: "tabular-nums",
-                          textAlign: "center",
-                        }}
-                      >
-                        <span className="customer-list__mobile-label">Waiting</span>
-                        {user.packageCount || 0}
-                      </td>
-                      <td data-label="Deliver now" style={{ padding: "6px 8px", textAlign: "center" }}>
-                        <span className="customer-list__mobile-label">Deliver now</span>
-                        <input
-                          type="number"
-                          min="1"
-                          max={user.packageCount || 0}
-                          step="1"
-                          value={
-                            packageQuantities[user.id] ??
-                            String(user.packageCount || 1)
-                          }
-                          onChange={(event) =>
-                            updatePackageQuantity(user.id, event.target.value)
-                          }
-                          onBlur={() => finalizePackageQuantity(user.id)}
-                          style={{
-                            width: 52,
-                            padding: "3px 5px",
-                            border: "1px solid #cbd5e1",
-                            borderRadius: 4,
-                            MozAppearance: "textfield",
-                            WebkitAppearance: "none",
-                            appearance: "none",
-                          }}
-                          aria-label={`Packages to deliver now for ${user.name || "user"}`}
-                        />
-                      </td>
-                      <td data-label="Select" style={{ padding: "6px 8px", textAlign: "center" }}>
-                        <span className="customer-list__mobile-label">Select</span>
-                        <input
-                          type="checkbox"
-                          checked={selectedUserIds.includes(user.id)}
-                          onChange={() => toggleSelection(user.id)}
-                          aria-label={`Select ${user.name || "user"} for delivery`}
-                        />
-                      </td>
-                    </tr>
-                    {expanded && (
-                      <tr className="customer-list__details-row">
-                        <td
-                          colSpan={5}
-                          style={{
-                            padding: "8px 10px",
-                            borderBottom: "1px solid #e4e7ec",
-                            background: "#fff",
-                          }}
-                        >
-                          <div
-                            style={{
-                              display: "grid",
-                              gridTemplateColumns:
-                                "repeat(auto-fit, minmax(170px, 1fr))",
-                              gap: "4px 12px",
-                              fontSize: 11,
-                              color: "#475467",
-                            }}
-                          >
-                            <div>
-                              <strong>Status:</strong>{" "}
-                              {details.status || user.status || "loading..."}
-                            </div>
-                            <div>
-                              <strong>Email:</strong>{" "}
-                              {details.email || user.email || "No email"}
-                            </div>
-                            <div>
-                              <strong>Phone:</strong>{" "}
-                              {details.phoneNumber || "—"}
-                            </div>
-                          </div>
+                      {expandedUserIds.includes(user.id) ? "Hide Info" : "Info"}
+                    </button>
+                  </div>
+                </div>
+
+                {expandedUserIds.includes(user.id) && (
+                  <div style={{ marginTop: 12 }}>
+                    <div>
+                      Subscription Status:{" "}
+                      {userDetails[user.id]?.status ||
+                        user.status ||
+                        "loading..."}
+                    </div>
+                    <div>
+                      Email:{" "}
+                      {userDetails[user.id]?.email || user.email || "No email"}
+                    </div>
+                    <div>Phone: {userDetails[user.id]?.phoneNumber || "—"}</div>
+                    <div>
+                      Address: {userDetails[user.id]?.streetAddress || "—"}
+                      {userDetails[user.id]?.city
+                        ? `, ${userDetails[user.id].city}`
+                        : ""}
+                      {userDetails[user.id]?.state
+                        ? `, ${userDetails[user.id].state}`
+                        : ""}
+                      {userDetails[user.id]?.zipCode
+                        ? ` ${userDetails[user.id].zipCode}`
+                        : ""}
+                    </div>
+                    <div>User ID: {user.id}</div>
 
                           <div style={{ marginTop: 8 }}>
                             <div
@@ -676,15 +559,12 @@ const CustomerList = ({
                               </div>
                             )}
                           </div>
-                        </td>
-                      </tr>
-                    )}
-                  </React.Fragment>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                        </div>
+                      )}
+                    </div>
+                  </li>
+                ))}
+        </ul>
       )}
     </div>
   );
