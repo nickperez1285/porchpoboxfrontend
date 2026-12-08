@@ -45,6 +45,37 @@
   gap: 20px;
 }
 
+.partner-profile-details-card {
+  grid-column: 1 / -1;
+}
+
+.partner-profile-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.partner-profile-details-section {
+  min-width: 0;
+}
+
+.partner-profile-details-section + .partner-profile-details-section {
+  padding-left: 24px;
+  border-left: 1px solid #eee;
+}
+
+.partner-profile-details-title {
+  margin: 0 0 16px;
+  color: #344054;
+  font-size: 15px;
+}
+
+.partner-profile-location-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
 .partner-card {
   border: 1px solid #ddd;
   border-radius: 16px;
@@ -298,6 +329,18 @@
 
   .subscriber-stats-grid {
     grid-template-columns: 1fr;
+  }
+
+  .partner-profile-details-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .partner-profile-details-section + .partner-profile-details-section {
+    padding-left: 0;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+    border-left: 0;
   }
 
   .partner-account-card {

@@ -149,6 +149,21 @@
   line-height: 1.4;
 }
 
+.partner-password-help {
+  margin: 0 0 16px;
+  color: #667085;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.partner-password-reset-link {
+  align-self: flex-start;
+  margin: -4px 0 8px;
+  color: #1557d6;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .password-live-error {
   margin: -12px 0 16px;
   padding: 10px 12px;

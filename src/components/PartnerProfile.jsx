@@ -157,72 +157,76 @@ const PartnerProfile = ({ user, partnerProfile }) => {
       </div>
 
       <div className="partner-grid">
-        <div className="partner-card">
-          <h3 style={{ marginTop: 0 }}>Business Information</h3>
-          <div className="partner-info-group">
-            <div className="partner-info-label">Business Name</div>
-            <div className="partner-info-value">
-              {partnerProfile.businessName || "Not provided"}
-            </div>
-          </div>
-          <div className="partner-info-group">
-            <div className="partner-info-label">Phone</div>
-            <div className="partner-info-value">
-              {partnerProfile.phoneNumber || "Not provided"}
-            </div>
-          </div>
-          <div className="partner-info-group">
-            <div className="partner-info-label">Contact Email</div>
-            <div className="partner-info-value">
-              {user.email || partnerProfile.email || "Not available"}
-            </div>
-          </div>
-          <div className="partner-card__footer">
+        <div className="partner-card partner-profile-details-card">
+          <div className="partner-card__header">
+            <h3 style={{ margin: 0 }}>Business &amp; Location</h3>
             <Link
               className="partner-edit-link"
               to="/partner/profile/edit"
-              aria-label="Edit business information"
+              aria-label="Edit business and location details"
             >
-              Edit
+              Edit Details
             </Link>
           </div>
-        </div>
-
-        <div className="partner-card">
-          <h3 style={{ marginTop: 0 }}>Location</h3>
-          <div className="partner-info-group">
-            <div className="partner-info-label">Street Address</div>
-            <div className="partner-info-value">
-              {partnerProfile.streetAddress || "Not provided"}
-            </div>
-          </div>
-          <div className="partner-info-group">
-            <div className="partner-info-label">City</div>
-            <div className="partner-info-value">
-              {partnerProfile.city || "Not provided"}
-            </div>
-          </div>
-          <div className="partner-info-group">
-            <div className="partner-info-label">Hours</div>
-            <div className="partner-info-value">
-              {partnerProfile.storeHours || "Not provided"}
-            </div>
-          </div>
-          <div
-            style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}
-          >
-            <div className="partner-info-group">
-              <div className="partner-info-label">State</div>
-              <div className="partner-info-value">
-                {partnerProfile.state || "Not provided"}
+          <div className="partner-profile-details-grid">
+            <section className="partner-profile-details-section">
+              <h4 className="partner-profile-details-title">
+                Business Information
+              </h4>
+              <div className="partner-info-group">
+                <div className="partner-info-label">Business Name</div>
+                <div className="partner-info-value">
+                  {partnerProfile.businessName || "Not provided"}
+                </div>
               </div>
-            </div>
-            <div className="partner-info-group">
-              <div className="partner-info-label">Zip Code</div>
-              <div className="partner-info-value">
-                {partnerProfile.zipCode || "Not provided"}
+              <div className="partner-info-group">
+                <div className="partner-info-label">Phone</div>
+                <div className="partner-info-value">
+                  {partnerProfile.phoneNumber || "Not provided"}
+                </div>
               </div>
-            </div>
+              <div className="partner-info-group">
+                <div className="partner-info-label">Contact Email</div>
+                <div className="partner-info-value">
+                  {user.email || partnerProfile.email || "Not available"}
+                </div>
+              </div>
+            </section>
+            <section className="partner-profile-details-section">
+              <h4 className="partner-profile-details-title">Location</h4>
+              <div className="partner-info-group">
+                <div className="partner-info-label">Street Address</div>
+                <div className="partner-info-value">
+                  {partnerProfile.streetAddress || "Not provided"}
+                </div>
+              </div>
+              <div className="partner-info-group">
+                <div className="partner-info-label">City</div>
+                <div className="partner-info-value">
+                  {partnerProfile.city || "Not provided"}
+                </div>
+              </div>
+              <div className="partner-profile-location-meta">
+                <div className="partner-info-group">
+                  <div className="partner-info-label">State</div>
+                  <div className="partner-info-value">
+                    {partnerProfile.state || "Not provided"}
+                  </div>
+                </div>
+                <div className="partner-info-group">
+                  <div className="partner-info-label">ZIP Code</div>
+                  <div className="partner-info-value">
+                    {partnerProfile.zipCode || "Not provided"}
+                  </div>
+                </div>
+              </div>
+              <div className="partner-info-group">
+                <div className="partner-info-label">Hours</div>
+                <div className="partner-info-value">
+                  {partnerProfile.storeHours || "Not provided"}
+                </div>
+              </div>
+            </section>
           </div>
         </div>
 
@@ -522,12 +526,6 @@ const PartnerProfile = ({ user, partnerProfile }) => {
               to="/partner"
             >
               Partner Dashboard
-            </Link>
-            <Link
-              className="partner-account-action partner-account-action--secondary"
-              to={`/forgot-password?email=${encodeURIComponent(user.email || "")}`}
-            >
-              Change Password
             </Link>
             <button
               className="partner-account-action partner-account-action--logout"

@@ -1,6 +1,11 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { updateEmail } from "firebase/auth";
+import {
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updateEmail,
+  updatePassword,
+} from "firebase/auth";
 import { doc, updateDoc } from "firebase/firestore";
 import { auth, db } from "../firebase";
 import StoreHoursScrollPicker, {
@@ -8,8 +13,14 @@ import StoreHoursScrollPicker, {
 } from "./StoreHoursScrollPicker";
 import { RegPage, RegField, RegAlert } from "./RegFormPrimitives";
 
-const PartnerEditProfile = ({ user, partnerProfile }) => {
+const PartnerEditProfile = ({ user, partnerProfile, onProfileUpdated }) => {
   const navigate = useNavigate();
+  const [businessName, setBusinessName] = useState(
+    partnerProfile.businessName || "",
+  );
+  const [phoneNumber, setPhoneNumber] = useState(
+    partnerProfile.phoneNumber || "",
+  );
   const [email, setEmail] = useState(user.email || partnerProfile.email || "");
   const [streetAddress, setStreetAddress] = useState(
     partnerProfile.streetAddress || ""
@@ -25,6 +36,17 @@ const PartnerEditProfile = ({ user, partnerProfile }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordLoading, setPasswordLoading] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordSuccess, setPasswordSuccess] = useState("");
+  const hasPasswordProvider = (
+    user.providerData ||
+    auth.currentUser?.providerData ||
+    []
+  ).some((provider) => provider.providerId === "password");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,7 +59,9 @@ const PartnerEditProfile = ({ user, partnerProfile }) => {
         await updateEmail(auth.currentUser, email);
       }
 
-      await updateDoc(doc(db, "partners", user.uid), {
+      const profileUpdates = {
+        businessName,
+        phoneNumber,
         email,
         streetAddress,
         city,
@@ -45,8 +69,13 @@ const PartnerEditProfile = ({ user, partnerProfile }) => {
         zipCode,
         storeHours,
         prefPaymentMethod,
-        prefPaymentHandle: (prefPaymentMethod === "cashapp" || prefPaymentMethod === "paypal") ? prefPaymentHandle : ""
-      });
+        prefPaymentHandle:
+          prefPaymentMethod === "cashapp" || prefPaymentMethod === "paypal"
+            ? prefPaymentHandle
+            : "",
+      };
+      await updateDoc(doc(db, "partners", user.uid), profileUpdates);
+      onProfileUpdated?.(profileUpdates);
 
       setSuccess("Partner profile updated.");
       navigate("/partner/profile");
@@ -58,12 +87,91 @@ const PartnerEditProfile = ({ user, partnerProfile }) => {
     }
   };
 
+  const handlePasswordChange = async (e) => {
+    e.preventDefault();
+    setPasswordError("");
+    setPasswordSuccess("");
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setPasswordError("Enter your current password and choose a new password.");
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      setPasswordError("Your new password must be at least 6 characters.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError("The new passwords do not match.");
+      return;
+    }
+
+    const currentUser = auth.currentUser;
+    const accountEmail = currentUser?.email || user.email;
+    if (!currentUser || !accountEmail) {
+      setPasswordError("Unable to verify your account. Please sign in again.");
+      return;
+    }
+
+    setPasswordLoading(true);
+    try {
+      const credential = EmailAuthProvider.credential(
+        accountEmail,
+        currentPassword,
+      );
+      await reauthenticateWithCredential(currentUser, credential);
+      await updatePassword(currentUser, newPassword);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordSuccess("Your password has been updated.");
+    } catch (passwordUpdateError) {
+      console.error("Error updating partner password:", passwordUpdateError);
+      if (
+        ["auth/invalid-credential", "auth/wrong-password"].includes(
+          passwordUpdateError.code,
+        )
+      ) {
+        setPasswordError("Your current password is incorrect.");
+      } else if (passwordUpdateError.code === "auth/requires-recent-login") {
+        setPasswordError("Please sign in again before changing your password.");
+      } else {
+        setPasswordError(
+          passwordUpdateError.message || "Unable to update your password.",
+        );
+      }
+    } finally {
+      setPasswordLoading(false);
+    }
+  };
+
   return (
     <RegPage
       title="Edit partner profile"
-      subtitle="Update your public contact details and hours."
+      subtitle="Update your business, location, and account details."
     >
       <form className="reg-form" onSubmit={handleSubmit} noValidate>
+        <p className="reg-section-label">Business Information</p>
+        <RegField
+          id="edit-partner-business-name"
+          label="Business name"
+          value={businessName}
+          onChange={(e) => setBusinessName(e.target.value)}
+          required
+          autoComplete="organization"
+        />
+        <RegField
+          id="edit-partner-phone"
+          label="Phone number"
+          type="tel"
+          value={phoneNumber}
+          onChange={(e) => setPhoneNumber(e.target.value)}
+          required
+          autoComplete="tel"
+        />
+
+        <hr className="reg-divider" />
         <p className="reg-section-label">Contact</p>
         <RegField
           id="edit-vendor-email"
@@ -163,6 +271,80 @@ const PartnerEditProfile = ({ user, partnerProfile }) => {
           </Link>
         </div>
       </form>
+
+      <hr className="reg-divider" />
+      <section className="partner-password-section">
+        <p className="reg-section-label">Change Password</p>
+        {hasPasswordProvider ? (
+          <form
+            className="reg-form"
+            onSubmit={handlePasswordChange}
+            noValidate
+          >
+            <p className="partner-password-help">
+              Verify your current password, then enter and confirm your new
+              password.
+            </p>
+            <RegField
+              id="partner-current-password"
+              label="Current password"
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+            />
+            <RegField
+              id="partner-new-password"
+              label="New password"
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+              autoComplete="new-password"
+            />
+            <RegField
+              id="partner-confirm-password"
+              label="Confirm new password"
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              autoComplete="new-password"
+            />
+            <RegAlert variant="error">{passwordError}</RegAlert>
+            <RegAlert variant="success">{passwordSuccess}</RegAlert>
+            <Link
+              className="partner-password-reset-link"
+              to={`/forgot-password?email=${encodeURIComponent(user.email || "")}`}
+            >
+              Forgot your current password?
+            </Link>
+            <div className="reg-actions">
+              <button
+                type="submit"
+                className="reg-btn-primary"
+                disabled={passwordLoading}
+              >
+                {passwordLoading ? "Updating…" : "Update password"}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <p className="partner-password-help">
+            This account uses Google sign-in, so its password is managed by
+            Google.{" "}
+            <a
+              href="https://myaccount.google.com/security"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open Google Account security
+            </a>
+            .
+          </p>
+        )}
+      </section>
     </RegPage>
   );
 };

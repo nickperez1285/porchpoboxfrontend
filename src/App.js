@@ -348,6 +348,11 @@ function App() {
                 <PartnerEditProfile
                   user={user}
                   partnerProfile={partnerProfile}
+                  onProfileUpdated={(updates) =>
+                    setPartnerProfile((current) =>
+                      current ? { ...current, ...updates } : current,
+                    )
+                  }
                 />
               ) : (
                 <Navigate to="/partner/login" replace />

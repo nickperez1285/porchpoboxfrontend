@@ -20,7 +20,7 @@ describe("PartnerProfile", () => {
     getDocs.mockResolvedValue({ docs: [] });
   });
 
-  it("links partners to password reset with their account email prefilled", () => {
+  it("links business and location details to the shared edit form", () => {
     render(
       <MemoryRouter>
         <PartnerProfile
@@ -31,11 +31,13 @@ describe("PartnerProfile", () => {
     );
 
     expect(
-      screen.getByRole("link", { name: "Change Password" }),
-    ).toHaveAttribute(
-      "href",
-      "/forgot-password?email=partner%2Btest%40example.com",
-    );
+      screen.getByRole("link", {
+        name: "Edit business and location details",
+      }),
+    ).toHaveAttribute("href", "/partner/profile/edit");
+    expect(
+      screen.queryByRole("link", { name: "Change Password" }),
+    ).not.toBeInTheDocument();
   });
 
   it("hides the internal partner ID and keeps the dashboard link", () => {
