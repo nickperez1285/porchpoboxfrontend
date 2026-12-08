@@ -123,7 +123,7 @@
 
 @media (max-width: 600px) {
   .mp-footer-grid {
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 30px 16px;
   }
 
@@ -131,7 +131,18 @@
     grid-column: 1 / -1;
   }
 
+  .mp-footer-partners {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
   .mp-footer-brand p {
+    max-width: none;
+  }
+
+  .mp-footer-partner-cta {
+    box-sizing: border-box;
+    width: 100%;
     max-width: none;
   }
 
@@ -183,4 +194,10 @@
   color: #ffffff;
   font-size: 12px;
   font-weight: 800;
+}
+
+@media (max-width: 600px) {
+  .mp-footer-partner-cta {
+    max-width: none;
+  }
 }

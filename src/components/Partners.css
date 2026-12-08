@@ -1,4 +1,7 @@
 .partner-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
   box-sizing: border-box;
   width: 100%;
   max-width: 1180px;
@@ -10,7 +13,6 @@
 
 .partner-dashboard__hero {
   padding: clamp(22px, 4vw, 36px);
-  margin-bottom: 18px;
 }
 
 .partner-dashboard__hero-content {
@@ -43,7 +45,6 @@
   align-items: center;
   gap: 9px;
   padding: 12px;
-  margin-bottom: 22px;
   min-width: 0;
 }
 
@@ -60,11 +61,6 @@
 .partner-dashboard__section {
   min-width: 0;
   overflow: hidden;
-  margin-bottom: 22px;
-}
-
-.partner-dashboard__activity {
-  margin-bottom: 0;
 }
 
 .partner-dashboard__activity-scroll {
@@ -82,12 +78,12 @@
 
 @media (max-width: 720px) {
   .partner-dashboard {
+    gap: 16px;
     padding: 20px 12px 36px;
   }
 
   .partner-dashboard__hero {
     padding: 20px;
-    margin-bottom: 14px;
   }
 
   .partner-dashboard__hero-content {
@@ -106,24 +102,15 @@
   }
 
   .partner-dashboard__shortcuts {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
+    align-items: stretch;
     gap: 8px;
     padding: 10px;
-    margin-bottom: 16px;
   }
 
   .partner-dashboard__shortcuts > a {
     width: 100%;
     min-height: 44px;
-  }
-
-  .partner-dashboard__section {
-    margin-bottom: 16px;
-  }
-
-  .partner-dashboard__activity {
-    margin-bottom: 0;
   }
 
   .partner-dashboard__activity-scroll {
