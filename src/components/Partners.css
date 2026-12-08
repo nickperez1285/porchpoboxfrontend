@@ -55,7 +55,7 @@
 }
 
 .partner-dashboard__check-in {
-  flex: 1 1 190px;
+  flex: 0 1 auto;
 }
 
 .partner-dashboard__section {
@@ -66,6 +66,12 @@
 .partner-dashboard__activity-scroll {
   max-height: 340px;
   overflow: auto;
+}
+
+.partner-dashboard__activity-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .partner-dashboard__activity-table {
@@ -113,7 +119,14 @@
     min-height: 44px;
   }
 
+  .partner-dashboard__shortcuts > .partner-dashboard__check-in {
+    align-self: flex-start;
+    flex: 0 0 auto;
+    width: auto;
+  }
+
   .partner-dashboard__activity-scroll {
+    flex: none !important;
     max-height: none;
     overflow: visible;
   }

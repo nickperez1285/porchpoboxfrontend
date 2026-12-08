@@ -4,9 +4,34 @@
   margin-left: auto;
 }
 
+.partner-status-legend__table-wrap {
+  overflow-x: auto;
+}
+
+.partner-status-legend__table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.partner-status-legend__status {
+  width: 40%;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.partner-status-legend__meaning {
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 720px) {
   .partner-status-legend {
     width: 100%;
     margin-left: 0;
+  }
+
+  .partner-status-legend__table-wrap {
+    overflow: visible;
   }
 }

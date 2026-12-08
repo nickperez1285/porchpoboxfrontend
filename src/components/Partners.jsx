@@ -5,23 +5,35 @@ import CustomerList from "./CustomerList";
 import { db } from "../firebase";
 import "./Partners.css";
 
+const getTimestampMillis = (timestamp) => {
+  const date = timestamp?.toDate
+    ? timestamp.toDate()
+    : new Date(timestamp || 0);
+  const milliseconds = date.getTime();
+  return Number.isNaN(milliseconds) ? 0 : milliseconds;
+};
+
 const ActivityPanel = ({ partnerProfile }) => {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     if (!partnerProfile?.id) return;
+    setEntries([]);
+    setLoading(true);
+    setLoadError(false);
     let activityEntries = [];
     let payoutEntries = [];
     const unsubscribes = [];
 
     const merge = () => {
       const all = [...activityEntries, ...payoutEntries].sort((a, b) => {
-        const ta = a.timestamp?.toDate?.() || new Date(0);
-        const tb = b.timestamp?.toDate?.() || new Date(0);
-        return tb - ta;
+        return (
+          getTimestampMillis(b.timestamp) - getTimestampMillis(a.timestamp)
+        );
       });
-      setEntries(all.slice(0, 30));
+      setEntries(all);
       setLoading(false);
     };
 
@@ -32,7 +44,11 @@ const ActivityPanel = ({ partnerProfile }) => {
           activityEntries = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           merge();
         },
-        () => setLoading(false),
+        (err) => {
+          console.error("Error loading partner activity:", err);
+          setLoadError(true);
+          setLoading(false);
+        },
       ),
     );
 
@@ -55,7 +71,11 @@ const ActivityPanel = ({ partnerProfile }) => {
             }));
           merge();
         },
-        () => {},
+        (err) => {
+          console.error("Error loading partner payouts:", err);
+          setLoadError(true);
+          setLoading(false);
+        },
       ),
     );
 
@@ -88,7 +108,7 @@ const ActivityPanel = ({ partnerProfile }) => {
   const isSubscription = (type) => type === "subscription";
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+    <div className="partner-dashboard__activity-panel">
       <div
         style={{
           display: "flex",
@@ -112,20 +132,32 @@ const ActivityPanel = ({ partnerProfile }) => {
           Loading...
         </p>
       ) : entries.length === 0 ? (
-        <p style={{ padding: "12px 16px", color: "#667085", fontSize: 13 }}>
-          No activity yet.
+        <p
+          role={loadError ? "alert" : undefined}
+          style={{ padding: "12px 16px", color: "#667085", fontSize: 13 }}
+        >
+          {loadError ? "Unable to load activity." : "No activity yet."}
         </p>
       ) : (
-        <div className="partner-dashboard__activity-scroll" style={{ flex: 1 }}>
-          <table
-            className="partner-dashboard__activity-table"
-            style={{
-              width: "100%",
-              borderCollapse: "collapse",
-              fontSize: 12,
-              textAlign: "left",
-            }}
-          >
+        <>
+          {loadError && (
+            <p
+              role="alert"
+              style={{ margin: 0, padding: "8px 16px", color: "#842029", fontSize: 12 }}
+            >
+              Some activity could not be loaded. Try opening the full activity log.
+            </p>
+          )}
+          <div className="partner-dashboard__activity-scroll">
+            <table
+              className="partner-dashboard__activity-table"
+              style={{
+                width: "100%",
+                borderCollapse: "collapse",
+                fontSize: 12,
+                textAlign: "left",
+              }}
+            >
             <thead>
               <tr style={{ background: "#f8fafc", color: "#667085" }}>
                 {["Date & time", "Type", "Customer / month", "Details"].map(
@@ -239,8 +271,9 @@ const ActivityPanel = ({ partnerProfile }) => {
                 );
               })}
             </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        </>
       )}
     </div>
   );

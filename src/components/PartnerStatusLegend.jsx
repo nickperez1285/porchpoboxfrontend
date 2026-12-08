@@ -47,8 +47,9 @@ const PartnerStatusLegend = () => {
       >
         Customer Status
       </div>
-      <div style={{ overflowX: "auto" }}>
+      <div className="partner-status-legend__table-wrap">
         <table
+          className="partner-status-legend__table"
           style={{
             width: "100%",
             borderCollapse: "collapse",
@@ -61,7 +62,7 @@ const PartnerStatusLegend = () => {
               <th
                 scope="col"
                 style={{
-                  width: "34%",
+                  width: "40%",
                   padding: "4px 7px",
                   fontSize: 9,
                   letterSpacing: 0.5,
@@ -88,13 +89,13 @@ const PartnerStatusLegend = () => {
               <tr key={item.label} style={{ background: item.color }}>
                 <th
                   scope="row"
+                  className="partner-status-legend__status"
                   style={{
                     padding: "5px 7px",
                     borderTop: "1px solid rgba(23,32,51,.08)",
                     color: "#222",
                     fontSize: 11,
                     fontWeight: 700,
-                    whiteSpace: "nowrap",
                   }}
                 >
                   <span
@@ -111,6 +112,7 @@ const PartnerStatusLegend = () => {
                   {item.label}
                 </th>
                 <td
+                  className="partner-status-legend__meaning"
                   style={{
                     padding: "5px 7px",
                     borderTop: "1px solid rgba(23,32,51,.08)",
