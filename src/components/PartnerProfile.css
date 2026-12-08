@@ -229,11 +229,56 @@
 .payout-status--paid { background: #d4edda; color: #157347; }
 .payout-status--pending { background: #fff3cd; color: #856404; }
 
-.id-box {
-  border: 1px solid #ddd;
-  border-radius: 16px;
-  padding: 24px;
-  background: #faf7ef;
+.partner-account-card {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.partner-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.partner-account-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.partner-account-action--primary {
+  background: #121212;
+  color: #fff;
+}
+
+.partner-account-action--primary:hover {
+  background: #303030;
+}
+
+.partner-account-action--secondary {
+  border-color: #d0d5dd;
+  background: #fff;
+  color: #344054;
+}
+
+.partner-account-action--logout {
+  border-color: #fecdca;
+  background: #fff;
+  color: #b42318;
 }
 
 .stat-grid {
@@ -253,5 +298,14 @@
 
   .subscriber-stats-grid {
     grid-template-columns: 1fr;
+  }
+
+  .partner-account-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .partner-account-actions {
+    flex-direction: column;
   }
 }

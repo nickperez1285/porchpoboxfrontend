@@ -511,54 +511,33 @@ const PartnerProfile = ({ user, partnerProfile }) => {
           );
         })()}
 
-        <div
-          style={{
-            border: "1px solid #ddd",
-            borderRadius: 16,
-            padding: 24,
-            background: "#faf7ef",
-          }}
-        >
-          <div style={{ marginBottom: 18 }}>
-            <div
-              style={{
-                fontSize: 12,
-                color: "#666",
-                textTransform: "uppercase",
-                letterSpacing: 0.8,
-              }}
-            >
-              Partner ID
-            </div>
-            <div style={{ marginTop: 4, fontSize: 15, wordBreak: "break-all" }}>
-              {user.uid}
-            </div>
+        <section className="partner-card partner-account-card">
+          <div>
+            <div className="partner-info-label">Account Type</div>
+            <div className="partner-info-value">Approved Partner</div>
           </div>
-          <div style={{ marginBottom: 20 }}>
-            <div
-              style={{
-                fontSize: 12,
-                color: "#666",
-                textTransform: "uppercase",
-                letterSpacing: 0.8,
-              }}
-            >
-              Account Type
-            </div>
-            <div style={{ marginTop: 4, fontSize: 18 }}>Approved Partner</div>
-          </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-            <Link to="/partner">Partner Dashboard</Link>
+          <div className="partner-account-actions">
             <Link
+              className="partner-account-action partner-account-action--primary"
+              to="/partner"
+            >
+              Partner Dashboard
+            </Link>
+            <Link
+              className="partner-account-action partner-account-action--secondary"
               to={`/forgot-password?email=${encodeURIComponent(user.email || "")}`}
             >
               Change Password
             </Link>
-            <button type="button" onClick={handleLogout}>
+            <button
+              className="partner-account-action partner-account-action--logout"
+              type="button"
+              onClick={handleLogout}
+            >
               Logout
             </button>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

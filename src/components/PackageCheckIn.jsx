@@ -220,7 +220,7 @@ const PackageCheckIn = ({ user, partnerProfile, onPackagesCheckedIn }) => {
               </p>
             </div>
             <Link className="pkg-checkin__back" to="/partner">
-              ← Back to portal
+              ← Back to dashboard
             </Link>
           </div>
         </header>
