@@ -16,7 +16,7 @@ jest.mock("firebase/firestore", () => ({
 }));
 
 describe("Partners dashboard", () => {
-  it("shows all activity rows instead of truncating the dashboard list", () => {
+  it("shows only the four most recent activity rows", () => {
     const activityDocs = Array.from({ length: 31 }, (_, index) => ({
       id: `event-${index}`,
       data: () => ({
@@ -47,8 +47,9 @@ describe("Partners dashboard", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("Customer 1")).toBeInTheDocument();
     expect(screen.getByText("Customer 31")).toBeInTheDocument();
-    expect(screen.getAllByText("Check In")).toHaveLength(31);
+    expect(screen.getByText("Customer 28")).toBeInTheDocument();
+    expect(screen.queryByText("Customer 27")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Check In")).toHaveLength(4);
   });
 });

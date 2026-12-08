@@ -23,12 +23,22 @@ const CURRENT_MONTH = new Date().toLocaleString("default", { month: "long", year
 const mockPayout    = { id: "pay1", month: "April 2025", amount: 25, subscriberCount: 5, status: "pending" };
 const mockPaidPayout = { id: "pay2", month: "March 2025", amount: 20, subscriberCount: 4, status: "paid", paidAt: { toDate: () => new Date("2025-03-30") } };
 
-const setupMocks = (payouts = [mockPayout]) => {
+const setupMocks = (
+  payouts = [mockPayout],
+  partnerData = {
+    businessName: "Shop A",
+    approved: true,
+    city: "Springfield",
+    state: "CA",
+    prefPaymentMethod: "paypal",
+    prefPaymentHandle: "payments@example.com",
+  },
+) => {
   collection.mockImplementation((...args) => args.filter((a) => typeof a === "string").join("/"));
   doc.mockImplementation((...args) => args.filter((a) => typeof a === "string").join("/"));
 
   getDocs
-    .mockResolvedValueOnce({ docs: [{ id: "p1", data: () => ({ businessName: "Shop A", approved: true, city: "Springfield", state: "CA" }) }] })
+    .mockResolvedValueOnce({ docs: [{ id: "p1", data: () => partnerData }] })
     .mockResolvedValueOnce({ size: 5 });
 
   onSnapshot.mockImplementation((q, cb) => {
@@ -53,6 +63,43 @@ describe("AdminPayoutsPage", () => {
     renderPage();
     expect(await screen.findByText("Shop A")).toBeInTheDocument();
     expect(await screen.findByText("April 2025")).toBeInTheDocument();
+  });
+
+  it("shows preferred payment details and highlights pending payout boxes", async () => {
+    setupMocks([mockPayout]);
+    renderPage();
+
+    await screen.findByText("April 2025");
+
+    const pendingPayout = screen
+      .getByText("April 2025")
+      .closest(".admin-payout-row");
+    expect(pendingPayout).toHaveTextContent("Preferred method: PayPal");
+    expect(pendingPayout).toHaveTextContent(
+      "Payment details: payments@example.com",
+    );
+    expect(pendingPayout).toHaveClass("admin-payout-row--pending");
+    expect(pendingPayout).toHaveStyle({ background: "#fff3cd" });
+  });
+
+  it("shows the partner address when the preferred method is check", async () => {
+    setupMocks([mockPayout], {
+      businessName: "Shop A",
+      approved: true,
+      streetAddress: "10 Main St",
+      city: "Springfield",
+      state: "CA",
+      zipCode: "12345",
+      prefPaymentMethod: "check",
+    });
+    renderPage();
+
+    await screen.findByText("April 2025");
+
+    const payout = screen.getByText("April 2025").closest(".admin-payout-row");
+    expect(payout).toHaveTextContent(
+      "Partner address: 10 Main St Springfield, CA 12345",
+    );
   });
 
   it("shows correct total owed and total paid in summary stats", async () => {

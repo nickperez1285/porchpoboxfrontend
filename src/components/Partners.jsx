@@ -33,7 +33,7 @@ const ActivityPanel = ({ partnerProfile }) => {
           getTimestampMillis(b.timestamp) - getTimestampMillis(a.timestamp)
         );
       });
-      setEntries(all);
+      setEntries(all.slice(0, 4));
       setLoading(false);
     };
 
@@ -339,9 +339,39 @@ const Partners = ({ user, partnerProfile, authLoading }) => {
               <h1 style={{ margin: "9px 0 8px", fontSize: "clamp(25px,4vw,34px)", lineHeight: 1.15, letterSpacing: "-.7px" }}>{partnerProfile.businessName || "Your Location"}</h1>
               <p style={{ margin: 0, maxWidth: 510, color: "#d5deeb", fontSize: 14, lineHeight: 1.65 }}>Your package hub at a glance. Manage incoming parcels, keep track of customer pickups, and review recent activity.</p>
             </div>
-            <div className="partner-dashboard__stock" style={{ padding: "17px 20px", borderRadius: 15, background: "rgba(255,255,255,.08)", border: "1px solid rgba(255,255,255,.13)" }}>
-              <div aria-hidden="true" style={{ width: 48, height: 48, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: 14, background: "rgba(228,189,82,.16)", color: "#f2cf70", fontSize: 24 }}>📦</div>
-              <div><div style={{ color: "#cbd5e1", fontSize: 11, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase" }}>Packages in stock</div><div style={{ fontSize: 34, lineHeight: 1.15, fontWeight: 800, color: "#fff", fontVariantNumeric: "tabular-nums" }}>{packageCountTotal}</div></div>
+            <div
+              className="partner-dashboard__stock"
+              style={{
+                padding: "8px 12px",
+                borderRadius: 15,
+                background: "rgba(255,255,255,.08)",
+                border: "1px solid rgba(255,255,255,.13)",
+              }}
+            >
+              <div
+                aria-hidden="true"
+                style={{
+                  width: 32,
+                  height: 32,
+                  flexShrink: 0,
+                  display: "grid",
+                  placeItems: "center",
+                  borderRadius: 10,
+                  background: "rgba(228,189,82,.16)",
+                  color: "#f2cf70",
+                  fontSize: 18,
+                }}
+              >
+                📦
+              </div>
+              <div className="partner-dashboard__stock-content">
+                <div className="partner-dashboard__stock-label">
+                  Packages in stock
+                </div>
+                <div className="partner-dashboard__stock-count">
+                  {packageCountTotal}
+                </div>
+              </div>
             </div>
           </div>
         </section>

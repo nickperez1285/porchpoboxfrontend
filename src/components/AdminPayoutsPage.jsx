@@ -16,6 +16,37 @@ import {
 import { db } from "../firebase";
 
 const PAYOUT_RATE = 20;
+const PAYMENT_METHOD_LABELS = {
+  cashapp: "Cash App",
+  googlepay: "Google Pay",
+  paypal: "PayPal",
+  check: "Check",
+};
+
+const normalizePaymentMethod = (partner) =>
+  typeof partner.prefPaymentMethod === "string"
+    ? partner.prefPaymentMethod.toLowerCase()
+    : "";
+
+const getPreferredPaymentMethod = (partner) => {
+  const method = partner.prefPaymentMethod;
+  const normalizedMethod = normalizePaymentMethod(partner);
+  if (!normalizedMethod) return "Not provided";
+  return PAYMENT_METHOD_LABELS[normalizedMethod] || method;
+};
+
+const getPreferredPaymentInfo = (partner) => {
+  if (normalizePaymentMethod(partner) === "check") {
+    const cityState = [partner.city, partner.state].filter(Boolean).join(", ");
+    return (
+      [partner.streetAddress, cityState, partner.zipCode]
+        .filter(Boolean)
+        .join(" ") || "No address on file"
+    );
+  }
+  if (partner.prefPaymentHandle) return partner.prefPaymentHandle;
+  return "No payment details on file";
+};
 
 const AdminPayoutsPage = () => {
   const [partners, setPartners] = useState([]);
@@ -571,19 +602,24 @@ const AdminPayoutsPage = () => {
                   {payouts.map((p) => (
                     <div
                       key={p.id}
+                      className={`admin-payout-row${p.status === "pending" ? " admin-payout-row--pending" : ""}`}
                       style={{
                         display: "flex",
                         justifyContent: "space-between",
                         alignItems: "center",
                         padding: "10px 14px",
-                        background: "#fafafa",
+                        background:
+                          p.status === "pending" ? "#fff3cd" : "#fafafa",
                         borderRadius: 10,
-                        border: "1px solid #eee",
+                        border:
+                          p.status === "pending"
+                            ? "1px solid #e1c445"
+                            : "1px solid #eee",
                         flexWrap: "wrap",
                         gap: 10,
                       }}
                     >
-                      <div>
+                      <div style={{ flex: "1 1 190px", minWidth: 0 }}>
                         <div style={{ fontWeight: 600, fontSize: 14 }}>
                           {p.month || "—"}
                         </div>
@@ -593,6 +629,28 @@ const AdminPayoutsPage = () => {
                           {p.subscriberCount} subscriber
                           {p.subscriberCount !== 1 ? "s" : ""} × $
                           {p.payoutRate ?? 10}
+                        </div>
+                        <div
+                          style={{
+                            marginTop: 6,
+                            color: "#475467",
+                            fontSize: 12,
+                            lineHeight: 1.45,
+                            overflowWrap: "anywhere",
+                          }}
+                        >
+                          <div>
+                            <strong>Preferred method:</strong>{" "}
+                            {getPreferredPaymentMethod(partner)}
+                          </div>
+                          <div>
+                            <strong>
+                              {normalizePaymentMethod(partner) === "check"
+                                ? "Partner address:"
+                                : "Payment details:"}
+                            </strong>{" "}
+                            {getPreferredPaymentInfo(partner)}
+                          </div>
                         </div>
                       </div>
                       <div
