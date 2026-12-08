@@ -337,7 +337,7 @@ const Partners = ({ user, partnerProfile, authLoading }) => {
             <div className="partner-dashboard__intro">
               <div style={{ color: "#e4bd52", fontSize: 11, fontWeight: 800, letterSpacing: 1.6, textTransform: "uppercase", textAlign: "center" }}>Partner Dashboard</div>
               <h1 style={{ margin: "9px 0 8px", fontSize: "clamp(25px,4vw,34px)", lineHeight: 1.15, letterSpacing: "-.7px" }}>{partnerProfile.businessName || "Your Location"}</h1>
-              <p style={{ margin: 0, maxWidth: 510, color: "#d5deeb", fontSize: 14, lineHeight: 1.65 }}>Your package hub at a glance. Manage incoming parcels, keep track of customer pickups, and review recent activity.</p>
+              <p className="partner-dashboard__description" style={{ maxWidth: 510, color: "#d5deeb", fontSize: 14, lineHeight: 1.65 }}>Your package hub at a glance. Manage incoming parcels, keep track of customer pickups, and review recent activity.</p>
             </div>
             <div
               className="partner-dashboard__stock"
