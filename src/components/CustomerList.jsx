@@ -240,48 +240,6 @@ const CustomerList = ({
     return "#ffd9d9";
   };
 
-  const getCustomerStatusLabel = (user) => {
-    const status = (userDetails[user.id]?.status || user.status || "")
-      .trim()
-      .toLowerCase();
-
-    if (status === "trial") return "Trial / renewal";
-    if (status === "active" || status === "member") {
-      return getCustomerBackgroundColor(user) === "#d4edda"
-        ? "Active subscription"
-        : "Trial / renewal";
-    }
-    return "Payment required";
-  };
-
-  const toggleSelection = (userId) => {
-    setSelectedUserIds((current) =>
-      current.includes(userId)
-        ? current.filter((id) => id !== userId)
-        : [...current, userId],
-    );
-  };
-
-  const updatePackageQuantity = (userId, value) => {
-    setPackageQuantities((current) => ({
-      ...current,
-      [userId]: value,
-    }));
-  };
-
-  const finalizePackageQuantity = (userId) => {
-    const quantity = packageQuantities[userId];
-    if (
-      quantity !== undefined &&
-      (quantity === "" || isNaN(quantity) || quantity < 1)
-    ) {
-      setPackageQuantities((current) => ({
-        ...current,
-        [userId]: "1",
-      }));
-    }
-  };
-
   const getNormalizedPackageQuantity = (userId) => {
     const user = users.find((u) => u.id === userId);
     const maxQuantity = user?.packageCount || 0;
