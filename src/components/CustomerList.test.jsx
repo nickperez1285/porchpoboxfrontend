@@ -6,6 +6,7 @@ import {
   doc,
   onSnapshot,
   getDoc,
+  getDocs,
 } from "firebase/firestore";
 import { apiPost } from "../utils/apiClient";
 
@@ -23,6 +24,10 @@ jest.mock("firebase/firestore", () => ({
   doc: jest.fn(),
   onSnapshot: jest.fn(),
   getDoc: jest.fn(),
+  getDocs: jest.fn(),
+  query: jest.fn(),
+  where: jest.fn(),
+  orderBy: jest.fn(),
 }));
 
 jest.mock("../utils/apiClient", () => ({
@@ -54,6 +59,7 @@ describe("CustomerList", () => {
       exists: () => true,
       data: () => ({ status: "trial", name: "Default User", email: "default@test.com" }),
     });
+    getDocs.mockResolvedValue({ docs: [] });
 
     collection.mockImplementation((...segments) =>
       segments
@@ -165,6 +171,33 @@ describe("CustomerList", () => {
     await waitFor(() => {
       expect(row).toHaveStyle("background: rgb(255, 217, 217)");
     });
+  });
+
+  it("does not show a customer's address or internal user ID in expanded info", async () => {
+    setupListWithUser(
+      { name: "Private Info Customer", email: "private@example.com" },
+      {
+        status: "trial",
+        email: "private@example.com",
+        streetAddress: "123 Private Street",
+        city: "Portland",
+        state: "OR",
+        zipCode: "97201",
+      },
+    );
+
+    render(
+      <CustomerList vendorId="partner-1" partnerLocationName="Main Street" />,
+    );
+
+    await screen.findByText("Private Info Customer");
+    fireEvent.click(screen.getByRole("button", { name: "Info" }));
+
+    expect(screen.getByText("private@example.com")).toBeInTheDocument();
+    expect(screen.queryByText(/Address:/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/User ID:/i)).not.toBeInTheDocument();
+    expect(screen.queryByText("123 Private Street")).not.toBeInTheDocument();
+    expect(screen.queryByText("u1")).not.toBeInTheDocument();
   });
 
   it("preserves a zero-count package history document after the last package is delivered", async () => {

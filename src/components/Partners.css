@@ -1,0 +1,184 @@
+.partner-dashboard {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1180px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 44px) clamp(14px, 3vw, 28px) 56px;
+  color: #172033;
+}
+
+.partner-dashboard__hero {
+  padding: clamp(22px, 4vw, 36px);
+  margin-bottom: 18px;
+}
+
+.partner-dashboard__hero-content {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+}
+
+.partner-dashboard__intro {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.partner-dashboard__stock {
+  display: flex;
+  flex: 0 1 250px;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.partner-dashboard__shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  padding: 12px;
+  margin-bottom: 22px;
+  min-width: 0;
+}
+
+.partner-dashboard__shortcuts > a {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.partner-dashboard__check-in {
+  flex: 1 1 190px;
+}
+
+.partner-dashboard__section {
+  min-width: 0;
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+
+.partner-dashboard__activity {
+  margin-bottom: 0;
+}
+
+.partner-dashboard__activity-scroll {
+  max-height: 340px;
+  overflow: auto;
+}
+
+.partner-dashboard__activity-table {
+  min-width: 560px;
+}
+
+.partner-dashboard__mobile-label {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .partner-dashboard {
+    padding: 20px 12px 36px;
+  }
+
+  .partner-dashboard__hero {
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+
+  .partner-dashboard__hero-content {
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .partner-dashboard__intro {
+    flex-basis: 100%;
+  }
+
+  .partner-dashboard__stock {
+    flex: 1 1 100%;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .partner-dashboard__shortcuts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px;
+    margin-bottom: 16px;
+  }
+
+  .partner-dashboard__shortcuts > a {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .partner-dashboard__section {
+    margin-bottom: 16px;
+  }
+
+  .partner-dashboard__activity {
+    margin-bottom: 0;
+  }
+
+  .partner-dashboard__activity-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .partner-dashboard__activity-table {
+    display: block;
+    min-width: 0;
+  }
+
+  .partner-dashboard__activity-table > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .partner-dashboard__activity-table > tbody {
+    display: block;
+  }
+
+  .partner-dashboard__activity-row {
+    display: block;
+    margin: 0 10px 10px;
+    padding: 6px;
+    border: 1px solid #e8edf4;
+    border-radius: 10px;
+  }
+
+  .partner-dashboard__activity-row > td {
+    display: grid;
+    grid-template-columns: minmax(90px, 30%) minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+    padding: 7px 4px !important;
+    text-align: left !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  .partner-dashboard__mobile-label {
+    display: block;
+    color: #667085;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .partner-dashboard__activity-row > td > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

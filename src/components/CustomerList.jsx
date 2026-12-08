@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import { db } from "../firebase";
 import PartnerStatusLegend from "./PartnerStatusLegend";
 import { apiPost } from "../utils/apiClient";
+import "./CustomerList.css";
 import {
   collection,
   onSnapshot,
@@ -290,26 +291,22 @@ const CustomerList = ({
   };
 
   return (
-    <div style={{ padding: "24px" }}>
-      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "end", gap: 10, marginBottom: 16 }}>
+    <div className="customer-list" style={{ padding: "clamp(14px, 3.5vw, 24px)" }}>
+      <div className="customer-list__header">
         <div>
           <div style={{ fontSize: 11, color: "#9a7412", letterSpacing: 1.2, textTransform: "uppercase", fontWeight: 800 }}>Package management</div>
           <h2 style={{ margin: "6px 0 0", color: "#172033", fontSize: "clamp(20px, 3vw, 25px)", letterSpacing: "-.4px" }}>Packages Checked In</h2>
           <p style={{ margin: "5px 0 0", color: "#667085", fontSize: 13 }}>Review packages by customer and mark pickups as delivered.</p>
         </div>
-        <span style={{ padding: "7px 11px", borderRadius: 999, background: "#f2f5f9", color: "#475467", fontSize: 12, fontWeight: 700 }}>{users.length} {users.length === 1 ? "customer" : "customers"} with packages</span>
+        <span className="customer-list__count">
+          {users.length} {users.length === 1 ? "customer" : "customers"} with packages
+        </span>
       </div>
 
       <div
+        className="customer-list__toolbar"
         style={{
-          display: "flex",
-          flexWrap: "nowrap",
-          alignItems: "center",
-          gap: 8,
           marginBottom: 16,
-          overflowX: "auto",
-          WebkitOverflowScrolling: "touch",
-          paddingBottom: 2,
         }}
       >
         <button
@@ -383,17 +380,11 @@ const CustomerList = ({
           location.
         </p>
       ) : (
-        <div
-          style={{
-            overflowX: "auto",
-            border: "1px solid #e4e7ec",
-            borderRadius: 8,
-          }}
-        >
+        <div className="customer-list__table-wrap">
           <table
+            className="customer-list__table"
             style={{
               width: "100%",
-              minWidth: 620,
               borderCollapse: "collapse",
               tableLayout: "fixed",
               fontSize: 12,
@@ -438,24 +429,18 @@ const CustomerList = ({
                       : "#856404";
                 const expanded = expandedUserIds.includes(user.id);
                 const details = userDetails[user.id] || {};
-                const address = [
-                  details.streetAddress,
-                  details.city,
-                  details.state,
-                  details.zipCode,
-                ]
-                  .filter(Boolean)
-                  .join(", ");
 
                 return (
                   <React.Fragment key={user.id}>
                     <tr
+                      className="customer-list__row"
                       style={{
                         background: getCustomerBackgroundColor(user),
                         borderBottom: "1px solid rgba(23,32,51,.10)",
                       }}
                     >
-                      <td style={{ padding: "6px 8px", overflow: "hidden" }}>
+                      <td data-label="Customer" style={{ padding: "6px 8px", overflow: "hidden" }}>
+                        <span className="customer-list__mobile-label">Customer</span>
                         <div
                           style={{
                             display: "flex",
@@ -491,7 +476,8 @@ const CustomerList = ({
                           </button>
                         </div>
                       </td>
-                      <td style={{ padding: "6px 8px" }}>
+                      <td data-label="Status" style={{ padding: "6px 8px" }}>
+                        <span className="customer-list__mobile-label">Status</span>
                         <span
                           style={{
                             color: statusColor,
@@ -504,15 +490,18 @@ const CustomerList = ({
                         </span>
                       </td>
                       <td
+                        data-label="Waiting"
                         style={{
                           padding: "6px 8px",
                           fontVariantNumeric: "tabular-nums",
                           textAlign: "center",
                         }}
                       >
+                        <span className="customer-list__mobile-label">Waiting</span>
                         {user.packageCount || 0}
                       </td>
-                      <td style={{ padding: "6px 8px", textAlign: "center" }}>
+                      <td data-label="Deliver now" style={{ padding: "6px 8px", textAlign: "center" }}>
+                        <span className="customer-list__mobile-label">Deliver now</span>
                         <input
                           type="number"
                           min="1"
@@ -538,7 +527,8 @@ const CustomerList = ({
                           aria-label={`Packages to deliver now for ${user.name || "user"}`}
                         />
                       </td>
-                      <td style={{ padding: "6px 8px", textAlign: "center" }}>
+                      <td data-label="Select" style={{ padding: "6px 8px", textAlign: "center" }}>
+                        <span className="customer-list__mobile-label">Select</span>
                         <input
                           type="checkbox"
                           checked={selectedUserIds.includes(user.id)}
@@ -548,7 +538,7 @@ const CustomerList = ({
                       </td>
                     </tr>
                     {expanded && (
-                      <tr>
+                      <tr className="customer-list__details-row">
                         <td
                           colSpan={5}
                           style={{
@@ -579,12 +569,6 @@ const CustomerList = ({
                               <strong>Phone:</strong>{" "}
                               {details.phoneNumber || "—"}
                             </div>
-                            <div>
-                              <strong>Address:</strong> {address || "—"}
-                            </div>
-                            <div>
-                              <strong>User ID:</strong> {user.id}
-                            </div>
                           </div>
 
                           <div style={{ marginTop: 8 }}>
@@ -611,6 +595,7 @@ const CustomerList = ({
                             ) : (
                               <div style={{ maxHeight: 150, overflowY: "auto" }}>
                                 <table
+                                  className="customer-list__activity-table"
                                   style={{
                                     width: "100%",
                                     borderCollapse: "collapse",

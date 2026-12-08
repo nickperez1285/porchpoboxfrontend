@@ -1,0 +1,40 @@
+import React from "react";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import PartnerProfile from "./PartnerProfile";
+import { getDocs } from "firebase/firestore";
+
+jest.mock("../firebase", () => ({ auth: {}, db: {} }));
+jest.mock("firebase/auth", () => ({ signOut: jest.fn() }));
+jest.mock("firebase/firestore", () => ({
+  collection: jest.fn(() => ({})),
+  doc: jest.fn(() => ({})),
+  getDocs: jest.fn(),
+  query: jest.fn(() => ({})),
+  updateDoc: jest.fn(),
+  where: jest.fn(),
+}));
+
+describe("PartnerProfile", () => {
+  beforeEach(() => {
+    getDocs.mockResolvedValue({ docs: [] });
+  });
+
+  it("links partners to password reset with their account email prefilled", () => {
+    render(
+      <MemoryRouter>
+        <PartnerProfile
+          user={{ uid: "partner-user", email: "partner+test@example.com" }}
+          partnerProfile={{ id: "partner-1", businessName: "Main Street Shop" }}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole("link", { name: "Change Password" }),
+    ).toHaveAttribute(
+      "href",
+      "/forgot-password?email=partner%2Btest%40example.com",
+    );
+  });
+});

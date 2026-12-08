@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import CustomerList from "./CustomerList";
 import { db } from "../firebase";
+import "./Partners.css";
 
 const ActivityPanel = ({ partnerProfile }) => {
   const [entries, setEntries] = useState([]);
@@ -115,11 +116,11 @@ const ActivityPanel = ({ partnerProfile }) => {
           No activity yet.
         </p>
       ) : (
-        <div style={{ overflow: "auto", flex: 1, maxHeight: 340 }}>
+        <div className="partner-dashboard__activity-scroll" style={{ flex: 1 }}>
           <table
+            className="partner-dashboard__activity-table"
             style={{
               width: "100%",
-              minWidth: 560,
               borderCollapse: "collapse",
               fontSize: 12,
               textAlign: "left",
@@ -153,6 +154,7 @@ const ActivityPanel = ({ partnerProfile }) => {
                 const ts = typeStyle(entry.type);
                 return (
                   <tr
+                    className="partner-dashboard__activity-row"
                     key={entry.id}
                     style={{ background: i % 2 === 0 ? "#fff" : "#fafafa" }}
                   >
@@ -164,6 +166,9 @@ const ActivityPanel = ({ partnerProfile }) => {
                         whiteSpace: "nowrap",
                       }}
                     >
+                      <span className="partner-dashboard__mobile-label">
+                        Date &amp; time
+                      </span>
                       {fmt(entry.timestamp)}
                     </td>
                     <td
@@ -173,6 +178,9 @@ const ActivityPanel = ({ partnerProfile }) => {
                         whiteSpace: "nowrap",
                       }}
                     >
+                      <span className="partner-dashboard__mobile-label">
+                        Type
+                      </span>
                       <span
                         style={{
                           background: ts.bg,
@@ -192,6 +200,9 @@ const ActivityPanel = ({ partnerProfile }) => {
                         borderBottom: "1px solid #f0f2f5",
                       }}
                     >
+                      <span className="partner-dashboard__mobile-label">
+                        Customer / month
+                      </span>
                       <div style={{ fontWeight: 600, color: "#333" }}>
                         {isPayout(entry.type)
                           ? entry.month
@@ -213,6 +224,9 @@ const ActivityPanel = ({ partnerProfile }) => {
                         whiteSpace: "nowrap",
                       }}
                     >
+                      <span className="partner-dashboard__mobile-label">
+                        Details
+                      </span>
                       {isPayout(entry.type)
                         ? `$${entry.amount}`
                         : isSubscription(entry.type)
@@ -283,33 +297,33 @@ const Partners = ({ user, partnerProfile, authLoading }) => {
     }
 
     return (
-      <main style={pageStyle}>
-        <section style={{ ...cardStyle, position: "relative", overflow: "hidden", background: "linear-gradient(120deg,#111827 0%,#1d2b43 68%,#263b57 100%)", color: "#fff", border: 0, padding: "clamp(22px,4vw,36px)", marginBottom: 18 }}>
+      <main className="partner-dashboard">
+        <section className="partner-dashboard__hero" style={{ ...cardStyle, position: "relative", overflow: "hidden", background: "linear-gradient(120deg,#111827 0%,#1d2b43 68%,#263b57 100%)", color: "#fff", border: 0 }}>
           <div aria-hidden="true" style={{ position: "absolute", width: 260, height: 260, right: -100, top: -145, borderRadius: "50%", border: "1px solid rgba(228,189,82,.22)", boxShadow: "0 0 0 28px rgba(228,189,82,.04),0 0 0 58px rgba(228,189,82,.03)" }} />
-          <div style={{ position: "relative", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 24 }}>
-            <div style={{ flex: "1 1 300px", minWidth: 0 }}>
+          <div className="partner-dashboard__hero-content">
+            <div className="partner-dashboard__intro">
               <div style={{ color: "#e4bd52", fontSize: 11, fontWeight: 800, letterSpacing: 1.6, textTransform: "uppercase" }}>Partner Dashboard</div>
               <h1 style={{ margin: "9px 0 8px", fontSize: "clamp(25px,4vw,34px)", lineHeight: 1.15, letterSpacing: "-.7px" }}>{partnerProfile.businessName || "Your Location"}</h1>
               <p style={{ margin: 0, maxWidth: 510, color: "#d5deeb", fontSize: 14, lineHeight: 1.65 }}>Your package hub at a glance. Manage incoming parcels, keep track of customer pickups, and review recent activity.</p>
             </div>
-            <div style={{ display: "flex", flex: "0 1 250px", alignItems: "center", gap: 16, padding: "17px 20px", borderRadius: 15, background: "rgba(255,255,255,.08)", border: "1px solid rgba(255,255,255,.13)" }}>
+            <div className="partner-dashboard__stock" style={{ padding: "17px 20px", borderRadius: 15, background: "rgba(255,255,255,.08)", border: "1px solid rgba(255,255,255,.13)" }}>
               <div aria-hidden="true" style={{ width: 48, height: 48, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: 14, background: "rgba(228,189,82,.16)", color: "#f2cf70", fontSize: 24 }}>📦</div>
               <div><div style={{ color: "#cbd5e1", fontSize: 11, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase" }}>Packages in stock</div><div style={{ fontSize: 34, lineHeight: 1.15, fontWeight: 800, color: "#fff", fontVariantNumeric: "tabular-nums" }}>{packageCountTotal}</div></div>
             </div>
           </div>
         </section>
 
-        <nav aria-label="Partner dashboard shortcuts" style={{ ...cardStyle, padding: 12, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 9, marginBottom: 22 }}>
-          <Link to="/partner/package-check-in" style={{ ...quickLinkStyle, background: "#e4bd52", borderColor: "#e4bd52", color: "#172033", flex: "1 1 190px" }}><span aria-hidden="true">＋</span> Check In Packages</Link>
+        <nav className="partner-dashboard__shortcuts" aria-label="Partner dashboard shortcuts" style={cardStyle}>
+          <Link className="partner-dashboard__check-in" to="/partner/package-check-in" style={{ ...quickLinkStyle, background: "#e4bd52", borderColor: "#e4bd52", color: "#172033" }}><span aria-hidden="true">＋</span> Check In Packages</Link>
           <Link to="/partner/activity-log" style={quickLinkStyle}>Activity Log <span aria-hidden="true">↗</span></Link>
           <Link to="/partner/profile" style={quickLinkStyle}>Partner Profile <span aria-hidden="true">↗</span></Link>
         </nav>
 
-        <section style={{ ...cardStyle, overflow: "hidden", marginBottom: 22 }}>
+        <section className="partner-dashboard__section partner-dashboard__customers" style={cardStyle}>
           <CustomerList vendorId={partnerProfile.id} partnerLocationName={partnerProfile.businessName || partnerProfile.streetAddress || "Unnamed partner"} onPackagesDelivered={handlePackagesDelivered} />
         </section>
 
-        <section style={{ ...cardStyle, overflow: "hidden" }}><ActivityPanel partnerProfile={partnerProfile} /></section>
+        <section className="partner-dashboard__section partner-dashboard__activity" style={cardStyle}><ActivityPanel partnerProfile={partnerProfile} /></section>
       </main>
     );
   }

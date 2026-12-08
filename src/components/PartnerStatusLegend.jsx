@@ -1,3 +1,5 @@
+import "./PartnerStatusLegend.css";
+
 const legendItems = [
   {
     color: "#d4edda",
@@ -23,6 +25,7 @@ const legendItems = [
 const PartnerStatusLegend = () => {
   return (
     <section
+      className="partner-status-legend"
       aria-label="Customer payment status legend"
       style={{
         background: "#fff",

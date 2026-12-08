@@ -549,6 +549,11 @@ const PartnerProfile = ({ user, partnerProfile }) => {
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
             <Link to="/partner">Partner Portal</Link>
+            <Link
+              to={`/forgot-password?email=${encodeURIComponent(user.email || "")}`}
+            >
+              Change Password
+            </Link>
             <button type="button" onClick={handleLogout}>
               Logout
             </button>
