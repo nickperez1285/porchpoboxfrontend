@@ -461,6 +461,11 @@ const AdminPayoutsPage = () => {
                   <div style={{ fontWeight: 700, fontSize: 16 }}>
                     {partner.businessName || "Unnamed Partner"}
                   </div>
+                  {(partner.firstName || partner.lastName) && (
+                    <div style={{ fontSize: 12, color: "#667085", marginTop: 2 }}>
+                      Contact: {[partner.firstName, partner.lastName].filter(Boolean).join(" ")}
+                    </div>
+                  )}
                   <div style={{ fontSize: 13, color: "#666", marginTop: 2 }}>
                     {[partner.city, partner.state].filter(Boolean).join(", ")} ·{" "}
                     {subCount} active subscriber{subCount !== 1 ? "s" : ""}

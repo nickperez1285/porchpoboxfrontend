@@ -52,7 +52,7 @@ describe("Login Component", () => {
       user: { uid: "partner-123", email: "partner@example.com" },
     });
     getDoc
-      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({ exists: () => true })
       .mockResolvedValueOnce({ exists: () => true });
 
     render(
@@ -71,6 +71,36 @@ describe("Login Component", () => {
 
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith("/partner");
+    });
+  });
+
+  it("redirects admin accounts to /admin from the admin login page", async () => {
+    signInWithEmailAndPassword.mockResolvedValue({
+      user: { uid: "admin-123", email: "admin@example.com" },
+    });
+    getDoc
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({
+        exists: () => true,
+        data: () => ({ isAdmin: true }),
+      });
+
+    render(
+      <Router>
+        <Login title="Admin Login" redirectTo="/admin" />
+      </Router>,
+    );
+
+    fireEvent.change(screen.getByLabelText(/Email Address/i), {
+      target: { value: "admin@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/Password/i), {
+      target: { value: "password123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^Sign in$/i }));
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/admin");
     });
   });
 

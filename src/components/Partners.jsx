@@ -337,6 +337,11 @@ const Partners = ({ user, partnerProfile, authLoading }) => {
             <div className="partner-dashboard__intro">
               <div style={{ color: "#e4bd52", fontSize: 11, fontWeight: 800, letterSpacing: 1.6, textTransform: "uppercase", textAlign: "center" }}>Partner Dashboard</div>
               <h1 style={{ margin: "9px 0 8px", fontSize: "clamp(25px,4vw,34px)", lineHeight: 1.15, letterSpacing: "-.7px" }}>{partnerProfile.businessName || "Your Location"}</h1>
+              {(partnerProfile.firstName || partnerProfile.lastName) && (
+                <p style={{ margin: "0 0 8px", color: "#d5deeb", fontSize: 13 }}>
+                  Contact: {[partnerProfile.firstName, partnerProfile.lastName].filter(Boolean).join(" ")}
+                </p>
+              )}
               <p className="partner-dashboard__description" style={{ maxWidth: 510, color: "#d5deeb", fontSize: 14, lineHeight: 1.65 }}>Your package hub at a glance. Manage incoming parcels, keep track of customer pickups, and review recent activity.</p>
             </div>
             <div
@@ -399,9 +404,9 @@ const Partners = ({ user, partnerProfile, authLoading }) => {
         <p style={{ color: "#d5deeb", lineHeight: 1.65, maxWidth: 500, margin: "0 auto 22px" }}>Log in to manage packages at your location, or register to apply to become a Porch P.O. Box partner.</p>
         <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 10 }}>
           <Link to="/partner/login" style={{ ...quickLinkStyle, background: "#e4bd52", borderColor: "#e4bd52", color: "#172033", minWidth: 145 }}>Partner Login</Link>
-          <Link to="/partner/register" style={{ ...quickLinkStyle, background: "rgba(255,255,255,.08)", borderColor: "rgba(255,255,255,.2)", color: "#fff", minWidth: 145 }}>Register &amp; Apply</Link>
+          <Link to="/apply" style={{ ...quickLinkStyle, background: "rgba(255,255,255,.08)", borderColor: "rgba(255,255,255,.2)", color: "#fff", minWidth: 145 }}>Register &amp; Apply</Link>
         </div>
-        {user && !partnerProfile && <p style={{ margin: "22px auto 0", color: "#d5deeb", maxWidth: 520, fontSize: 13, lineHeight: 1.6 }}>You're signed in but don't have a partner account yet. If you registered with email and password, use Partner Login with those credentials instead of Google. Otherwise, <Link to="/partner/register" style={{ color: "#f2cf70" }}>complete partner registration here</Link>.</p>}
+        {user && !partnerProfile && <p style={{ margin: "22px auto 0", color: "#d5deeb", maxWidth: 520, fontSize: 13, lineHeight: 1.6 }}>You're signed in but don't have a partner account yet. If you registered with email and password, use Partner Login with those credentials instead of Google. Otherwise, <Link to="/apply" style={{ color: "#f2cf70" }}>complete partner registration here</Link>.</p>}
       </section>
     </div>
   );

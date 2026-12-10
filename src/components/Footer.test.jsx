@@ -34,4 +34,16 @@ describe("Footer", () => {
       "/contact",
     );
   });
+
+  it("links the partner application CTA to the apply page", () => {
+    render(
+      <MemoryRouter>
+        <Footer />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole("link", { name: /Become a Partner/ }),
+    ).toHaveAttribute("href", "/apply");
+  });
 });

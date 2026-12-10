@@ -53,7 +53,12 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
 
       const customerDoc = await getDoc(doc(db, "users", credential.user.uid));
       if (customerDoc.exists()) {
-        navigate("/profile");
+        const customerData = customerDoc.data();
+        navigate(
+          redirectTo === "/admin" && customerData.isAdmin === true
+            ? "/admin"
+            : "/profile",
+        );
         return;
       }
 

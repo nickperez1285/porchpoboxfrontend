@@ -23,6 +23,21 @@ describe("PartnerPage", () => {
     ).toBeInTheDocument();
   });
 
+  it("adds a spread-the-word step after approval", () => {
+    render(
+      <MemoryRouter>
+        <PartnerPage />
+      </MemoryRouter>,
+    );
+
+    const spreadWordStep = screen.getByText("Spread the word").closest("li");
+
+    expect(spreadWordStep.previousElementSibling).toHaveTextContent("Get approved");
+    expect(spreadWordStep).toHaveTextContent(
+      "Reach out to your neighbors and local community to let them know you are their official Porch P.O. Box partner.",
+    );
+  });
+
   it("expands an FAQ question and partner responsibilities", () => {
     render(
       <MemoryRouter>

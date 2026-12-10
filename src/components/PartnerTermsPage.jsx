@@ -60,7 +60,7 @@ const PartnerTermsPage = () => {
         </li>
       </ol>
       <p style={{ marginTop: 24 }}>
-        <Link to="/partner/register">Back to partner registration</Link>
+        <Link to="/apply">Back to partner registration</Link>
       </p>
     </div>
   );

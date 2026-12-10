@@ -25,11 +25,17 @@ describe("PartnerProfile", () => {
       <MemoryRouter>
         <PartnerProfile
           user={{ uid: "partner-user", email: "partner+test@example.com" }}
-          partnerProfile={{ id: "partner-1", businessName: "Main Street Shop" }}
+          partnerProfile={{
+            id: "partner-1",
+            businessName: "Main Street Shop",
+            firstName: "Alex",
+            lastName: "Rivera",
+          }}
         />
       </MemoryRouter>,
     );
 
+    expect(screen.getByText("Alex Rivera")).toBeInTheDocument();
     expect(
       screen.getByRole("link", {
         name: "Edit business and location details",

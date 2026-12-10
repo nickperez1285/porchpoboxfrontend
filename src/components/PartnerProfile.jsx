@@ -180,6 +180,14 @@ const PartnerProfile = ({ user, partnerProfile }) => {
                 </div>
               </div>
               <div className="partner-info-group">
+                <div className="partner-info-label">Partner Contact</div>
+                <div className="partner-info-value">
+                  {[partnerProfile.firstName, partnerProfile.lastName]
+                    .filter(Boolean)
+                    .join(" ") || "Not provided"}
+                </div>
+              </div>
+              <div className="partner-info-group">
                 <div className="partner-info-label">Phone</div>
                 <div className="partner-info-value">
                   {partnerProfile.phoneNumber || "Not provided"}

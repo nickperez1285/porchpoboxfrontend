@@ -65,17 +65,17 @@ const Footer = () => {
 
           <div className="mp-footer-partners">
             <div className="mp-footer-title">Partners</div>
-            <Link to="/become-a-partner" className="mp-footer-partner-cta">
+            <Link to="/apply" className="mp-footer-partner-cta">
               <span className="mp-footer-partner-cta-title">Become a Partner</span>
               <span className="mp-footer-partner-cta-copy">Grow your business with trusted local package pickups.</span>
-              <span className="mp-footer-partner-cta-action">Learn how to partner <span aria-hidden="true">→</span></span>
+              <span className="mp-footer-partner-cta-action">Apply to become a partner <span aria-hidden="true">→</span></span>
             </Link>
             <ul className="mp-footer-links">
               <li>
                 <Link to="/account">Partner Login</Link>
               </li>
               <li>
-                <Link to="/partner">Partner Portal</Link>
+                <Link to="/partner">Partner Dashboard</Link>
               </li>
             </ul>
           </div>

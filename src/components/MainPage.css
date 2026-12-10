@@ -1755,6 +1755,10 @@
   line-height: 1.55;
 }
 
+.partner-ready__step-copy {
+  display: block;
+}
+
 .partner-ready__steps li::before {
   content: counter(ready-step);
   position: absolute;

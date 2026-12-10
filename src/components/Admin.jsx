@@ -824,6 +824,11 @@ const Admin = () => {
                       <div style={{ fontWeight: 600, fontSize: 15 }}>
                         {vendor.businessName || "Unnamed partner"}
                       </div>
+                      {(vendor.firstName || vendor.lastName) && (
+                        <div style={{ fontSize: 12, color: "#667085", marginTop: 2 }}>
+                          Contact: {[vendor.firstName, vendor.lastName].filter(Boolean).join(" ")}
+                        </div>
+                      )}
                       {vendor.referrerName && (
                         <div
                           style={{
@@ -930,6 +935,10 @@ const Admin = () => {
                         color: "#444",
                       }}
                     >
+                      <div>
+                        <span style={{ color: "#667085" }}>Contact:</span>{" "}
+                        {[vendor.firstName, vendor.lastName].filter(Boolean).join(" ") || "—"}
+                      </div>
                       <div>
                         <span style={{ color: "#667085" }}>Email:</span>{" "}
                         {vendor.email || "—"}

@@ -90,7 +90,7 @@ const PartnerPage = () => {
             <li>No deliveries to make </li>
             <li>Takes just a few minutes a day</li>
           </ul>
-          <Link className="mp-btn mp-btn--primary" to="/partner/register">
+          <Link className="mp-btn mp-btn--primary" to="/apply">
             Become a Partner
           </Link>
           <div className="partner-hero__flow" aria-label="How earning works">
@@ -433,6 +433,13 @@ const PartnerPage = () => {
               live on our site.
             </li>
             <li>
+              <strong>Spread the word</strong>
+              <span className="partner-ready__step-copy">
+                Reach out to your neighbors and local community to let them
+                know you are their official Porch P.O. Box partner.
+              </span>
+            </li>
+            <li>
               <strong>Start receiving packages</strong> — check deliveries in
             </li>
             <li>
@@ -441,7 +448,7 @@ const PartnerPage = () => {
           </ol>
 
           <div className="partner-ready__action">
-            <Link className="partner-ready__button" to="/partner/register">
+            <Link className="partner-ready__button" to="/apply">
               Apply to become a partner →
             </Link>
             {/* <strong>No cost to apply.</strong> */}

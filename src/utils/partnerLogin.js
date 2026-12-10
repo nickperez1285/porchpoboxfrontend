@@ -31,5 +31,5 @@ export const resolvePartnerLogin = async (user) => {
     console.warn("Partner auth status check failed:", error);
   }
 
-  return { action: "navigate", path: "/partner/register" };
+  return { action: "navigate", path: "/apply" };
 };

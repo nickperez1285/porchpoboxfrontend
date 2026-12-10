@@ -40,7 +40,10 @@ const AdminActivityLog = () => {
         const partnerList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         setPartners(partnerList);
         partnerList.forEach((p) => {
-          partnerMap[p.id] = p.businessName || "Unnamed Partner";
+          const contactName = [p.firstName, p.lastName].filter(Boolean).join(" ");
+          partnerMap[p.id] = [p.businessName || "Unnamed Partner", contactName]
+            .filter(Boolean)
+            .join(" — ");
         });
 
         setLoading(false);
@@ -200,6 +203,8 @@ const AdminActivityLog = () => {
           {partners.map((p) => (
             <option key={p.id} value={p.id}>
               {p.businessName || "Unnamed Partner"}
+              {(p.firstName || p.lastName) &&
+                ` — ${[p.firstName, p.lastName].filter(Boolean).join(" ")}`}
             </option>
           ))}
         </select>

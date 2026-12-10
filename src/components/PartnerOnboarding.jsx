@@ -19,7 +19,7 @@ const STEPS = [
       "Navigate to the 'Partners' link on the bottom of the main page or use the link below to create a partner account with your business name, address, contact information, hours, and a secure password. Accept the partner terms to submit your application.",
     ],
     links: [
-      { to: "/partner/register", label: "Go to partner registration →" },
+      { to: "/apply", label: "Go to partner registration →" },
       { to: "/partner/login", label: "Already registered? Partner login →" },
     ],
   },
@@ -102,7 +102,7 @@ const PartnerOnboarding = () => {
         </ol>
 
         <div className="partner-onboarding__footer-cta">
-          <Link className="partner-onboarding__btn" to="/partner/register">
+          <Link className="partner-onboarding__btn" to="/apply">
             Start registration
           </Link>
           <Link className="partner-onboarding__btn partner-onboarding__btn--secondary" to="/">

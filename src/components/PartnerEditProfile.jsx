@@ -18,6 +18,8 @@ const PartnerEditProfile = ({ user, partnerProfile, onProfileUpdated }) => {
   const [businessName, setBusinessName] = useState(
     partnerProfile.businessName || "",
   );
+  const [firstName, setFirstName] = useState(partnerProfile.firstName || "");
+  const [lastName, setLastName] = useState(partnerProfile.lastName || "");
   const [phoneNumber, setPhoneNumber] = useState(
     partnerProfile.phoneNumber || "",
   );
@@ -61,6 +63,8 @@ const PartnerEditProfile = ({ user, partnerProfile, onProfileUpdated }) => {
 
       const profileUpdates = {
         businessName,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
         phoneNumber,
         email,
         streetAddress,
@@ -173,6 +177,22 @@ const PartnerEditProfile = ({ user, partnerProfile, onProfileUpdated }) => {
 
         <hr className="reg-divider" />
         <p className="reg-section-label">Contact</p>
+        <div className="reg-row-2">
+          <RegField
+            id="edit-partner-first-name"
+            label="First name"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            autoComplete="given-name"
+          />
+          <RegField
+            id="edit-partner-last-name"
+            label="Last name"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+            autoComplete="family-name"
+          />
+        </div>
         <RegField
           id="edit-vendor-email"
           label="Email"

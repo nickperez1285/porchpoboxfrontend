@@ -41,6 +41,8 @@ describe("Partners dashboard", () => {
             id: "partner-1",
             approved: true,
             businessName: "Main Street",
+            firstName: "Alex",
+            lastName: "Rivera",
           }}
           authLoading={false}
         />
@@ -48,6 +50,7 @@ describe("Partners dashboard", () => {
     );
 
     expect(screen.getByText("Customer 31")).toBeInTheDocument();
+    expect(screen.getByText("Contact: Alex Rivera")).toBeInTheDocument();
     expect(screen.getByText("Customer 28")).toBeInTheDocument();
     expect(screen.queryByText("Customer 27")).not.toBeInTheDocument();
     expect(screen.getAllByText("Check In")).toHaveLength(4);

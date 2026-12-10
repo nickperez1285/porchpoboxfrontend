@@ -119,9 +119,10 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
   const isPartnerArea =
     location.pathname.startsWith("/partner") ||
     location.pathname.startsWith("/vendor") ||
-    location.pathname === "/become-a-partner";
+    location.pathname === "/become-a-partner" ||
+    location.pathname === "/apply";
   const loginPath = "/account";
-  const signupPath = isPartnerArea ? "/account?mode=signup&role=partner" : "/account?mode=signup&role=customer";
+  const signupPath = isPartnerArea ? "/apply" : "/account?mode=signup&role=customer";
   const primaryLink = {
     to: user ? (partnerProfile ? "/partner" : "/profile") : "/login",
     label: user
@@ -286,6 +287,15 @@ function App() {
           }
         >
         <Routes>
+          <Route
+            path="/apply"
+            element={
+              <Navigate
+                to="/account?mode=signup&role=partner"
+                replace
+              />
+            }
+          />
           <Route path="/vendor" element={<Navigate to="/partner" replace />} />
           <Route path="/account" element={<AccountAccess />} />
           <Route
@@ -294,7 +304,7 @@ function App() {
           />
           <Route
             path="/vendor/register"
-            element={<Navigate to="/account?mode=signup&role=partner" replace />}
+            element={<Navigate to="/apply" replace />}
           />
           <Route
             path="/vendor/pending"
@@ -326,7 +336,7 @@ function App() {
             path="/partner/login"
             element={<Navigate to="/account" replace />}
           />
-          <Route path="/partner/register" element={<Navigate to="/account?mode=signup&role=partner" replace />} />
+          <Route path="/partner/register" element={<Navigate to="/apply" replace />} />
           <Route
             path="/partner/pending"
             element={<PartnerRegistrationPending />}

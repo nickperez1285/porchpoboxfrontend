@@ -178,6 +178,11 @@ const AdminPartnerView = () => {
           Admin — Partner View
         </div>
         <h2 style={{ margin: "10px 0 6px" }}>{partnerProfile.businessName || "Unnamed Partner"}</h2>
+        {(partnerProfile.firstName || partnerProfile.lastName) && (
+          <p style={{ margin: "0 0 6px", color: "#d6d6d6" }}>
+            Contact: {[partnerProfile.firstName, partnerProfile.lastName].filter(Boolean).join(" ")}
+          </p>
+        )}
         <p style={{ margin: 0, color: "#d6d6d6" }}>
           {[partnerProfile.streetAddress, partnerProfile.city, partnerProfile.state, partnerProfile.zipCode]
             .filter(Boolean).join(", ")}

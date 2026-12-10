@@ -22,6 +22,8 @@ import Seo from "./Seo";
 const PartnerRegister = () => {
   const navigate = useNavigate();
   const [businessName, setBusinessName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [email, setEmail] = useState("");
   const [streetAddress, setStreetAddress] = useState("");
@@ -75,6 +77,8 @@ const PartnerRegister = () => {
   }, [navigate]);
 
   const validate = () => {
+    if (!firstName.trim() || !lastName.trim())
+      return "Please enter your first and last name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       return "Please enter a valid email address.";
     if (!/^\d{10}$/.test(phoneNumber.replace(/\D/g, "")))
@@ -168,6 +172,8 @@ const PartnerRegister = () => {
 
       await setDoc(doc(db, "partners", user.uid), {
         businessName,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
         phoneNumber,
         email,
         streetAddress,
@@ -235,7 +241,7 @@ const PartnerRegister = () => {
         title="Become a Package Receiving Partner"
         description="Register your business as a Porch P.O. Box package receiving partner and earn from secure package delivery in your community."
         keywords="package receiving partner registration, secure package delivery, earn money with packages, stop porch pirates, Porch P.O. Box"
-        path="/partner/register"
+        path="/apply"
       />
       <RegPage
         title="Become a partner"
@@ -278,6 +284,25 @@ const PartnerRegister = () => {
           autoComplete="organization"
           placeholder="Name you want the community you serve to identify you by "
         />
+        <p className="reg-section-label">Partner contact name</p>
+        <div className="reg-row-2">
+          <RegField
+            id="vendor-first-name"
+            label="First name"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            required
+            autoComplete="given-name"
+          />
+          <RegField
+            id="vendor-last-name"
+            label="Last name"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+            required
+            autoComplete="family-name"
+          />
+        </div>
         <div className="reg-field-container">
           <label htmlFor="vendor-phone" className="reg-field-label">
             Business phone{" "}
