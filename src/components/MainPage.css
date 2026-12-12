@@ -2165,6 +2165,29 @@
 }
 
 @media (max-width: 640px) {
+  /* Use the existing hero photo as a decorative background on phones only. */
+  .mp-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image: url("/partnerPic.webp");
+    background-size: cover;
+    background-position: center;
+    opacity: 0.18;
+    pointer-events: none;
+  }
+
+  .mp-hero__grid {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* The photo is now a background layer, so remove its layout box. */
+  .mp-hero__photo {
+    display: none;
+  }
+
   .mp-container {
     width: min(100% - 28px, 1180px);
   }
