@@ -251,7 +251,7 @@ const PartnerRegister = () => {
             : (
   <>
     Apply here to become a Porch P.O. Box partner! Sign up is free and takes just a few minutes. Once approved, you'll be able to start receiving packages for your community.More details {" "}
-    <Link to="/how-it-works">  here</Link>
+    <Link to="https://www.porchpobox.com/become-a-partner">  here</Link>
   </>
 )
         }

@@ -12,7 +12,7 @@ const HowItWorks = () => {
     {
       icon: "📦",
       title: "Ship Packages to Address",
-      text: 'Use your partner location\'s address for deliveries. Include "C/O Porch PO Box" next to your name on the package. Your packages arrive safely at the Porch P.O. Box.',
+      text: 'Use your partner location\'s address for deliveries. Add "HOLD FOR [customer name]" as a separate line in the address so the partner knows who should receive the package.',
     },
     {
       icon: "😊",

@@ -19,6 +19,8 @@ const Profile = ({ user }) => {
   const [packagesLoading, setPackagesLoading] = useState(false);
   const [packageNotice, setPackageNotice] = useState(null);
   const [showPrefModal, setShowPrefModal] = useState(false);
+  const customerName =
+    user.displayName || profileData?.name || "[customer name]";
 
   const currentPackagesWaiting = packageHistory.reduce(
     (sum, entry) => sum + (Number(entry.currentWaiting) || 0),
@@ -274,10 +276,14 @@ const Profile = ({ user }) => {
                   </div>
                   <div className="address-visual-box">
                     <div className="profile-address-name">
-                      {user.displayName || profileData?.name || "Your Name"}
+                      {customerName === "[customer name]"
+                        ? "Your Name"
+                        : customerName}
                     </div>
                     <div className="profile-address-vendor">
-                      c/o{" "}
+                      HOLD FOR {customerName}
+                    </div>
+                    <div className="profile-address-vendor">
                       {profileData.prefLocation.id ? (
                         <Link
                           to={`/partner/${profileData.prefLocation.id}`}
@@ -325,9 +331,9 @@ const Profile = ({ user }) => {
                       )}
                   </div>
                   <p className="profile-address-hint">
-                    Use this address as your new PorchPoBox and have your
-                    packages shipped to the location to be securely stored
-                    until you can pick them up.
+                    Ship packages to this address and include "HOLD FOR
+                    [customer name]" as a separate line in the address. Your
+                    packages will be securely stored until pickup.
                   </p>
                 </div>
                 <button
@@ -338,8 +344,9 @@ const Profile = ({ user }) => {
                     setTimeout(() => setAddressCopied(false), 2000); // Reset after 2 seconds
 
                     const addr = [
-                      user.displayName || profileData?.name || "",
-                      `c/o ${profileData.prefLocation.businessName}`,
+                      customerName,
+                      `HOLD FOR ${customerName}`,
+                      profileData.prefLocation.businessName,
                       profileData.prefLocation.streetAddress,
                       [
                         profileData.prefLocation.city,
