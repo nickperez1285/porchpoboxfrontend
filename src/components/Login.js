@@ -13,6 +13,15 @@ import { doc, getDoc } from "firebase/firestore";
 import { RegPage, RegField, RegAlert } from "./RegFormPrimitives";
 import Seo from "./Seo";
 import { resolvePartnerLogin } from "../utils/partnerLogin";
+import { getApiUrl } from "../config/api";
+
+const ACCOUNT_CONFLICT_MESSAGE =
+  "This email has conflicting customer and partner profiles. Please contact support.";
+const CREDENTIAL_ERROR_CODES = [
+  "auth/invalid-credential",
+  "auth/user-not-found",
+  "auth/wrong-password",
+];
 
 const Login = ({ title = "Login", redirectTo = "/profile" }) => {
   const navigate = useNavigate();
@@ -39,19 +48,21 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
         password,
       );
 
-      const partnerDoc = await getDoc(doc(db, "partners", credential.user.uid));
-      if (partnerDoc.exists()) {
-        const result = await resolvePartnerLogin(credential.user);
-        if (result.action === "error") {
-          setError(result.message);
-          await signOut(auth);
-          return;
-        }
-        navigate(result.path);
+      const [partnerDoc, customerDoc] = await Promise.all([
+        getDoc(doc(db, "partners", credential.user.uid)),
+        getDoc(doc(db, "users", credential.user.uid)),
+      ]);
+      if (partnerDoc.exists() && customerDoc.exists()) {
+        await signOut(auth);
+        setError(ACCOUNT_CONFLICT_MESSAGE);
         return;
       }
 
-      const customerDoc = await getDoc(doc(db, "users", credential.user.uid));
+      if (partnerDoc.exists()) {
+        navigate("/partner");
+        return;
+      }
+
       if (customerDoc.exists()) {
         const customerData = customerDoc.data();
         navigate(
@@ -62,14 +73,56 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
         return;
       }
 
+      const partnerResult = await resolvePartnerLogin(credential.user);
+      if (partnerResult.action === "error") {
+        await signOut(auth);
+        setError(partnerResult.message);
+        return;
+      }
+
+      if (partnerResult.path === "/partner") {
+        navigate("/partner");
+        return;
+      }
+
       await signOut(auth);
       setError("We couldn't find a Porch P.O. Box account for this email. Create an account below to get started.");
     } catch (err) {
-      setError(
-        ["auth/invalid-credential", "auth/user-not-found", "auth/wrong-password"].includes(err.code)
-          ? "The email or password is incorrect. If you haven't created an account yet, use the sign-up links above."
-          : err.message,
-      );
+      if (CREDENTIAL_ERROR_CODES.includes(err.code)) {
+        try {
+          const response = await fetch(
+            getApiUrl("/api/notifications/login-account-type"),
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email }),
+            },
+          );
+          if (response.ok) {
+            const { accountType } = await response.json();
+            if (accountType === "partner") {
+              setError(
+                "This email belongs to a partner account. Please use Partner Login.",
+              );
+              return;
+            }
+            if (accountType === "customer" && redirectTo === "/partner") {
+              setError(
+                "This email belongs to a customer account. Please use Customer Login.",
+              );
+              return;
+            }
+          }
+        } catch (lookupError) {
+          console.warn("Login account type lookup failed:", lookupError);
+        }
+
+        setError(
+          "The email or password is incorrect. If you haven't created an account yet, use the sign-up links above.",
+        );
+      } else {
+        setError(err.message);
+      }
     } finally {
       setLoading(false);
     }
@@ -83,21 +136,39 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
 
-      const partnerDoc = await getDoc(doc(db, "partners", result.user.uid));
-      if (partnerDoc.exists()) {
-        const partnerResult = await resolvePartnerLogin(result.user);
-        if (partnerResult.action === "error") {
-          setError(partnerResult.message);
-          await signOut(auth);
-          return;
-        }
-        navigate(partnerResult.path);
+      const [partnerDoc, userDoc] = await Promise.all([
+        getDoc(doc(db, "partners", result.user.uid)),
+        getDoc(doc(db, "users", result.user.uid)),
+      ]);
+      if (partnerDoc.exists() && userDoc.exists()) {
+        await signOut(auth);
+        setError(ACCOUNT_CONFLICT_MESSAGE);
         return;
       }
 
-      const userDoc = await getDoc(doc(db, "users", result.user.uid));
+      if (partnerDoc.exists()) {
+        navigate("/partner");
+        return;
+      }
+
       if (userDoc.exists() && userDoc.data().termsAccepted) {
-        navigate("/profile");
+        const userData = userDoc.data();
+        navigate(
+          redirectTo === "/admin" && userData.isAdmin === true
+            ? "/admin"
+            : "/profile",
+        );
+        return;
+      }
+
+      const partnerResult = await resolvePartnerLogin(result.user);
+      if (partnerResult.action === "error") {
+        await signOut(auth);
+        setError(partnerResult.message);
+        return;
+      }
+      if (partnerResult.path === "/partner") {
+        navigate("/partner");
         return;
       }
 

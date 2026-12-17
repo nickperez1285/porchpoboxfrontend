@@ -2,8 +2,12 @@ import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { BrowserRouter as Router } from "react-router-dom";
 import Register from "./Register";
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import {
+  createUserWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+} from "firebase/auth";
+import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import { isPasswordValid } from "../utils/passwordValidation";
 import { apiPost } from "../utils/apiClient";
 
@@ -16,6 +20,7 @@ jest.mock("../firebase", () => ({
 jest.mock("firebase/auth", () => ({
   createUserWithEmailAndPassword: jest.fn(),
   signInWithPopup: jest.fn(),
+  signOut: jest.fn(),
   GoogleAuthProvider: jest.fn(),
   updateProfile: jest.fn(),
 }));
@@ -92,7 +97,7 @@ describe("Register Component", () => {
       </Router>,
     );
     expect(
-      screen.getByRole("heading", { name: /Create account/i }),
+      screen.getByRole("heading", { name: /Sign Up/i }),
     ).toBeInTheDocument();
   });
 
@@ -174,5 +179,32 @@ describe("Register Component", () => {
       );
       expect(mockNavigate).toHaveBeenCalledWith("/profile", { replace: true });
     });
+  });
+
+  it("prevents a partner account from also registering as a customer", async () => {
+    signInWithPopup.mockResolvedValue({
+      user: { uid: "partner-uid", email: "partner@example.com" },
+    });
+    getDoc.mockResolvedValueOnce({ exists: () => true });
+
+    render(
+      <Router>
+        <Register />
+      </Router>,
+    );
+
+    fireEvent.click(
+      screen.getAllByLabelText("I agree to the terms and conditions.")[0],
+    );
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /Sign up with Google/i })[0],
+    );
+
+    expect(
+      await screen.findByText(/already registered as a partner/i),
+    ).toBeInTheDocument();
+    expect(signOut).toHaveBeenCalled();
+    expect(setDoc).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

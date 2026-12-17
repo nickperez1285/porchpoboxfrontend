@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import {
   onAuthStateChanged,
+  signOut,
   updateProfile,
 } from "firebase/auth";
 import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
@@ -26,7 +27,7 @@ jest.mock("./StoreHoursScrollPicker", () => {
   const React = require("react");
   return {
     __esModule: true,
-    DEFAULT_STORE_HOURS: "Monday-Friday, 9 AM-5 PM",
+    DEFAULT_STORE_HOURS: "Mon-Fri | 9:00 AM – 5:00 PM",
     default: ({ value }) => React.createElement("div", null, value),
   };
 });
@@ -104,8 +105,27 @@ describe("PartnerRegister", () => {
         expect.objectContaining({
           firstName: "Alex",
           lastName: "Rivera",
+          storeHours: "Mon-Fri | 9:00 AM – 5:00 PM",
         }),
       );
     });
+  });
+
+  it("prevents a customer account from also registering as a partner", async () => {
+    getDoc
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({ exists: () => true });
+
+    render(
+      <MemoryRouter>
+        <PartnerRegister />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByText(/already registered as a customer/i),
+    ).toBeInTheDocument();
+    expect(signOut).toHaveBeenCalled();
+    expect(setDoc).not.toHaveBeenCalled();
   });
 });

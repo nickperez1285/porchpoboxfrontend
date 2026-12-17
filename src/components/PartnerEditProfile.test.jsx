@@ -39,7 +39,7 @@ jest.mock("./StoreHoursScrollPicker", () => {
   const React = require("react");
   return {
     __esModule: true,
-    DEFAULT_STORE_HOURS: "Monday-Friday, 9 AM-5 PM",
+    DEFAULT_STORE_HOURS: "Mon-Fri | 9:00 AM – 5:00 PM",
     default: ({ value, onChange }) =>
       React.createElement("input", {
         "aria-label": "Store hours",
@@ -98,6 +98,11 @@ describe("PartnerEditProfile", () => {
     fireEvent.change(screen.getByLabelText("Street address"), {
       target: { value: "99 Main Street" },
     });
+    fireEvent.change(screen.getByLabelText("Store hours"), {
+      target: {
+        value: "Tue-Thu | 9:00 AM – 12:00 PM; 1:00 PM – 5:00 PM",
+      },
+    });
 
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
@@ -111,6 +116,7 @@ describe("PartnerEditProfile", () => {
           city: "Portland",
           state: "OR",
           zipCode: "97201",
+          storeHours: "Tue-Thu | 9:00 AM – 12:00 PM; 1:00 PM – 5:00 PM",
         }),
       );
     });
