@@ -126,7 +126,10 @@ describe("Login Component", () => {
     });
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ accountType: "partner" }),
+      json: async () => ({
+        accountType: "partner",
+        hasPasswordProvider: true,
+      }),
     });
 
     render(
@@ -157,7 +160,10 @@ describe("Login Component", () => {
     });
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ accountType: "customer" }),
+      json: async () => ({
+        accountType: "customer",
+        hasPasswordProvider: true,
+      }),
     });
 
     render(
@@ -308,6 +314,115 @@ describe("Login Component", () => {
     expect(signOut).toHaveBeenCalled();
   });
 
+  it("does not ask for a password when account provider details are unavailable", async () => {
+    signInWithPopup.mockResolvedValue({
+      user: { uid: "google-temp", email: "partner@example.com" },
+    });
+    getDoc
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({ exists: () => false });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ accountType: "partner" }),
+    });
+
+    render(
+      <Router>
+        <Login />
+      </Router>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Sign in with Google/i }));
+
+    expect(
+      await screen.findByText(/couldn't confirm that this account supports password sign-in/i),
+    ).toBeInTheDocument();
+    expect(signInWithEmailAndPassword).not.toHaveBeenCalled();
+    expect(signOut).toHaveBeenCalled();
+  });
+
+  it("recognizes an admin profile found by Auth email instead of sending it to customer signup", async () => {
+    signInWithPopup.mockResolvedValue({
+      user: { uid: "google-admin-temp", email: "admin@example.com" },
+    });
+    getDoc
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({ exists: () => false });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        accountType: "admin",
+        hasPasswordProvider: false,
+      }),
+    });
+
+    render(
+      <Router>
+        <Login />
+      </Router>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Sign in with Google/i }));
+
+    expect(
+      await screen.findByText(/existing account uses Google/i),
+    ).toBeInTheDocument();
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(signOut).toHaveBeenCalled();
+  });
+
+  it("does not turn an unknown Google login into a customer signup automatically", async () => {
+    signInWithPopup.mockResolvedValue({
+      user: { uid: "new-google-user", email: "new@example.com" },
+    });
+    getDoc
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({ exists: () => false });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ accountType: "unknown" }),
+    });
+
+    render(
+      <Router>
+        <Login />
+      </Router>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Sign in with Google/i }));
+
+    expect(await screen.findByText(/choose a customer or partner sign-up option/i))
+      .toBeInTheDocument();
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(signOut).toHaveBeenCalled();
+  });
+
+  it("shows an admin-specific message for unknown Google sign-in at the admin login route", async () => {
+    signInWithPopup.mockResolvedValue({
+      user: { uid: "unknown-google", email: "unknown@example.com" },
+    });
+    getDoc
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({ exists: () => false });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ accountType: "unknown" }),
+    });
+
+    render(
+      <Router>
+        <Login redirectTo="/admin" />
+      </Router>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Sign in with Google/i }));
+
+    expect(await screen.findByText(/no admin account was found/i))
+      .toBeInTheDocument();
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(signOut).toHaveBeenCalled();
+  });
+
   it("links a Google sign-in to an existing partner account after password verification", async () => {
     const temporaryGoogleUser = {
       uid: "google-temp",
@@ -333,7 +448,10 @@ describe("Login Component", () => {
       .mockResolvedValueOnce({ exists: () => false });
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ accountType: "partner" }),
+      json: async () => ({
+        accountType: "partner",
+        hasPasswordProvider: true,
+      }),
     });
 
     render(
@@ -386,7 +504,10 @@ describe("Login Component", () => {
       });
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ accountType: "customer" }),
+      json: async () => ({
+        accountType: "admin",
+        hasPasswordProvider: true,
+      }),
     });
 
     render(
@@ -407,6 +528,56 @@ describe("Login Component", () => {
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith("/admin");
     });
+  });
+
+  it("does not offer password reset when verified credentials have no matching profile", async () => {
+    const temporaryGoogleUser = {
+      uid: "google-temp",
+      email: "partner@example.com",
+    };
+    signInWithPopup.mockResolvedValue({ user: temporaryGoogleUser });
+    signInWithEmailAndPassword.mockResolvedValue({
+      user: { uid: "orphan-password-user", email: "partner@example.com" },
+    });
+    GoogleAuthProvider.credentialFromResult.mockReturnValue({
+      providerId: "google.com",
+    });
+    getDoc
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({ exists: () => false });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        accountType: "partner",
+        hasPasswordProvider: true,
+      }),
+    });
+
+    render(
+      <Router>
+        <Login />
+      </Router>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Sign in with Google/i }));
+    await screen.findByRole("status");
+    fireEvent.change(screen.getByLabelText(/Password/i), {
+      target: { value: "password123" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: /Verify password & link Google/i }),
+    );
+
+    expect(
+      await screen.findByText(/password verified, but this sign-in does not own/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /Reset this account's password/i }),
+    ).not.toBeInTheDocument();
+    expect(signOut).toHaveBeenCalled();
+    expect(linkWithCredential).not.toHaveBeenCalled();
   });
 
   it("removes a temporary Google account only after password verification, then links the provider", async () => {
@@ -438,7 +609,10 @@ describe("Login Component", () => {
       .mockResolvedValueOnce({ exists: () => false });
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ accountType: "partner" }),
+      json: async () => ({
+        accountType: "partner",
+        hasPasswordProvider: true,
+      }),
     });
 
     render(

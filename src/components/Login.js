@@ -37,6 +37,7 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
   const [loading, setLoading] = useState(false);
   const [googleLinkNotice, setGoogleLinkNotice] = useState("");
   const [googleAccountLink, setGoogleAccountLink] = useState(null);
+  const [showPasswordReset, setShowPasswordReset] = useState(false);
 
   const startGoogleAccountLink = ({ credential, user, email }) => {
     if (!credential || !email) return false;
@@ -44,6 +45,7 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
     setEmail(email);
     setPassword("");
     setError("");
+    setShowPasswordReset(false);
     setGoogleLinkNotice(
       "This email already has a Porch P.O. Box account. Enter its password to link Google sign-in to that account.",
     );
@@ -58,6 +60,7 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
       setGoogleAccountLink(null);
       setGoogleLinkNotice("");
       setPassword("");
+      setShowPasswordReset(false);
     } catch (cancelError) {
       console.error("Unable to cancel Google account linking:", cancelError);
       setError("Unable to cancel Google linking. Please try again.");
@@ -79,6 +82,7 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
 
     setLoading(true);
     setError("");
+    setShowPasswordReset(false);
     try {
       const { user: existingUser } = await signInWithEmailAndPassword(
         auth,
@@ -98,7 +102,7 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
       if (!partnerDoc.exists() && !customerDoc.exists()) {
         await signOut(auth);
         setError(
-          "We couldn't find an account profile for this email. Please contact support.",
+          "The password verified, but this sign-in does not own the account profile. Sign in with the original account provider or contact support. No profile was changed.",
         );
         return;
       }
@@ -174,6 +178,7 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
           : linkError.message ||
               "Unable to link Google sign-in to this account. Please try again.",
       );
+      setShowPasswordReset(CREDENTIAL_ERROR_CODES.includes(linkError.code));
     } finally {
       setLoading(false);
     }
@@ -230,9 +235,11 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
       if (CREDENTIAL_ERROR_CODES.includes(err.code)) {
         try {
           const accountType = await lookupAccountType(email);
-          if (accountType === "partner") {
+          if (accountType === "partner" || accountType === "admin") {
+            const accountLabel =
+              accountType === "admin" ? "an admin" : "a partner";
             setError(
-              "This email belongs to a partner account. Sign in with the method used to create it.",
+              `This email belongs to ${accountLabel} account. Sign in with the method used to create it.`,
             );
             return;
           }
@@ -259,6 +266,7 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
 
   const handleGoogleSignIn = async () => {
     setError("");
+    setShowPasswordReset(false);
     setLoading(true);
 
     try {
@@ -310,11 +318,17 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
         setError(ACCOUNT_CONFLICT_MESSAGE);
         return;
       }
-      if (accountType === "partner" || accountType === "customer") {
-        if (hasPasswordProvider === false) {
+      if (
+        accountType === "partner" ||
+        accountType === "customer" ||
+        accountType === "admin"
+      ) {
+        if (hasPasswordProvider !== true) {
           await signOut(auth);
           setError(
-            "This existing account uses Google and has no password to verify. Sign in with Google again and choose the Google account originally used for this Porch P.O. Box account.",
+            hasPasswordProvider === false
+              ? "This existing account uses Google and has no password to verify. Sign in with Google again and choose the Google account originally used for this Porch P.O. Box account."
+              : "We couldn't confirm that this account supports password sign-in. Sign in with the original account provider or contact support.",
           );
           return;
         }
@@ -336,7 +350,11 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
       }
 
       await signOut(auth);
-      navigate("/account?mode=signup&role=customer&google=1");
+      setError(
+        redirectTo === "/admin"
+          ? "No admin account was found for this Google email. Use the Google account registered as an admin or contact support."
+          : "No account was found for this Google email. Choose a customer or partner sign-up option if you are new.",
+      );
     } catch (err) {
       console.error("Google sign-in error:", err);
 
@@ -461,7 +479,7 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
         />
 
         <RegAlert variant="error">{error}</RegAlert>
-        {googleAccountLink && error && (
+        {googleAccountLink && showPasswordReset && (
           <p className="reg-hint" role="status">
             <Link
               to={`/forgot-password?email=${encodeURIComponent(

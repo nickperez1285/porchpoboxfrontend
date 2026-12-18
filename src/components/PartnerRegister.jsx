@@ -74,6 +74,8 @@ const PartnerRegister = () => {
 
           const accountType = await lookupAccountType(currentUser.email || "");
           if (accountType !== "unknown") {
+            const accountLabel =
+              accountType === "admin" ? "an admin" : `a ${accountType}`;
             await signOut(auth);
             setSignedInUser(null);
             setEmail("");
@@ -85,7 +87,7 @@ const PartnerRegister = () => {
                       (provider) => provider.providerId === "google.com",
                     )
                   ? "This email already has a partner account. Return to the shared account login and choose the Google account originally used for that account."
-                  : `This email already has a ${accountType} account. Use the shared account login instead.`,
+                  : `This email already has ${accountLabel} account. Use the shared account login instead.`,
             );
           }
         }
@@ -179,10 +181,12 @@ const PartnerRegister = () => {
     try {
       const accountType = await lookupAccountType(email);
       if (accountType !== "unknown") {
+        const accountLabel =
+          accountType === "admin" ? "an admin" : `a ${accountType}`;
         setError(
           accountType === "conflict"
             ? "This email has conflicting account profiles. Please contact support."
-            : `This email already has a ${accountType} account. Sign in through the shared account page instead; if you use Google, choose the Google account originally linked to it.`,
+            : `This email already has ${accountLabel} account. Sign in through the shared account page instead; if you use Google, choose the Google account originally linked to it.`,
         );
         setLoading(false);
         return;

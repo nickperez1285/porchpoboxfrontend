@@ -154,11 +154,13 @@ const Register = () => {
 
       const accountType = await lookupAccountType(user.email);
       if (accountType !== "unknown") {
+        const accountLabel =
+          accountType === "admin" ? "an admin" : `a ${accountType}`;
         await signOut(auth);
         setError(
           accountType === "conflict"
             ? "This email has conflicting account profiles. Please contact support."
-            : `This email already has a ${accountType} account. Sign in through the shared account page to access it or link Google sign-in.`,
+            : `This email already has ${accountLabel} account. Sign in through the shared account page to access it or link Google sign-in.`,
         );
         return;
       }
@@ -267,10 +269,12 @@ const Register = () => {
     try {
       const accountType = await lookupAccountType(email);
       if (accountType !== "unknown") {
+        const accountLabel =
+          accountType === "admin" ? "an admin" : `a ${accountType}`;
         setError(
           accountType === "conflict"
             ? "This email has conflicting account profiles. Please contact support."
-            : `This email already has a ${accountType} account. Sign in through the shared account page instead.`,
+            : `This email already has ${accountLabel} account. Sign in through the shared account page instead.`,
         );
         setLoading(false);
         return;

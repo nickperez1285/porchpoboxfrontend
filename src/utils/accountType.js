@@ -14,7 +14,11 @@ export const lookupAccountDetails = async (email) => {
   }
   const result = await response.json();
   const accountType = result?.accountType;
-  if (!["customer", "partner", "conflict", "unknown"].includes(accountType)) {
+  if (
+    !["admin", "customer", "partner", "conflict", "unknown"].includes(
+      accountType,
+    )
+  ) {
     throw new Error("Unable to check which account uses this email.");
   }
   if (
