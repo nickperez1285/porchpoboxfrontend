@@ -21,6 +21,7 @@ import {
   isPasswordValid,
   passwordRequirementsText,
 } from "../utils/passwordValidation";
+import { lookupAccountType } from "../utils/accountType";
 import { RegPage, RegField, RegAlert } from "./RegFormPrimitives";
 import Seo from "./Seo";
 
@@ -125,8 +126,7 @@ const Register = () => {
       const user = result.user;
       const existingPartner = await getDoc(doc(db, "partners", user.uid));
       if (existingPartner.exists()) {
-        await signOut(auth);
-        setError("This email is already registered as a partner. To create a separate customer account, sign up with a different email address.");
+        navigate("/partner", { replace: true });
         return;
       }
 
@@ -135,8 +135,11 @@ const Register = () => {
       const userDocSnap = await getDoc(userDocRef);
 
       if (userDocSnap.exists()) {
-        // User already exists, navigate to profile and clear history.
-        // We also ensure their profile is up-to-date with Google's display name.
+        const existingUser = userDocSnap.data();
+        if (existingUser.isAdmin === true) {
+          navigate("/admin", { replace: true });
+          return;
+        }
         if (user.displayName && user.displayName !== userDocSnap.data().name) {
           await updateDoc(userDocRef, {
             name: user.displayName,
@@ -146,6 +149,17 @@ const Register = () => {
         navigate("/profile", { replace: true });
         setLoading(false); // Ensure loading state is cleared
 
+        return;
+      }
+
+      const accountType = await lookupAccountType(user.email);
+      if (accountType !== "unknown") {
+        await signOut(auth);
+        setError(
+          accountType === "conflict"
+            ? "This email has conflicting account profiles. Please contact support."
+            : `This email already has a ${accountType} account. Sign in through the shared account page to access it or link Google sign-in.`,
+        );
         return;
       }
 
@@ -194,7 +208,7 @@ const Register = () => {
         setError("Sign-in was cancelled. Please try again.");
       } else if (err.code === "auth/account-exists-with-different-credential") {
         setError(
-          "An account with this email already exists. Please use email/password login or a different email.",
+          "An account with this email already exists. Use the shared account login and choose Google to link it after verifying your password.",
         );
       } else {
         setError(
@@ -251,6 +265,17 @@ const Register = () => {
     }
 
     try {
+      const accountType = await lookupAccountType(email);
+      if (accountType !== "unknown") {
+        setError(
+          accountType === "conflict"
+            ? "This email has conflicting account profiles. Please contact support."
+            : `This email already has a ${accountType} account. Sign in through the shared account page instead.`,
+        );
+        setLoading(false);
+        return;
+      }
+
       const userCredential = await createUserWithEmailAndPassword(
         auth,
         email,

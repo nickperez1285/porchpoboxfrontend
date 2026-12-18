@@ -53,7 +53,15 @@ describe("PartnerRegister", () => {
       void callback(registeredUser);
       return jest.fn();
     });
-    global.fetch = jest.fn().mockResolvedValue({ ok: true });
+    global.fetch = jest.fn((url) =>
+      Promise.resolve({
+        ok: true,
+        json: async () =>
+          url.includes("login-account-type")
+            ? { accountType: "unknown" }
+            : {},
+      }),
+    );
   });
 
   afterEach(() => {
@@ -123,7 +131,7 @@ describe("PartnerRegister", () => {
     );
 
     expect(
-      await screen.findByText(/already registered as a customer/i),
+      await screen.findByText(/already has a customer account/i),
     ).toBeInTheDocument();
     expect(signOut).toHaveBeenCalled();
     expect(setDoc).not.toHaveBeenCalled();

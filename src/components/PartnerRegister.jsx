@@ -18,6 +18,7 @@ import StoreHoursScrollPicker, {
 } from "./StoreHoursScrollPicker";
 import { RegPage, RegField, RegAlert } from "./RegFormPrimitives";
 import Seo from "./Seo";
+import { lookupAccountType } from "../utils/accountType";
 
 const PartnerRegister = () => {
   const navigate = useNavigate();
@@ -46,31 +47,51 @@ const PartnerRegister = () => {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setAuthReady(false);
       setSignedInUser(currentUser);
       if (currentUser?.email) {
         setEmail(currentUser.email);
       }
 
-      if (currentUser) {
-        const partnerDoc = await getDoc(doc(db, "partners", currentUser.uid));
-        if (partnerDoc.exists()) {
-          navigate(partnerDoc.data().approved ? "/partner" : "/partner/pending");
-          setAuthReady(true);
-          return;
-        }
+      try {
+        if (currentUser) {
+          const partnerDoc = await getDoc(doc(db, "partners", currentUser.uid));
+          if (partnerDoc.exists()) {
+            navigate(partnerDoc.data().approved ? "/partner" : "/partner/pending");
+            return;
+          }
 
-        const customerDoc = await getDoc(doc(db, "users", currentUser.uid));
-        if (customerDoc.exists()) {
-          await signOut(auth);
-          setSignedInUser(null);
-          setEmail("");
-          setError("This email is already registered as a customer. To create a separate partner account, sign up with a different email address.");
-          setAuthReady(true);
-          return;
+          const customerDoc = await getDoc(doc(db, "users", currentUser.uid));
+          if (customerDoc.exists()) {
+            await signOut(auth);
+            setSignedInUser(null);
+            setEmail("");
+            setError(
+              "This email already has a customer account. Use the shared account login instead.",
+            );
+            return;
+          }
+
+          const accountType = await lookupAccountType(currentUser.email || "");
+          if (accountType !== "unknown") {
+            await signOut(auth);
+            setSignedInUser(null);
+            setEmail("");
+            setError(
+              accountType === "conflict"
+                ? "This email has conflicting account profiles. Please contact support."
+                : `This email already has a ${accountType} account. Use the shared account login to access it or link Google sign-in.`,
+            );
+          }
         }
+      } catch (authError) {
+        console.error("Unable to verify partner signup account:", authError);
+        setError(
+          "Unable to verify this email's account type. Please try again.",
+        );
+      } finally {
+        setAuthReady(true);
       }
-
-      setAuthReady(true);
     });
 
     return unsubscribe;
@@ -151,6 +172,17 @@ const PartnerRegister = () => {
     }
 
     try {
+      const accountType = await lookupAccountType(email);
+      if (accountType !== "unknown") {
+        setError(
+          accountType === "conflict"
+            ? "This email has conflicting account profiles. Please contact support."
+            : `This email already has a ${accountType} account. Sign in through the shared account page instead.`,
+        );
+        setLoading(false);
+        return;
+      }
+
       let user = signedInUser;
 
       if (!user) {

@@ -20,6 +20,7 @@ import About from "./components/About";
 import HowItWorks from "./components/HowItWorks";
 import Footer from "./components/Footer";
 import { auth, db } from "./firebase";
+import PortalAccessRoute from "./components/PortalAccessRoute";
 import "./App.css";
 
 const Customers = lazy(() => import("./components/CustomerList"));
@@ -99,7 +100,14 @@ const HeaderIcon = ({ name }) => {
   }
 };
 
-const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
+const Header = ({
+  authLoading,
+  hasUserProfile,
+  isAdmin,
+  user,
+  userStatus,
+  partnerProfile,
+}) => {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 640);
 
   useEffect(() => {
@@ -123,15 +131,16 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
     location.pathname === "/apply";
   const loginPath = "/account";
   const signupPath = isPartnerArea ? "/apply" : "/account?mode=signup&role=customer";
+  const portalLink = isAdmin
+    ? { to: "/admin", label: isMobile ? "Admin" : "Admin Portal" }
+    : partnerProfile
+      ? { to: "/partner", label: isMobile ? "Partner" : "Partner Portal" }
+      : hasUserProfile
+        ? { to: "/profile", label: "Profile" }
+        : { to: "/account", label: "Account" };
   const primaryLink = {
-    to: user ? (partnerProfile ? "/partner" : "/profile") : "/login",
-    label: user
-      ? partnerProfile
-        ? isMobile
-          ? "Partner"
-          : "Partner Portal"
-        : "Profile"
-      : "Login",
+    to: user ? portalLink.to : "/login",
+    label: user ? portalLink.label : "Login",
   };
   const onPrimaryRoute = !!user && location.pathname === primaryLink.to;
 
@@ -170,14 +179,17 @@ const Header = ({ authLoading, isAdmin, user, userStatus, partnerProfile }) => {
           <nav className="header-nav" aria-label="Main navigation">
             {navLink("/how-it-works", "How it Works", "how")}
             {navLink("/plans", "Pricing", "pricing")}
-            {isAdmin && navLink("/admin", "Admin", "partners")}
             {user ? (
               <>
                 {!onPrimaryRoute &&
                   navLink(
                     primaryLink.to,
                     primaryLink.label,
-                    partnerProfile ? "partner-portal" : "login",
+                    isAdmin
+                      ? "partners"
+                      : partnerProfile
+                        ? "partner-portal"
+                        : "login",
                   )}
                 <button
                   type="button"
@@ -210,6 +222,8 @@ function App() {
   const [userStatus, setUserStatus] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
   const [partnerProfile, setPartnerProfile] = useState(null);
+  const [hasUserProfile, setHasUserProfile] = useState(false);
+  const [accountAccessError, setAccountAccessError] = useState("");
   const [authLoading, setAuthLoading] = useState(true);
 
   const loadPartnerProfile = async (currentUser) => {
@@ -233,23 +247,54 @@ function App() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
+      setAuthLoading(true);
+      setUser(null);
+      setUserStatus("");
+      setIsAdmin(false);
+      setHasUserProfile(false);
+      setPartnerProfile(null);
+      setAccountAccessError("");
 
       if (!currentUser) {
-        setUserStatus("");
-        setIsAdmin(false);
-        setPartnerProfile(null);
+        setUser(null);
         setAuthLoading(false);
         return;
       }
 
       try {
-        const userDoc = await getDoc(doc(db, "users", currentUser.uid));
+        const [userDoc, partnerDoc] = await Promise.all([
+          getDoc(doc(db, "users", currentUser.uid)),
+          getDoc(doc(db, "partners", currentUser.uid)),
+        ]);
+        if (userDoc.exists() && partnerDoc.exists()) {
+          console.error(
+            "Account access blocked: this user has both customer and partner profiles.",
+          );
+          await signOut(auth);
+          return;
+        }
+
         const userData = userDoc.exists() ? userDoc.data() : {};
+        setUser(currentUser);
         setUserStatus(userData.status || "");
         setIsAdmin(userData.isAdmin === true);
-        await loadPartnerProfile(currentUser);
+        setHasUserProfile(userDoc.exists());
+        setPartnerProfile(
+          partnerDoc.exists()
+            ? {
+                id: partnerDoc.id,
+                uid: currentUser.uid,
+                ...partnerDoc.data(),
+              }
+            : null,
+        );
         // Never auto-show the pref location modal — it gets set automatically on first check-in
+      } catch (error) {
+        console.error("Unable to verify authenticated account role:", error);
+        setUser(currentUser);
+        setAccountAccessError(
+          "We couldn't verify your account access. Please sign out and try again.",
+        );
       } finally {
         setAuthLoading(false);
       }
@@ -258,12 +303,35 @@ function App() {
     return unsubscribe;
   }, []);
 
+    const roleHome = isAdmin
+      ? "/admin"
+      : partnerProfile
+        ? "/partner"
+        : hasUserProfile
+          ? "/profile"
+          : "/account";
+    const portalAccess = (allowedRole, children, loginPath = "/account") => (
+      <PortalAccessRoute
+        accountAccessError={accountAccessError}
+        allowedRole={allowedRole}
+        authLoading={authLoading}
+        hasUserProfile={hasUserProfile}
+        isAdmin={isAdmin}
+        loginPath={loginPath}
+        partnerProfile={partnerProfile}
+        user={user}
+      >
+        {children}
+      </PortalAccessRoute>
+    );
+
   return (
     <>
       <BrowserRouter>
         <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
         <Header
           authLoading={authLoading}
+          hasUserProfile={hasUserProfile}
           isAdmin={isAdmin}
           user={user}
           userStatus={userStatus}
@@ -325,11 +393,21 @@ function App() {
           <Route
             path="/partner"
             element={
-              <Partners
-                user={user}
-                partnerProfile={partnerProfile}
-                authLoading={authLoading}
-              />
+              authLoading ? (
+                <div className="admin-loading-container" role="status">
+                  Checking account access…
+                </div>
+              ) : accountAccessError && user ? (
+                <p role="alert">{accountAccessError}</p>
+              ) : user && !partnerProfile ? (
+                <Navigate to={roleHome} replace />
+              ) : (
+                <Partners
+                  user={user}
+                  partnerProfile={partnerProfile}
+                  authLoading={authLoading}
+                />
+              )
             }
           />
           <Route
@@ -339,22 +417,28 @@ function App() {
           <Route path="/partner/register" element={<Navigate to="/apply" replace />} />
           <Route
             path="/partner/pending"
-            element={<PartnerRegistrationPending />}
+            element={portalAccess(
+              "partner",
+              <PartnerRegistrationPending />,
+            )}
           />
           <Route
             path="/partner/profile"
             element={
-              user && partnerProfile ? (
-                <PartnerProfile user={user} partnerProfile={partnerProfile} />
-              ) : (
-                <Navigate to="/account" replace />
+              portalAccess(
+                "partner",
+                <PartnerProfile
+                  user={user}
+                  partnerProfile={partnerProfile}
+                />,
               )
             }
           />
           <Route
             path="/partner/profile/edit"
             element={
-              user && partnerProfile ? (
+              portalAccess(
+                "partner",
                 <PartnerEditProfile
                   user={user}
                   partnerProfile={partnerProfile}
@@ -363,33 +447,37 @@ function App() {
                       current ? { ...current, ...updates } : current,
                     )
                   }
-                />
-              ) : (
-                <Navigate to="/partner/login" replace />
+                />,
               )
             }
           />
           <Route
             path="/partner/activity-log"
             element={
-              user && partnerProfile && partnerProfile.approved ? (
-                <PartnerActivityLog partnerProfile={partnerProfile} />
-              ) : (
-                <Navigate to="/partner" replace />
+              portalAccess(
+                "partner",
+                partnerProfile?.approved ? (
+                  <PartnerActivityLog partnerProfile={partnerProfile} />
+                ) : (
+                  <Navigate to="/partner" replace />
+                ),
               )
             }
           />
           <Route
             path="/partner/package-check-in"
             element={
-              user && partnerProfile && partnerProfile.approved ? (
-                <PackageCheckIn
-                  user={user}
-                  partnerProfile={partnerProfile}
-                  onPackagesCheckedIn={() => loadPartnerProfile(user)}
-                />
-              ) : (
-                <Navigate to="/partner" replace />
+              portalAccess(
+                "partner",
+                partnerProfile?.approved ? (
+                  <PackageCheckIn
+                    user={user}
+                    partnerProfile={partnerProfile}
+                    onPackagesCheckedIn={() => loadPartnerProfile(user)}
+                  />
+                ) : (
+                  <Navigate to="/partner" replace />
+                ),
               )
             }
           />
@@ -400,48 +488,40 @@ function App() {
           <Route
             path="/profile"
             element={
-              user ? <Profile user={user} /> : <Navigate to="/login" replace />
+              portalAccess("customer", <Profile user={user} />)
             }
           />
           <Route
             path="/profile/settings"
             element={
-              user ? (
-                <UserSettings user={user} />
-              ) : (
-                <Navigate to="/login" replace />
-              )
+              portalAccess("customer", <UserSettings user={user} />)
             }
           />
           <Route
             path="/profile/edit"
             element={
-              user ? (
-                <EditProfile user={user} />
-              ) : (
-                <Navigate to="/login" replace />
-              )
+              portalAccess("customer", <EditProfile user={user} />)
             }
           />
           <Route
             path="/profile/packages"
             element={
-              user ? (
-                <PackageHistoryPage user={user} />
-              ) : (
-                <Navigate to="/login" replace />
-              )
+              portalAccess("customer", <PackageHistoryPage user={user} />)
             }
           />
           {/* <Route path="/admin/create-user" element={<AdminCreateUser />} /> */}
           <Route
             path="/customers"
             element={
-              user &&
-              ((partnerProfile && partnerProfile.approved) || isAdmin) ? (
+              authLoading ? (
+                <div className="admin-loading-container" role="status">
+                  Checking account access…
+                </div>
+              ) : user &&
+                ((partnerProfile && partnerProfile.approved) || isAdmin) ? (
                 <Customers />
               ) : (
-                <Navigate to="/partner" replace />
+                <Navigate to={user ? roleHome : "/account"} replace />
               )
             }
           />
@@ -455,6 +535,8 @@ function App() {
                 </div>
               ) : isAdmin ? (
                 <Navigate to="/admin" replace />
+              ) : user ? (
+                <Navigate to={roleHome} replace />
               ) : (
                 <AdminLogin />
               )
@@ -462,46 +544,35 @@ function App() {
           />
           <Route
             path="/admin"
-            element={
-              authLoading ? (
-                <div className="admin-loading-container">
-                  <h2>Admin</h2>
-                  <p>Checking admin access...</p>
-                </div>
-              ) : isAdmin ? (
-                <Admin />
-              ) : (
-                <Navigate to="/admin/login" replace />
-              )
-            }
+            element={portalAccess("admin", <Admin />, "/admin/login")}
           />
           <Route
             path="/admin/activity-log"
             element={
-              isAdmin ? (
-                <AdminActivityLog />
-              ) : (
-                <Navigate to="/admin/login" replace />
+              portalAccess(
+                "admin",
+                <AdminActivityLog />,
+                "/admin/login",
               )
             }
           />
           <Route
             path="/admin/partner/:partnerId"
             element={
-              isAdmin ? (
-                <AdminPartnerView />
-              ) : (
-                <Navigate to="/admin/login" replace />
+              portalAccess(
+                "admin",
+                <AdminPartnerView />,
+                "/admin/login",
               )
             }
           />
           <Route
             path="/admin/payouts"
             element={
-              isAdmin ? (
-                <AdminPayoutsPage />
-              ) : (
-                <Navigate to="/admin/login" replace />
+              portalAccess(
+                "admin",
+                <AdminPayoutsPage />,
+                "/admin/login",
               )
             }
           />

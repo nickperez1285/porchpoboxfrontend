@@ -67,6 +67,7 @@ describe("Register Component", () => {
     jest.clearAllMocks();
     mockNavigate.mockClear();
     doc.mockImplementation((_db, _coll, id) => ({ id, _path: {} }));
+    getDoc.mockResolvedValue({ exists: () => false });
     serverTimestamp.mockReturnValue({
       toDate: () => new RealDate("2026-05-28T10:00:00Z"),
     });
@@ -78,10 +79,15 @@ describe("Register Component", () => {
     global.Date.prototype.getDate = jest.fn(() => MOCK_DATE.getDate());
     global.Date.prototype.getMonth = jest.fn(() => MOCK_DATE.getMonth());
     global.Date.prototype.getFullYear = jest.fn(() => MOCK_DATE.getFullYear());
-    global.fetch = jest.fn(() =>
+    global.fetch = jest.fn((url) =>
       Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({ success: true }),
+        json: () =>
+          Promise.resolve(
+            url.includes("login-account-type")
+              ? { accountType: "unknown" }
+              : { success: true },
+          ),
       }),
     );
   });
@@ -181,7 +187,7 @@ describe("Register Component", () => {
     });
   });
 
-  it("prevents a partner account from also registering as a customer", async () => {
+  it("routes an existing partner profile to the partner portal", async () => {
     signInWithPopup.mockResolvedValue({
       user: { uid: "partner-uid", email: "partner@example.com" },
     });
@@ -200,11 +206,39 @@ describe("Register Component", () => {
       screen.getAllByRole("button", { name: /Sign up with Google/i })[0],
     );
 
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/partner", { replace: true });
+    });
+    expect(signOut).not.toHaveBeenCalled();
+    expect(setDoc).not.toHaveBeenCalled();
+  });
+
+  it("blocks customer registration when the email belongs to a partner profile under another UID", async () => {
+    signInWithPopup.mockResolvedValue({
+      user: { uid: "google-account", email: "partner@example.com" },
+    });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ accountType: "partner" }),
+    });
+
+    render(
+      <Router>
+        <Register />
+      </Router>,
+    );
+
+    fireEvent.click(
+      screen.getAllByLabelText("I agree to the terms and conditions.")[0],
+    );
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /Sign up with Google/i })[0],
+    );
+
     expect(
-      await screen.findByText(/already registered as a partner/i),
+      await screen.findByText(/already has a partner account/i),
     ).toBeInTheDocument();
     expect(signOut).toHaveBeenCalled();
     expect(setDoc).not.toHaveBeenCalled();
-    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

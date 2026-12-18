@@ -5,8 +5,12 @@ import Login from "./Login";
 import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
+  signInWithCredential,
   signInWithPopup,
   signOut,
+  deleteUser,
+  linkWithCredential,
+  GoogleAuthProvider,
 } from "firebase/auth";
 import { getDoc } from "firebase/firestore";
 
@@ -20,9 +24,15 @@ jest.mock("../firebase", () => ({
 
 jest.mock("firebase/auth", () => ({
   signInWithEmailAndPassword: jest.fn(),
+  signInWithCredential: jest.fn(),
   signInWithPopup: jest.fn(),
   signOut: jest.fn(),
-  GoogleAuthProvider: jest.fn(),
+  deleteUser: jest.fn(),
+  linkWithCredential: jest.fn(),
+  GoogleAuthProvider: Object.assign(jest.fn(), {
+    credentialFromResult: jest.fn(),
+    credentialFromError: jest.fn(),
+  }),
   onAuthStateChanged: jest.fn(() => jest.fn()),
 }));
 
@@ -79,7 +89,7 @@ describe("Login Component", () => {
     });
   });
 
-  it("redirects admin accounts to /admin from the admin login page", async () => {
+  it("redirects admin accounts to /admin from the shared login", async () => {
     signInWithEmailAndPassword.mockResolvedValue({
       user: { uid: "admin-123", email: "admin@example.com" },
     });
@@ -92,7 +102,7 @@ describe("Login Component", () => {
 
     render(
       <Router>
-        <Login title="Admin Login" redirectTo="/admin" />
+        <Login />
       </Router>,
     );
 
@@ -135,7 +145,7 @@ describe("Login Component", () => {
 
     expect(
       await screen.findByText(
-        "This email belongs to a partner account. Please use Partner Login.",
+        "This email belongs to a partner account. Sign in with the method used to create it.",
       ),
     ).toBeInTheDocument();
   });
@@ -166,7 +176,7 @@ describe("Login Component", () => {
 
     expect(
       await screen.findByText(
-        "This email belongs to a customer account. Please use Customer Login.",
+        "This email belongs to a customer account. Sign in with the method used to create it.",
       ),
     ).toBeInTheDocument();
   });
@@ -243,6 +253,186 @@ describe("Login Component", () => {
     });
   });
 
+  it("redirects Google admins to /admin from the shared login even without customer terms", async () => {
+    signInWithPopup.mockResolvedValue({
+      user: { uid: "admin-google", email: "admin@example.com" },
+    });
+    getDoc
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({
+        exists: () => true,
+        data: () => ({ isAdmin: true }),
+      });
+
+    render(
+      <Router>
+        <Login />
+      </Router>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Sign in with Google/i }));
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/admin");
+    });
+    expect(signOut).not.toHaveBeenCalled();
+  });
+
+  it("links a Google sign-in to an existing partner account after password verification", async () => {
+    const temporaryGoogleUser = {
+      uid: "google-temp",
+      email: "partner@example.com",
+    };
+    const existingPartnerUser = {
+      uid: "partner-password",
+      email: "partner@example.com",
+    };
+    const googleCredential = { providerId: "google.com" };
+    signInWithPopup.mockResolvedValue({ user: temporaryGoogleUser });
+    signInWithEmailAndPassword.mockResolvedValue({
+      user: existingPartnerUser,
+    });
+    GoogleAuthProvider.credentialFromResult.mockReturnValue(googleCredential);
+    getDoc
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({
+        exists: () => true,
+        data: () => ({ email: "partner@example.com" }),
+      })
+      .mockResolvedValueOnce({ exists: () => false });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ accountType: "partner" }),
+    });
+
+    render(
+      <Router>
+        <Login />
+      </Router>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Sign in with Google/i }));
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      /enter its password to link Google sign-in/i,
+    );
+    fireEvent.change(screen.getByLabelText(/Password/i), {
+      target: { value: "password123" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: /Verify password & link Google/i }),
+    );
+
+    await waitFor(() => {
+      expect(linkWithCredential).toHaveBeenCalledWith(
+        existingPartnerUser,
+        googleCredential,
+      );
+      expect(mockNavigate).toHaveBeenCalledWith("/partner");
+    });
+  });
+
+  it("routes an admin to the admin portal after linking Google from the shared login", async () => {
+    const temporaryGoogleUser = {
+      uid: "google-temp",
+      email: "admin@example.com",
+    };
+    const existingAdminUser = {
+      uid: "admin-password",
+      email: "admin@example.com",
+    };
+    signInWithPopup.mockResolvedValue({ user: temporaryGoogleUser });
+    signInWithEmailAndPassword.mockResolvedValue({ user: existingAdminUser });
+    GoogleAuthProvider.credentialFromResult.mockReturnValue({
+      providerId: "google.com",
+    });
+    getDoc
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({
+        exists: () => true,
+        data: () => ({ email: "admin@example.com", isAdmin: true }),
+      });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ accountType: "customer" }),
+    });
+
+    render(
+      <Router>
+        <Login />
+      </Router>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Sign in with Google/i }));
+    await screen.findByRole("status");
+    fireEvent.change(screen.getByLabelText(/Password/i), {
+      target: { value: "password123" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: /Verify password & link Google/i }),
+    );
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/admin");
+    });
+  });
+
+  it("removes a temporary Google account only after password verification, then links the provider", async () => {
+    const temporaryGoogleUser = {
+      uid: "google-temp",
+      email: "partner@example.com",
+    };
+    const existingPartnerUser = {
+      uid: "partner-password",
+      email: "partner@example.com",
+    };
+    const googleCredential = { providerId: "google.com" };
+    signInWithPopup.mockResolvedValue({ user: temporaryGoogleUser });
+    signInWithEmailAndPassword
+      .mockResolvedValueOnce({ user: existingPartnerUser })
+      .mockResolvedValueOnce({ user: existingPartnerUser });
+    signInWithCredential.mockResolvedValue({ user: temporaryGoogleUser });
+    GoogleAuthProvider.credentialFromResult.mockReturnValue(googleCredential);
+    linkWithCredential
+      .mockRejectedValueOnce({ code: "auth/credential-already-in-use" })
+      .mockResolvedValueOnce({ user: existingPartnerUser });
+    getDoc
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({
+        exists: () => true,
+        data: () => ({ email: "partner@example.com" }),
+      })
+      .mockResolvedValueOnce({ exists: () => false });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ accountType: "partner" }),
+    });
+
+    render(
+      <Router>
+        <Login />
+      </Router>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Sign in with Google/i }));
+    await screen.findByRole("status");
+    fireEvent.change(screen.getByLabelText(/Password/i), {
+      target: { value: "password123" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: /Verify password & link Google/i }),
+    );
+
+    await waitFor(() => {
+      expect(deleteUser).toHaveBeenCalledWith(temporaryGoogleUser);
+      expect(linkWithCredential).toHaveBeenCalledTimes(2);
+      expect(mockNavigate).toHaveBeenCalledWith("/partner");
+    });
+  });
+
   it("signs out accounts that have both customer and partner profiles", async () => {
     signInWithEmailAndPassword.mockResolvedValue({
       user: { uid: "conflicted-user", email: "both@example.com" },
@@ -265,7 +455,7 @@ describe("Login Component", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /^Sign in$/i }));
 
-    expect(await screen.findByText(/conflicting customer and partner profiles/i)).toBeInTheDocument();
+    expect(await screen.findByText(/conflicting account profiles/i)).toBeInTheDocument();
     expect(signOut).toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });

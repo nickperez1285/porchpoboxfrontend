@@ -5,18 +5,20 @@ import { auth, db } from "../firebase";
 import {
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithCredential,
   signOut,
+  deleteUser,
+  linkWithCredential,
   GoogleAuthProvider,
   onAuthStateChanged,
 } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { RegPage, RegField, RegAlert } from "./RegFormPrimitives";
 import Seo from "./Seo";
-import { resolvePartnerLogin } from "../utils/partnerLogin";
-import { getApiUrl } from "../config/api";
+import { lookupAccountType } from "../utils/accountType";
 
 const ACCOUNT_CONFLICT_MESSAGE =
-  "This email has conflicting customer and partner profiles. Please contact support.";
+  "This email has conflicting account profiles. Please contact support.";
 const CREDENTIAL_ERROR_CODES = [
   "auth/invalid-credential",
   "auth/user-not-found",
@@ -30,6 +32,149 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [googleLinkNotice, setGoogleLinkNotice] = useState("");
+  const [googleAccountLink, setGoogleAccountLink] = useState(null);
+
+  const startGoogleAccountLink = ({ credential, user, email }) => {
+    if (!credential || !email) return false;
+    setGoogleAccountLink({ credential, user, email });
+    setEmail(email);
+    setPassword("");
+    setError("");
+    setGoogleLinkNotice(
+      "This email already has a Porch P.O. Box account. Enter its password to link Google sign-in to that account.",
+    );
+    return true;
+  };
+
+  const cancelGoogleAccountLink = async () => {
+    try {
+      if (googleAccountLink?.user) {
+        await signOut(auth);
+      }
+      setGoogleAccountLink(null);
+      setGoogleLinkNotice("");
+      setPassword("");
+    } catch (cancelError) {
+      console.error("Unable to cancel Google account linking:", cancelError);
+      setError("Unable to cancel Google linking. Please try again.");
+    }
+  };
+
+  const completeGoogleAccountLink = async () => {
+    if (!googleAccountLink) return;
+    if (
+      email.trim().toLowerCase() !== googleAccountLink.email.toLowerCase()
+    ) {
+      setError("Use the same email address as your Google account.");
+      return;
+    }
+    if (!password) {
+      setError("Enter the password for this existing account to continue.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    try {
+      const { user: existingUser } = await signInWithEmailAndPassword(
+        auth,
+        googleAccountLink.email,
+        password,
+      );
+      const [partnerDoc, customerDoc] = await Promise.all([
+        getDoc(doc(db, "partners", existingUser.uid)),
+        getDoc(doc(db, "users", existingUser.uid)),
+      ]);
+
+      if (partnerDoc.exists() && customerDoc.exists()) {
+        await signOut(auth);
+        setError(ACCOUNT_CONFLICT_MESSAGE);
+        return;
+      }
+      if (!partnerDoc.exists() && !customerDoc.exists()) {
+        await signOut(auth);
+        setError(
+          "We couldn't find an account profile for this email. Please contact support.",
+        );
+        return;
+      }
+
+      const accountProfile = partnerDoc.exists()
+        ? partnerDoc.data()
+        : customerDoc.data();
+      if (
+        accountProfile.email &&
+        accountProfile.email.trim().toLowerCase() !==
+          googleAccountLink.email.toLowerCase()
+      ) {
+        await signOut(auth);
+        setError("The password belongs to a different account.");
+        return;
+      }
+
+      try {
+        await linkWithCredential(existingUser, googleAccountLink.credential);
+      } catch (linkError) {
+        if (
+          ![
+            "auth/credential-already-in-use",
+            "auth/email-already-in-use",
+          ].includes(linkError.code) ||
+          !googleAccountLink.user
+        ) {
+          throw linkError;
+        }
+
+        if (googleAccountLink.user.uid === existingUser.uid) {
+          throw linkError;
+        }
+
+        await signOut(auth);
+        const { user: temporaryUser } = await signInWithCredential(
+          auth,
+          googleAccountLink.credential,
+        );
+        if (temporaryUser.uid !== googleAccountLink.user.uid) {
+          throw new Error("Google sign-in resolved to a different account.");
+        }
+        await deleteUser(temporaryUser);
+
+        const { user: verifiedUser } = await signInWithEmailAndPassword(
+          auth,
+          googleAccountLink.email,
+          password,
+        );
+        if (verifiedUser.uid !== existingUser.uid) {
+          await signOut(auth);
+          throw new Error("Unable to verify the existing account.");
+        }
+        await linkWithCredential(verifiedUser, googleAccountLink.credential);
+      }
+
+      setGoogleAccountLink(null);
+      setGoogleLinkNotice("");
+      if (partnerDoc.exists()) {
+        navigate("/partner");
+      } else if (accountProfile.isAdmin === true) {
+        navigate("/admin");
+      } else if (accountProfile.termsAccepted) {
+        navigate("/profile");
+      } else {
+        navigate("/account?mode=signup&role=customer&google=1");
+      }
+    } catch (linkError) {
+      console.error("Google account linking failed:", linkError);
+      setError(
+        CREDENTIAL_ERROR_CODES.includes(linkError.code)
+          ? "The password is incorrect. Try again with the password you used to create this account."
+          : linkError.message ||
+              "Unable to link Google sign-in to this account. Please try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, () => {});
@@ -38,7 +183,12 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    if (googleAccountLink) {
+      await completeGoogleAccountLink();
+      return;
+    }
     setError("");
+    setGoogleLinkNotice("");
     setLoading(true);
 
     try {
@@ -66,22 +216,8 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
       if (customerDoc.exists()) {
         const customerData = customerDoc.data();
         navigate(
-          redirectTo === "/admin" && customerData.isAdmin === true
-            ? "/admin"
-            : "/profile",
+          customerData.isAdmin === true ? "/admin" : "/profile",
         );
-        return;
-      }
-
-      const partnerResult = await resolvePartnerLogin(credential.user);
-      if (partnerResult.action === "error") {
-        await signOut(auth);
-        setError(partnerResult.message);
-        return;
-      }
-
-      if (partnerResult.path === "/partner") {
-        navigate("/partner");
         return;
       }
 
@@ -90,28 +226,18 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
     } catch (err) {
       if (CREDENTIAL_ERROR_CODES.includes(err.code)) {
         try {
-          const response = await fetch(
-            getApiUrl("/api/notifications/login-account-type"),
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email }),
-            },
-          );
-          if (response.ok) {
-            const { accountType } = await response.json();
-            if (accountType === "partner") {
-              setError(
-                "This email belongs to a partner account. Please use Partner Login.",
-              );
-              return;
-            }
-            if (accountType === "customer" && redirectTo === "/partner") {
-              setError(
-                "This email belongs to a customer account. Please use Customer Login.",
-              );
-              return;
-            }
+          const accountType = await lookupAccountType(email);
+          if (accountType === "partner") {
+            setError(
+              "This email belongs to a partner account. Sign in with the method used to create it.",
+            );
+            return;
+          }
+          if (accountType === "customer" && redirectTo === "/partner") {
+            setError(
+              "This email belongs to a customer account. Sign in with the method used to create it.",
+            );
+            return;
           }
         } catch (lookupError) {
           console.warn("Login account type lookup failed:", lookupError);
@@ -151,24 +277,47 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
         return;
       }
 
-      if (userDoc.exists() && userDoc.data().termsAccepted) {
+      if (userDoc.exists()) {
         const userData = userDoc.data();
-        navigate(
-          redirectTo === "/admin" && userData.isAdmin === true
-            ? "/admin"
-            : "/profile",
-        );
+        if (userData.isAdmin === true) {
+          navigate("/admin");
+          return;
+        }
+        if (userData.termsAccepted) {
+          navigate("/profile");
+          return;
+        }
+        navigate("/profile");
         return;
       }
 
-      const partnerResult = await resolvePartnerLogin(result.user);
-      if (partnerResult.action === "error") {
+      let accountType;
+      try {
+        accountType = await lookupAccountType(result.user.email || email);
+      } catch (lookupError) {
         await signOut(auth);
-        setError(partnerResult.message);
+        throw lookupError;
+      }
+      if (accountType === "conflict") {
+        await signOut(auth);
+        setError(ACCOUNT_CONFLICT_MESSAGE);
         return;
       }
-      if (partnerResult.path === "/partner") {
-        navigate("/partner");
+      if (accountType === "partner" || accountType === "customer") {
+        const credential = GoogleAuthProvider.credentialFromResult(result);
+        if (
+          startGoogleAccountLink({
+            credential,
+            user: result.user,
+            email: result.user.email || email,
+          })
+        ) {
+          return;
+        }
+        await signOut(auth);
+        setError(
+          "This email already has an account. Sign in with the method used to create it.",
+        );
         return;
       }
 
@@ -179,6 +328,14 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
 
       if (err.code === "auth/popup-closed-by-user") {
         setError("Sign-in was cancelled. Please try again.");
+      } else if (err.code === "auth/account-exists-with-different-credential") {
+        const credential = GoogleAuthProvider.credentialFromError(err);
+        const accountEmail = err.customData?.email || email;
+        if (!startGoogleAccountLink({ credential, email: accountEmail })) {
+          setError(
+            "This email already has an account. Sign in with the method used to create it.",
+          );
+        }
       } else {
         setError(
           err.message || "Failed to sign in with Google. Please try again.",
@@ -205,7 +362,7 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
       <button
         type="button"
         onClick={handleGoogleSignIn}
-        disabled={loading}
+        disabled={loading || !!googleAccountLink}
         style={{
           width: "100%",
           padding: "14px 16px",
@@ -215,16 +372,16 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
           borderRadius: "12px",
           fontSize: "15px",
           fontWeight: "500",
-          cursor: loading ? "not-allowed" : "pointer",
+          cursor: loading || googleAccountLink ? "not-allowed" : "pointer",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           gap: "8px",
-          opacity: loading ? 0.6 : 1,
+          opacity: loading || googleAccountLink ? 0.6 : 1,
           transition: "background-color 0.2s",
         }}
         onMouseEnter={(e) => {
-          if (!loading) {
+          if (!loading && !googleAccountLink) {
             e.target.style.backgroundColor = "#f8f8f8";
           }
         }}
@@ -290,6 +447,11 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
         />
 
         <RegAlert variant="error">{error}</RegAlert>
+        {googleLinkNotice && (
+          <p className="reg-hint" role="status">
+            {googleLinkNotice}
+          </p>
+        )}
 
         <button
           type="submit"
@@ -297,8 +459,22 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
           disabled={loading}
           style={{ width: "100%", marginTop: 10 }}
         >
-          {loading ? "Signing in…" : "Sign in"}
+          {loading
+            ? "Signing in…"
+            : googleAccountLink
+              ? "Verify password & link Google"
+              : "Sign in"}
         </button>
+        {googleAccountLink && (
+          <button
+            type="button"
+            className="reg-btn-secondary"
+            onClick={cancelGoogleAccountLink}
+            disabled={loading}
+          >
+            Cancel Google linking
+          </button>
+        )}
       </form>
 
       <div

@@ -34,7 +34,7 @@ const AccountAccess = () => {
         </div>
         {mode === "login" && (
           <p style={{ textAlign: "center", color: "#667085", fontSize: 13, margin: "0 0 10px" }}>
-            Use your account email. We'll automatically open your customer or partner portal.
+            Use your account email. We'll automatically open your customer, partner, or admin portal.
           </p>
         )}
       </div>
