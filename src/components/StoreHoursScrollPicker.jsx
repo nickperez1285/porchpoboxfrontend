@@ -1,15 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "../styles/registrationForm.css";
 
-const ITEM_HEIGHT = 40;
-const VISIBLE_ROWS = 1;
-const PICKER_HEIGHT = ITEM_HEIGHT * VISIBLE_ROWS;
-const PAD = (PICKER_HEIGHT - ITEM_HEIGHT) / 2;
-
-const HOURS_12 = Array.from({ length: 12 }, (_, i) => i + 1);
-const MINUTES = [0, 15, 30, 45];
-
-const PERIODS = ["AM", "PM"];
 const DAYS = [
   { id: "Mon", label: "Monday" },
   { id: "Tue", label: "Tuesday" },
@@ -36,8 +27,13 @@ function pad2(n) {
   return String(n).padStart(2, "0");
 }
 
+function formatInputTime(hour, minute, period) {
+  const hour24 = (hour % 12) + (period === "PM" ? 12 : 0);
+  return `${pad2(hour24)}:${pad2(minute)}`;
+}
+
 function snapMinute(m) {
-  const allowed = MINUTES;
+  const allowed = [0, 15, 30, 45];
   return allowed.reduce((best, x) =>
     Math.abs(x - m) < Math.abs(best - m) ? x : best,
   );
@@ -182,170 +178,54 @@ function splitRange(range) {
   return [firstRange, secondRange];
 }
 
-function ScrollNumberColumn({
-  values,
-  selected,
-  onSelect,
-  width,
-  format,
-  ariaLabel,
-}) {
-  const ref = useRef(null);
-  const scrollEnd = useRef(null);
-
-  const scrollToIndex = useCallback(
-    (index, smooth) => {
-      const el = ref.current;
-      if (!el) return;
-      const i = Math.max(0, Math.min(values.length - 1, index));
-      el.scrollTo({
-        top: i * ITEM_HEIGHT,
-        behavior: smooth ? "smooth" : "auto",
-      });
-    },
-    [values.length],
-  );
-
-  useEffect(() => {
-    const idx = values.indexOf(selected);
-    if (idx < 0) return;
-    scrollToIndex(idx, false);
-  }, [selected, values, scrollToIndex]);
-
-  const handleScroll = () => {
-    const el = ref.current;
-    if (!el) return;
-    if (scrollEnd.current) clearTimeout(scrollEnd.current);
-    scrollEnd.current = setTimeout(() => {
-      const raw = el.scrollTop / ITEM_HEIGHT;
-      const idx = Math.round(raw);
-      const clamped = Math.max(0, Math.min(values.length - 1, idx));
-      el.scrollTo({ top: clamped * ITEM_HEIGHT, behavior: "smooth" });
-      if (values[clamped] !== undefined && values[clamped] !== selected) {
-        onSelect(values[clamped]);
-      }
-    }, 120);
-  };
-
-  return (
-    <div
-      className="reg-scroll-column"
-      style={{
-        width,
-        height: PICKER_HEIGHT,
-        position: "relative",
-      }}
-      aria-label={ariaLabel}
-    >
-      <div
-        aria-hidden
-        className="reg-scroll-column-window"
-        style={{
-          top: PAD,
-          height: ITEM_HEIGHT,
-        }}
-      />
-      <div
-        ref={ref}
-        onScroll={handleScroll}
-        style={{
-          height: PICKER_HEIGHT,
-          overflowY: "auto",
-          scrollSnapType: "y mandatory",
-          scrollbarWidth: "thin",
-        }}
-      >
-        <div style={{ height: PAD }} />
-        {values.map((v) => {
-          const active = v === selected;
-          return (
-            <div
-              key={String(v)}
-              onClick={() => {
-                onSelect(v);
-                scrollToIndex(values.indexOf(v), true);
-              }}
-              style={{
-                height: ITEM_HEIGHT,
-                scrollSnapAlign: "center",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: active ? 17 : 15,
-                fontWeight: active ? 600 : 500,
-                color: active ? "#2a2620" : "#667085",
-                cursor: "pointer",
-                userSelect: "none",
-              }}
-            >
-              {format ? format(v) : v}
-            </div>
-          );
-        })}
-        <div style={{ height: PAD }} />
-      </div>
-    </div>
-  );
-}
-
 function TimeWindowPicker({ range, index, onChange }) {
   const title = index === 0 ? "First time window" : "Second time window";
   const setPart = (patch) => onChange({ ...range, ...patch });
+  const handleTimeChange = (part, value) => {
+    if (!value) return;
+    const [hour, minute] = value.split(":").map(Number);
+    const time = timeFromMinutes(hour * 60 + minute);
+    const prefix = part === "open" ? "o" : "c";
+    setPart({
+      [`${prefix}h`]: time.hour,
+      [`${prefix}m`]: snapMinute(time.minute),
+      [`${prefix}p`]: time.period,
+    });
+  };
 
   return (
-    <div role="group" aria-label={title}>
-      <div className="reg-open-close-label">{title} — Open</div>
-      <div style={{ display: "flex", gap: 4, alignItems: "flex-end" }}>
-        <ScrollNumberColumn
-          values={HOURS_12}
-          selected={range.oh}
-          onSelect={(v) => setPart({ oh: v })}
-          width={44}
-          ariaLabel={`${title} opening hour`}
-        />
-        <ScrollNumberColumn
-          values={MINUTES}
-          selected={range.om}
-          onSelect={(v) => setPart({ om: v })}
-          width={44}
-          format={(m) => pad2(m)}
-          ariaLabel={`${title} opening minute`}
-        />
-        <ScrollNumberColumn
-          values={PERIODS}
-          selected={range.op}
-          onSelect={(v) => setPart({ op: v })}
-          width={52}
-          ariaLabel={`${title} opening AM or PM`}
-        />
-      </div>
-      <div className="reg-open-close-label" style={{ marginTop: 10 }}>
+    <div role="group" aria-label={title} style={{ width: "min(100%, 170px)" }}>
+      <label
+        className="reg-open-close-label"
+        htmlFor={`${index}-opening-time`}
+      >
+        {title} — Open
+      </label>
+      <input
+        id={`${index}-opening-time`}
+        className="reg-input"
+        type="time"
+        step={900}
+        value={formatInputTime(range.oh, range.om, range.op)}
+        onChange={(event) => handleTimeChange("open", event.target.value)}
+        aria-label={`${title} opening time`}
+      />
+      <label
+        className="reg-open-close-label"
+        htmlFor={`${index}-closing-time`}
+        style={{ display: "block", marginTop: 10 }}
+      >
         {title} — Close
-      </div>
-      <div style={{ display: "flex", gap: 4, alignItems: "flex-end" }}>
-        <ScrollNumberColumn
-          values={HOURS_12}
-          selected={range.ch}
-          onSelect={(v) => setPart({ ch: v })}
-          width={44}
-          ariaLabel={`${title} closing hour`}
-        />
-        <ScrollNumberColumn
-          values={MINUTES}
-          selected={range.cm}
-          onSelect={(v) => setPart({ cm: v })}
-          width={44}
-          format={(m) => pad2(m)}
-          ariaLabel={`${title} closing minute`}
-        />
-        <ScrollNumberColumn
-          values={PERIODS}
-          selected={range.cp}
-          onSelect={(v) => setPart({ cp: v })}
-          width={52}
-          ariaLabel={`${title} closing AM or PM`}
-        />
-      </div>
+      </label>
+      <input
+        id={`${index}-closing-time`}
+        className="reg-input"
+        type="time"
+        step={900}
+        value={formatInputTime(range.ch, range.cm, range.cp)}
+        onChange={(event) => handleTimeChange("close", event.target.value)}
+        aria-label={`${title} closing time`}
+      />
     </div>
   );
 }

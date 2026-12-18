@@ -218,27 +218,6 @@ a.reg-btn-primary {
   text-align: center;
 }
 
-.reg-scroll-column {
-  position: relative;
-  border-radius: 10px;
-  background: #fff;
-  border: 1px solid #cfc7ba;
-  box-shadow: inset 0 1px 2px rgba(45, 42, 38, 0.04);
-}
-
-.reg-scroll-column-window {
-  pointer-events: none;
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 1;
-  box-sizing: border-box;
-  border-radius: 6px;
-  border-top: 1px solid rgba(61, 52, 41, 0.15);
-  border-bottom: 1px solid rgba(61, 52, 41, 0.15);
-  background: rgba(139, 115, 85, 0.06);
-}
-
 .reg-store-hours-summary {
   margin-top: 12px;
   font-size: 0.9375rem;

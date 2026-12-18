@@ -4,21 +4,7 @@ import StoreHoursScrollPicker, {
   DEFAULT_STORE_HOURS,
 } from "./StoreHoursScrollPicker";
 
-const originalScrollTo = HTMLElement.prototype.scrollTo;
-
 describe("StoreHoursScrollPicker", () => {
-  beforeEach(() => {
-    HTMLElement.prototype.scrollTo = jest.fn();
-  });
-
-  afterEach(() => {
-    if (originalScrollTo) {
-      HTMLElement.prototype.scrollTo = originalScrollTo;
-    } else {
-      delete HTMLElement.prototype.scrollTo;
-    }
-  });
-
   it("allows selecting work days and splitting hours into two windows", () => {
     const onChange = jest.fn();
     render(
@@ -43,23 +29,32 @@ describe("StoreHoursScrollPicker", () => {
     expect(screen.getByRole("group", { name: "Second time window" })).toBeInTheDocument();
   });
 
-  it("shows one row in each time dial", () => {
+  it("uses time inputs for opening and closing availability", () => {
+    const onChange = jest.fn();
     render(
       <StoreHoursScrollPicker
         value={DEFAULT_STORE_HOURS}
-        onChange={jest.fn()}
+        onChange={onChange}
       />,
     );
 
-    expect(
-      screen.getAllByLabelText(/opening hour|opening minute|opening AM or PM|closing hour|closing minute|closing AM or PM/),
-    ).toHaveLength(6);
-    expect(
-      document.querySelectorAll(".reg-scroll-column"),
-    ).toHaveLength(6);
-    document.querySelectorAll(".reg-scroll-column").forEach((column) => {
-      expect(column).toHaveStyle({ height: "40px" });
-    });
+    const openingTime = screen.getByLabelText("First time window opening time");
+    const closingTime = screen.getByLabelText("First time window closing time");
+    expect(openingTime).toHaveAttribute("type", "time");
+    expect(openingTime).toHaveValue("09:00");
+    expect(openingTime).toHaveAttribute("step", "900");
+    expect(closingTime).toHaveValue("17:00");
+    expect(document.querySelector(".reg-scroll-column")).not.toBeInTheDocument();
+
+    fireEvent.change(openingTime, { target: { value: "10:30" } });
+    expect(onChange).toHaveBeenLastCalledWith(
+      "Mon-Fri | 10:30 AM – 5:00 PM",
+    );
+
+    fireEvent.change(closingTime, { target: { value: "18:15" } });
+    expect(onChange).toHaveBeenLastCalledWith(
+      "Mon-Fri | 10:30 AM – 6:15 PM",
+    );
   });
 
   it("loads saved work days and split time windows for editing", () => {
