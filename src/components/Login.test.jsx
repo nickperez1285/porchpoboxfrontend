@@ -278,6 +278,36 @@ describe("Login Component", () => {
     expect(signOut).not.toHaveBeenCalled();
   });
 
+  it("does not ask for a password when the existing account is Google-only", async () => {
+    signInWithPopup.mockResolvedValue({
+      user: { uid: "google-temp", email: "partner@example.com" },
+    });
+    getDoc
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValueOnce({ exists: () => false });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        accountType: "partner",
+        hasPasswordProvider: false,
+      }),
+    });
+
+    render(
+      <Router>
+        <Login />
+      </Router>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Sign in with Google/i }));
+
+    expect(
+      await screen.findByText(/uses Google and has no password to verify/i),
+    ).toBeInTheDocument();
+    expect(signInWithEmailAndPassword).not.toHaveBeenCalled();
+    expect(signOut).toHaveBeenCalled();
+  });
+
   it("links a Google sign-in to an existing partner account after password verification", async () => {
     const temporaryGoogleUser = {
       uid: "google-temp",

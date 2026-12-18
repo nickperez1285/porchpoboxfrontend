@@ -136,4 +136,31 @@ describe("PartnerRegister", () => {
     expect(signOut).toHaveBeenCalled();
     expect(setDoc).not.toHaveBeenCalled();
   });
+
+  it("directs a Google user with an existing partner profile to shared Google login", async () => {
+    const googleUser = {
+      ...registeredUser,
+      providerData: [{ providerId: "google.com" }],
+    };
+    onAuthStateChanged.mockImplementation((_auth, callback) => {
+      void callback(googleUser);
+      return jest.fn();
+    });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ accountType: "partner" }),
+    });
+
+    render(
+      <MemoryRouter>
+        <PartnerRegister />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByText(/choose the Google account originally used/i),
+    ).toBeInTheDocument();
+    expect(signOut).toHaveBeenCalled();
+    expect(setDoc).not.toHaveBeenCalled();
+  });
 });

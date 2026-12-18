@@ -1,6 +1,6 @@
 import { getApiUrl } from "../config/api";
 
-export const lookupAccountType = async (email) => {
+export const lookupAccountDetails = async (email) => {
   const response = await fetch(
     getApiUrl("/api/notifications/login-account-type"),
     {
@@ -17,5 +17,16 @@ export const lookupAccountType = async (email) => {
   if (!["customer", "partner", "conflict", "unknown"].includes(accountType)) {
     throw new Error("Unable to check which account uses this email.");
   }
+  if (
+    result.hasPasswordProvider !== undefined &&
+    typeof result.hasPasswordProvider !== "boolean"
+  ) {
+    throw new Error("Unable to check which account uses this email.");
+  }
+  return result;
+};
+
+export const lookupAccountType = async (email) => {
+  const { accountType } = await lookupAccountDetails(email);
   return accountType;
 };

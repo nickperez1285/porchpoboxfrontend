@@ -15,7 +15,10 @@ import {
 import { doc, getDoc } from "firebase/firestore";
 import { RegPage, RegField, RegAlert } from "./RegFormPrimitives";
 import Seo from "./Seo";
-import { lookupAccountType } from "../utils/accountType";
+import {
+  lookupAccountDetails,
+  lookupAccountType,
+} from "../utils/accountType";
 
 const ACCOUNT_CONFLICT_MESSAGE =
   "This email has conflicting account profiles. Please contact support.";
@@ -167,7 +170,7 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
       console.error("Google account linking failed:", linkError);
       setError(
         CREDENTIAL_ERROR_CODES.includes(linkError.code)
-          ? "The password is incorrect. Try again with the password you used to create this account."
+          ? "We couldn't verify that password. Check that it's the password for this Porch P.O. Box account, or reset it if needed."
           : linkError.message ||
               "Unable to link Google sign-in to this account. Please try again.",
       );
@@ -260,6 +263,7 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
 
     try {
       const provider = new GoogleAuthProvider();
+      provider.setCustomParameters?.({ prompt: "select_account" });
       const result = await signInWithPopup(auth, provider);
 
       const [partnerDoc, userDoc] = await Promise.all([
@@ -291,19 +295,29 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
         return;
       }
 
-      let accountType;
+      let accountDetails;
       try {
-        accountType = await lookupAccountType(result.user.email || email);
+        accountDetails = await lookupAccountDetails(
+          result.user.email || email,
+        );
       } catch (lookupError) {
         await signOut(auth);
         throw lookupError;
       }
+      const { accountType, hasPasswordProvider } = accountDetails;
       if (accountType === "conflict") {
         await signOut(auth);
         setError(ACCOUNT_CONFLICT_MESSAGE);
         return;
       }
       if (accountType === "partner" || accountType === "customer") {
+        if (hasPasswordProvider === false) {
+          await signOut(auth);
+          setError(
+            "This existing account uses Google and has no password to verify. Sign in with Google again and choose the Google account originally used for this Porch P.O. Box account.",
+          );
+          return;
+        }
         const credential = GoogleAuthProvider.credentialFromResult(result);
         if (
           startGoogleAccountLink({
@@ -447,6 +461,17 @@ const Login = ({ title = "Login", redirectTo = "/profile" }) => {
         />
 
         <RegAlert variant="error">{error}</RegAlert>
+        {googleAccountLink && error && (
+          <p className="reg-hint" role="status">
+            <Link
+              to={`/forgot-password?email=${encodeURIComponent(
+                googleAccountLink.email,
+              )}`}
+            >
+              Reset this account's password
+            </Link>
+          </p>
+        )}
         {googleLinkNotice && (
           <p className="reg-hint" role="status">
             {googleLinkNotice}

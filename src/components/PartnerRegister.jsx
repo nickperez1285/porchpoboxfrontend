@@ -80,7 +80,12 @@ const PartnerRegister = () => {
             setError(
               accountType === "conflict"
                 ? "This email has conflicting account profiles. Please contact support."
-                : `This email already has a ${accountType} account. Use the shared account login to access it or link Google sign-in.`,
+                : accountType === "partner" &&
+                    currentUser.providerData?.some(
+                      (provider) => provider.providerId === "google.com",
+                    )
+                  ? "This email already has a partner account. Return to the shared account login and choose the Google account originally used for that account."
+                  : `This email already has a ${accountType} account. Use the shared account login instead.`,
             );
           }
         }
@@ -177,7 +182,7 @@ const PartnerRegister = () => {
         setError(
           accountType === "conflict"
             ? "This email has conflicting account profiles. Please contact support."
-            : `This email already has a ${accountType} account. Sign in through the shared account page instead.`,
+            : `This email already has a ${accountType} account. Sign in through the shared account page instead; if you use Google, choose the Google account originally linked to it.`,
         );
         setLoading(false);
         return;
