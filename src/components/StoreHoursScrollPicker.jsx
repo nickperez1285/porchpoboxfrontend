@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import "../styles/registrationForm.css";
 
 const ITEM_HEIGHT = 40;
-const VISIBLE_ROWS = 5;
+const VISIBLE_ROWS = 1;
 const PICKER_HEIGHT = ITEM_HEIGHT * VISIBLE_ROWS;
 const PAD = (PICKER_HEIGHT - ITEM_HEIGHT) / 2;
 

@@ -43,6 +43,25 @@ describe("StoreHoursScrollPicker", () => {
     expect(screen.getByRole("group", { name: "Second time window" })).toBeInTheDocument();
   });
 
+  it("shows one row in each time dial", () => {
+    render(
+      <StoreHoursScrollPicker
+        value={DEFAULT_STORE_HOURS}
+        onChange={jest.fn()}
+      />,
+    );
+
+    expect(
+      screen.getAllByLabelText(/opening hour|opening minute|opening AM or PM|closing hour|closing minute|closing AM or PM/),
+    ).toHaveLength(6);
+    expect(
+      document.querySelectorAll(".reg-scroll-column"),
+    ).toHaveLength(6);
+    document.querySelectorAll(".reg-scroll-column").forEach((column) => {
+      expect(column).toHaveStyle({ height: "40px" });
+    });
+  });
+
   it("loads saved work days and split time windows for editing", () => {
     render(
       <StoreHoursScrollPicker

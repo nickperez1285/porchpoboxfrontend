@@ -9,7 +9,9 @@ import {
 import { MemoryRouter } from "react-router-dom";
 import {
   createUserWithEmailAndPassword,
+  GoogleAuthProvider,
   onAuthStateChanged,
+  signInWithPopup,
   signOut,
   updateProfile,
 } from "firebase/auth";
@@ -20,7 +22,9 @@ jest.mock("../firebase", () => ({ auth: {}, db: {} }));
 jest.mock("../config/api", () => ({ getApiUrl: (path) => path }));
 jest.mock("firebase/auth", () => ({
   createUserWithEmailAndPassword: jest.fn(),
+  GoogleAuthProvider: jest.fn(),
   onAuthStateChanged: jest.fn(),
+  signInWithPopup: jest.fn(),
   signOut: jest.fn(),
   updateProfile: jest.fn(),
 }));
@@ -237,5 +241,47 @@ describe("PartnerRegister", () => {
     ).toBeInTheDocument();
     expect(signOut).toHaveBeenCalled();
     expect(setDoc).not.toHaveBeenCalled();
+  });
+
+  it("uses Google signup to prefill the partner contact name and email", async () => {
+    let authStateCallback;
+    onAuthStateChanged.mockImplementation((_auth, callback) => {
+      authStateCallback = callback;
+      return jest.fn();
+    });
+    const googleUser = {
+      uid: "google-partner-user",
+      email: "alex@example.com",
+      displayName: "Alex Rivera",
+    };
+    signInWithPopup.mockResolvedValue({ user: googleUser });
+
+    render(
+      <MemoryRouter>
+        <PartnerRegister />
+      </MemoryRouter>,
+    );
+
+    await act(async () => {
+      await authStateCallback(null);
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: /Sign up with Google/i }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("First name")).toHaveValue("Alex");
+      expect(screen.getByLabelText("Last name")).toHaveValue("Rivera");
+      expect(screen.getByLabelText("Email")).toHaveValue("alex@example.com");
+    });
+
+    expect(screen.getByLabelText(/Name of Business/)).toHaveValue("");
+    expect(screen.getByRole("textbox", { name: /Business phone/ })).toHaveValue(
+      "",
+    );
+    expect(screen.getByLabelText("Street address")).toHaveValue("");
+    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
+    expect(GoogleAuthProvider).toHaveBeenCalled();
+    expect(signInWithPopup).toHaveBeenCalled();
   });
 });
