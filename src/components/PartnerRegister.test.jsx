@@ -1,7 +1,14 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import {
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
   signOut,
   updateProfile,
@@ -134,6 +141,74 @@ describe("PartnerRegister", () => {
       await screen.findByText(/already has a customer account/i),
     ).toBeInTheDocument();
     expect(signOut).toHaveBeenCalled();
+    expect(setDoc).not.toHaveBeenCalled();
+  });
+
+  it("does not allow a customer email to create a second partner account", async () => {
+    let authStateCallback;
+    onAuthStateChanged.mockImplementation((_auth, callback) => {
+      authStateCallback = callback;
+      return jest.fn();
+    });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ accountType: "customer" }),
+    });
+
+    render(
+      <MemoryRouter>
+        <PartnerRegister />
+      </MemoryRouter>,
+    );
+
+    await act(async () => {
+      await authStateCallback(null);
+    });
+    await screen.findByLabelText("First name");
+    fireEvent.change(screen.getByLabelText(/Name of Business/), {
+      target: { value: "Main Street Shop" },
+    });
+    fireEvent.change(screen.getByLabelText("First name"), {
+      target: { value: "Alex" },
+    });
+    fireEvent.change(screen.getByLabelText("Last name"), {
+      target: { value: "Rivera" },
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: /Business phone/ }), {
+      target: { value: "555-555-0100" },
+    });
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "customer@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Street address"), {
+      target: { value: "123 Main Street" },
+    });
+    fireEvent.change(screen.getByLabelText("City"), {
+      target: { value: "Portland" },
+    });
+    fireEvent.change(screen.getByLabelText("State"), {
+      target: { value: "OR" },
+    });
+    fireEvent.change(screen.getByLabelText("ZIP code"), {
+      target: { value: "97201" },
+    });
+    fireEvent.change(screen.getByLabelText("Password"), {
+      target: { value: "SecurePass123!" },
+    });
+    fireEvent.change(screen.getByLabelText("Confirm password"), {
+      target: { value: "SecurePass123!" },
+    });
+    fireEvent.click(
+      screen.getByLabelText("I agree to the terms and conditions."),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Submit application" }),
+    );
+
+    expect(
+      await screen.findByText(/already has a customer account/i),
+    ).toBeInTheDocument();
+    expect(createUserWithEmailAndPassword).not.toHaveBeenCalled();
     expect(setDoc).not.toHaveBeenCalled();
   });
 

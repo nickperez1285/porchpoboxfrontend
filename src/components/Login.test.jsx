@@ -62,62 +62,72 @@ describe("Login Component", () => {
     }
   });
 
-  it("redirects partners to /partner after successful login", async () => {
-    signInWithEmailAndPassword.mockResolvedValue({
-      user: { uid: "partner-123", email: "partner@example.com" },
-    });
-    getDoc
-      .mockResolvedValueOnce({ exists: () => true })
-      .mockResolvedValueOnce({ exists: () => false });
+  it.each([
+    {
+      role: "partner",
+      email: "partner@example.com",
+      uid: "partner-123",
+      partnerProfile: true,
+      customerProfile: false,
+      customerData: {},
+      destination: "/partner",
+    },
+    {
+      role: "admin",
+      email: "admin@example.com",
+      uid: "admin-123",
+      partnerProfile: false,
+      customerProfile: true,
+      customerData: { isAdmin: true },
+      destination: "/admin",
+    },
+    {
+      role: "customer",
+      email: "customer@example.com",
+      uid: "customer-123",
+      partnerProfile: false,
+      customerProfile: true,
+      customerData: {},
+      destination: "/profile",
+    },
+  ])(
+    "routes a $role to its own page ($destination) after email login",
+    async ({
+      email,
+      uid,
+      partnerProfile,
+      customerProfile,
+      customerData,
+      destination,
+    }) => {
+      signInWithEmailAndPassword.mockResolvedValue({ user: { uid, email } });
+      getDoc
+        .mockResolvedValueOnce({ exists: () => partnerProfile })
+        .mockResolvedValueOnce({
+          exists: () => customerProfile,
+          data: () => customerData,
+        });
 
-    render(
-      <Router>
-        <Login title="Partner Login" redirectTo="/partner" />
-      </Router>,
-    );
+      render(
+        <Router>
+          <Login />
+        </Router>,
+      );
 
-    fireEvent.change(screen.getByLabelText(/Email Address/i), {
-      target: { value: "partner@example.com" },
-    });
-    fireEvent.change(screen.getByLabelText(/Password/i), {
-      target: { value: "password123" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: /^Sign in$/i }));
-
-    await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith("/partner");
-    });
-  });
-
-  it("redirects admin accounts to /admin from the shared login", async () => {
-    signInWithEmailAndPassword.mockResolvedValue({
-      user: { uid: "admin-123", email: "admin@example.com" },
-    });
-    getDoc
-      .mockResolvedValueOnce({ exists: () => false })
-      .mockResolvedValueOnce({
-        exists: () => true,
-        data: () => ({ isAdmin: true }),
+      fireEvent.change(screen.getByLabelText(/Email Address/i), {
+        target: { value: email },
       });
+      fireEvent.change(screen.getByLabelText(/Password/i), {
+        target: { value: "password123" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: /^Sign in$/i }));
 
-    render(
-      <Router>
-        <Login />
-      </Router>,
-    );
-
-    fireEvent.change(screen.getByLabelText(/Email Address/i), {
-      target: { value: "admin@example.com" },
-    });
-    fireEvent.change(screen.getByLabelText(/Password/i), {
-      target: { value: "password123" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: /^Sign in$/i }));
-
-    await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith("/admin");
-    });
-  });
+      await waitFor(() => {
+        expect(mockNavigate).toHaveBeenCalledWith(destination);
+      });
+      expect(mockNavigate).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("shows a partner login hint when a partner uses customer login", async () => {
     signInWithEmailAndPassword.mockRejectedValue({
@@ -185,33 +195,6 @@ describe("Login Component", () => {
         "This email belongs to a customer account. Sign in with the method used to create it.",
       ),
     ).toBeInTheDocument();
-  });
-
-  it("redirects standard users to /profile after successful login", async () => {
-    signInWithEmailAndPassword.mockResolvedValue({
-      user: { uid: "user-123", email: "user@example.com" },
-    });
-    getDoc
-      .mockResolvedValueOnce({ exists: () => false })
-      .mockResolvedValueOnce({ exists: () => true, data: () => ({}) });
-
-    render(
-      <Router>
-        <Login />
-      </Router>,
-    );
-
-    fireEvent.change(screen.getByLabelText(/Email Address/i), {
-      target: { value: "user@example.com" },
-    });
-    fireEvent.change(screen.getByLabelText(/Password/i), {
-      target: { value: "password123" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: /^Sign in$/i }));
-
-    await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith("/profile");
-    });
   });
 
   it("redirects Google partner accounts to /partner", async () => {
@@ -637,7 +620,7 @@ describe("Login Component", () => {
     });
   });
 
-  it("signs out accounts that have both customer and partner profiles", async () => {
+  it("blocks one email from accessing both customer and partner accounts", async () => {
     signInWithEmailAndPassword.mockResolvedValue({
       user: { uid: "conflicted-user", email: "both@example.com" },
     });
