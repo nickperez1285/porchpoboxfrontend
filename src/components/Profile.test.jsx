@@ -10,6 +10,7 @@ import {
 import { BrowserRouter as Router } from "react-router-dom";
 import Profile from "./Profile";
 import { auth } from "../firebase";
+import { apiPost } from "../utils/apiClient";
 import { collection, doc, onSnapshot } from "firebase/firestore";
 
 // Mock Firebase modules
@@ -30,6 +31,7 @@ jest.mock("firebase/firestore", () => ({
   onSnapshot: jest.fn(),
   getDoc: jest.fn(),
 }));
+jest.mock("../utils/apiClient", () => ({ apiPost: jest.fn() }));
 
 // Mock react-router-dom's useNavigate
 const mockNavigate = jest.fn();
@@ -51,6 +53,11 @@ describe("Profile Component", () => {
     onSnapshot.mockClear();
     doc.mockClear();
     collection.mockClear();
+    apiPost.mockReset();
+    apiPost.mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true }),
+    });
 
     // Mock onSnapshot and its unsubscribe function
     mockUnsubscribe = jest.fn();
@@ -208,12 +215,22 @@ describe("Profile Component", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Your shipping address and contact information will be shown after your partner has accepted you.",
+        "Your new Porch P.O. Box shipping address and contact information will be shown after your partner has accepted you.",
       ),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
         "When shipping to your partner, put your name, c/o Porch P.O. Box, and the partner address.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Await notification that your package has arrived.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Pick up your package during the listed partner hours.",
       ),
     ).toBeInTheDocument();
     expect(
@@ -313,13 +330,66 @@ describe("Profile Component", () => {
       const packageItem = screen.getByText(/ABC Store/);
       const packageLink = packageItem.closest("a");
       expect(packageLink).toHaveAttribute("href", "/partner/partner-abc");
-      expect(within(packageLink).getByText("Received")).toBeInTheDocument();
-      expect(within(packageLink).getByText("5")).toBeInTheDocument();
-      expect(within(packageLink).getByText("Picked Up")).toBeInTheDocument();
-      expect(within(packageLink).getByText("3")).toBeInTheDocument();
-      expect(within(packageLink).getByText("Waiting")).toBeInTheDocument();
-      expect(within(packageLink).getByText("2")).toBeInTheDocument();
+      const packageCard = packageLink.closest(".package-item");
+      expect(within(packageCard).getByText("Received")).toBeInTheDocument();
+      expect(within(packageCard).getByText("5")).toBeInTheDocument();
+      expect(within(packageCard).getByText("Picked Up")).toBeInTheDocument();
+      expect(within(packageCard).getByText("3")).toBeInTheDocument();
+      expect(within(packageCard).getByText("Waiting")).toBeInTheDocument();
+      expect(within(packageCard).getByText("2")).toBeInTheDocument();
     });
+  });
+
+  test("notifies the partner when the customer is ready for pickup", async () => {
+    mockOnSnapshot.mockImplementationOnce((_ref, callback) => {
+      callback({
+        exists: () => true,
+        data: () => ({
+          name: "Test User",
+          prefLocation: {
+            id: "partner-abc",
+            businessName: "ABC Store",
+            status: "accepted",
+          },
+        }),
+      });
+      return mockUnsubscribe;
+    });
+    mockOnSnapshot.mockImplementationOnce((_ref, callback) => {
+      callback({
+        docs: [
+          {
+            id: "partner-abc",
+            data: () => ({
+              partnerName: "ABC Store",
+              currentWaiting: 1,
+              totalReceived: 1,
+              totalPickedUp: 0,
+            }),
+          },
+        ],
+      });
+      return mockUnsubscribe;
+    });
+
+    renderProfile();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Notify partner I’m picking up",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(apiPost).toHaveBeenCalledWith(
+        "/api/notifications/pickup-request",
+        { partnerId: "partner-abc" },
+      ),
+    );
+    expect(
+      await screen.findByText(
+        "The partner has been notified that you are coming for pickup.",
+      ),
+    ).toBeInTheDocument();
   });
 
   test("notifies the customer when new packages arrive after the initial load", async () => {

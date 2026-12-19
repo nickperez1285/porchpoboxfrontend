@@ -116,6 +116,22 @@ describe("CustomerList", () => {
     expect(screen.getByText("Trial / renewal")).toBeInTheDocument();
   });
 
+  it("shows when a customer requested package pickup", async () => {
+    setupListWithUser({
+      name: "Pickup Customer",
+      email: "pickup@test.com",
+      pickupRequestStatus: "pending",
+    });
+
+    render(
+      <CustomerList vendorId="partner-1" partnerLocationName="Main Street" />,
+    );
+
+    expect(
+      await screen.findByText("Customer requested pickup"),
+    ).toBeInTheDocument();
+  });
+
   it("shows yellow background for active status with no subscription", async () => {
     setupListWithUser(
       { name: "Expired User", email: "expired@test.com", status: "active" },

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { collection, doc, onSnapshot } from "firebase/firestore";
 import { db } from "../firebase";
 import PrefLocationModal from "./PrefLocationModal";
+import { apiPost } from "../utils/apiClient";
 import "./Profile.css";
 
 const Card = ({ children, className = "" }) => (
@@ -22,6 +23,9 @@ const Profile = ({ user }) => {
   const [packagesLoading, setPackagesLoading] = useState(false);
   const [packageNotice, setPackageNotice] = useState(null);
   const [showPrefModal, setShowPrefModal] = useState(false);
+  const [pickupRequestId, setPickupRequestId] = useState("");
+  const [pickupMessage, setPickupMessage] = useState("");
+  const [pickupError, setPickupError] = useState("");
   const [locationInstructionsHidden, setLocationInstructionsHidden] = useState(
     () =>
       user?.uid
@@ -161,6 +165,29 @@ const Profile = ({ user }) => {
     } else {
       navigator.clipboard.writeText(shareData.text);
       alert("Referral info copied to clipboard!");
+    }
+  };
+
+  const notifyPartnerForPickup = async (partnerId) => {
+    setPickupRequestId(partnerId);
+    setPickupMessage("");
+    setPickupError("");
+    try {
+      const response = await apiPost("/api/notifications/pickup-request", {
+        partnerId,
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to notify the partner.");
+      }
+      setPickupMessage(
+        "The partner has been notified that you are coming for pickup.",
+      );
+    } catch (error) {
+      console.error("Unable to request package pickup:", error);
+      setPickupError(error.message || "Unable to notify the partner.");
+    } finally {
+      setPickupRequestId("");
     }
   };
 
@@ -424,12 +451,19 @@ const Profile = ({ user }) => {
                       page.
                     </li>
                     <li>
-                      Your shipping address and contact information will be
-                      shown after your partner has accepted you.
+                      Your new Porch P.O. Box shipping address and contact
+                      information will be shown after your partner has accepted
+                      you.
                     </li>
                     <li>
                       When shipping to your partner, put your name, c/o Porch
                       P.O. Box, and the partner address.
+                    </li>
+                    <li>
+                      Await notification that your package has arrived.
+                    </li>
+                    <li>
+                      Pick up your package during the listed partner hours.
                     </li>
                   </ol>
                   <label className="profile-location-instructions-dismiss">
@@ -490,13 +524,36 @@ const Profile = ({ user }) => {
               <p className="profile-address-note">No package history yet.</p>
             ) : (
               <div className="package-list">
-                {packageHistory.map((pkg) => (
-                  <Link
-                    key={pkg.partnerId}
-                    to={`/partner/${pkg.partnerId}`}
-                    className="package-item"
+                {pickupMessage && (
+                  <p role="status" className="profile-address-note">
+                    {pickupMessage}
+                  </p>
+                )}
+                {pickupError && (
+                  <p
+                    role="alert"
+                    className="profile-address-note"
+                    style={{ color: "#b42318" }}
                   >
-                    <div className="package-vendor">📍 {pkg.partnerName}</div>
+                    {pickupError}
+                  </p>
+                )}
+                {packageHistory.map((pkg) => (
+                  <div
+                    key={pkg.partnerId}
+                    className="package-item"
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 12,
+                    }}
+                  >
+                    <Link
+                      to={`/partner/${pkg.partnerId}`}
+                      className="package-vendor"
+                    >
+                      📍 {pkg.partnerName}
+                    </Link>
                     <div className="package-details">
                       <div>
                         <div className="package-detail-label">Received</div>
@@ -519,7 +576,21 @@ const Profile = ({ user }) => {
                         </div>
                       </div>
                     </div>
-                  </Link>
+                    {Number(pkg.currentWaiting) > 0 && (
+                      <button
+                        type="button"
+                        className="btn-profile-action"
+                        disabled={pickupRequestId === pkg.partnerId}
+                        onClick={() => notifyPartnerForPickup(pkg.partnerId)}
+                      >
+                        {pickupRequestId === pkg.partnerId
+                          ? "Notifying partner..."
+                          : pkg.pickupRequestStatus === "pending"
+                            ? "Notify partner again"
+                            : "Notify partner I’m picking up"}
+                      </button>
+                    )}
+                  </div>
                 ))}
               </div>
             )}

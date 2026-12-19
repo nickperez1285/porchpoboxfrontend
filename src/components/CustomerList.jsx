@@ -66,6 +66,9 @@ const CustomerList = ({
               Number(d.data().totalReceived) || Number(d.data().count) || 0,
             totalPickedUp: Number(d.data().totalPickedUp) || 0,
             holdForResubscribe: Boolean(d.data().holdForResubscribe),
+            pickupRequestStatus:
+              d.data().pickupRequestStatus || null,
+            pickupRequestedAt: d.data().pickupRequestedAt || null,
           }))
           .filter((u) => u.packageCount > 0);
 
@@ -427,6 +430,21 @@ const CustomerList = ({
                   />
                   <span>Select customer</span>
                 </label>
+                {user.pickupRequestStatus === "pending" && (
+                  <span
+                    role="status"
+                    style={{
+                      padding: "4px 9px",
+                      borderRadius: 999,
+                      background: "#fff3cd",
+                      color: "#856404",
+                      fontSize: 12,
+                      fontWeight: 800,
+                    }}
+                  >
+                    Customer requested pickup
+                  </span>
+                )}
                 {selectedUserIds.includes(user.id) ? (
                   <label
                     style={{

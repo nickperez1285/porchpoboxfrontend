@@ -400,7 +400,7 @@ const UserSettings = ({ user }) => {
                   {profileData.prefLocation.businessName}
                 </div>
                 <div
-                  role="status"
+                  aria-live="polite"
                   style={{
                     marginBottom: 4,
                     color:
