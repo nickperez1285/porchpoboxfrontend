@@ -159,7 +159,7 @@ describe("MainPage", () => {
     expect(screen.queryByText("Second Location")).not.toBeInTheDocument();
   });
 
-  it("expands vendor details on toggle", async () => {
+  it("expands vendor details without showing the shipping address", async () => {
     renderMainPage();
     await screen.findByText("Main Street Shop");
 
@@ -167,8 +167,8 @@ describe("MainPage", () => {
 
     expect(screen.getByText("Hours: 9-5 M-F")).toBeInTheDocument();
     expect(
-      screen.getByText("123 Main St, Portland, OR, 97201"),
-    ).toBeInTheDocument();
+      screen.queryByText("123 Main St, Portland, OR, 97201"),
+    ).not.toBeInTheDocument();
   });
 
   it("saves a selected preferred location through the API", async () => {
@@ -296,8 +296,14 @@ describe("MainPage", () => {
     );
 
     renderMainPage();
-    expect(
-      await screen.findByTestId("map", {}, { timeout: 5000 }),
-    ).toBeInTheDocument();
+    expect(await screen.findByTestId("map", {}, { timeout: 5000 })).toBeInTheDocument();
+
+    expect(screen.queryByText(/123 Main St/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/456 Oak Ave/)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "List" }));
+    expect(screen.getByRole("list", { name: "All partner locations" })).toBeInTheDocument();
+    expect(screen.queryByText(/123 Main St/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/456 Oak Ave/)).not.toBeInTheDocument();
   });
 });

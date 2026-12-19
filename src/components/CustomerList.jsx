@@ -244,12 +244,33 @@ const CustomerList = ({
     const user = users.find((u) => u.id === userId);
     const maxQuantity = user?.packageCount || 0;
     const raw = packageQuantities[userId];
-    const quantity = raw !== undefined ? Number(raw) : maxQuantity;
-    return Math.min(Math.max(1, quantity), maxQuantity);
+    const quantity = raw !== undefined && raw !== "" ? Number(raw) : maxQuantity;
+    return Number.isFinite(quantity)
+      ? Math.min(Math.max(1, Math.floor(quantity)), maxQuantity)
+      : maxQuantity;
+  };
+  const selectedCustomers = users.filter((user) =>
+    selectedUserIds.includes(user.id),
+  );
+  const allCustomersSelected =
+    users.length > 0 && selectedCustomers.length === users.length;
+
+  const toggleCustomerSelection = (userId) => {
+    if (selectedUserIds.includes(userId)) {
+      setSelectedUserIds((prev) => prev.filter((id) => id !== userId));
+      setPackageQuantities((prev) => {
+        const next = { ...prev };
+        delete next[userId];
+        return next;
+      });
+      return;
+    }
+
+    setSelectedUserIds((prev) => [...prev, userId]);
   };
 
   return (
-    <div className="customer-list" style={{ padding: "clamp(14px, 3.5vw, 24px)" }}>
+    <div className="customer-list" style={{ border:"solid 1px #d0d5dd", padding: "clamp(14px, 3.5vw, 24px)" }}>
       <div className="customer-list__header">
         <div>
           <div style={{ fontSize: 11, color: "#9a7412", letterSpacing: 1.2, textTransform: "uppercase", fontWeight: 800 }}>Package management</div>
@@ -305,24 +326,47 @@ const CustomerList = ({
         </button>
         <button
           type="button"
-          onClick={() => handleDeliverSelected()}
-          disabled={selectedUserIds.length === 0 || deliveringUserId}
+          onClick={() =>
+            setSelectedUserIds(
+              allCustomersSelected ? [] : users.map((user) => user.id),
+            )
+          }
+          disabled={Boolean(deliveringUserId)}
           style={{
             flex: "0 0 auto",
             whiteSpace: "nowrap",
             padding: "10px 16px",
-            background: selectedUserIds.length === 0 ? "#e4e7ec" : "#1557d6",
-            color: selectedUserIds.length === 0 ? "#667085" : "white",
+            fontSize: 13,
+            fontWeight: 700,
+            borderRadius: 10,
+            border: "1px solid #d0d5dd",
+            cursor: deliveringUserId ? "not-allowed" : "pointer",
+            background: "#fff",
+            color: "#344054",
+          }}
+        >
+          {allCustomersSelected ? "Clear selection" : "Select all customers"}
+        </button>
+        <button
+          type="button"
+          onClick={() => handleDeliverSelected()}
+          disabled={selectedCustomers.length === 0 || deliveringUserId}
+          style={{
+            flex: "0 0 auto",
+            whiteSpace: "nowrap",
+            padding: "10px 16px",
+            background: selectedCustomers.length === 0 ? "#e4e7ec" : "#1557d6",
+            color: selectedCustomers.length === 0 ? "#667085" : "white",
             border: "none",
             borderRadius: 10,
             fontWeight: 700,
             fontSize: 13,
-            cursor: selectedUserIds.length === 0 ? "not-allowed" : "pointer",
+            cursor: selectedCustomers.length === 0 ? "not-allowed" : "pointer",
           }}
         >
           {deliveringUserId
             ? "Delivering..."
-            : `Mark Selected as Delivered (${selectedUserIds.length})`}
+            : `Mark Selected as Delivered (${selectedCustomers.length})`}
         </button>
       </div>
 
@@ -355,6 +399,86 @@ const CustomerList = ({
                 background: getCustomerBackgroundColor(user),
               }}
             >
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
+                  gap: 8,
+                  minWidth: 170,
+                }}
+              >
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 9,
+                    fontWeight: 700,
+                    cursor: deliveringUserId ? "not-allowed" : "pointer",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedUserIds.includes(user.id)}
+                    disabled={Boolean(deliveringUserId)}
+                    onChange={() => toggleCustomerSelection(user.id)}
+                    aria-label={`Select ${user.name || "Unnamed user"}`}
+                    style={{ width: 18, height: 18, accentColor: "#1557d6" }}
+                  />
+                  <span>Select customer</span>
+                </label>
+                {selectedUserIds.includes(user.id) ? (
+                  <label
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 6,
+                      color: "#475467",
+                      fontSize: 12,
+                    }}
+                  >
+                    Deliver
+                    <input
+                      type="number"
+                      min="1"
+                      max={user.packageCount}
+                      step="1"
+                      value={
+                        packageQuantities[user.id] !== undefined
+                          ? packageQuantities[user.id]
+                          : user.packageCount
+                      }
+                      disabled={Boolean(deliveringUserId)}
+                      onChange={(event) =>
+                        setPackageQuantities((prev) => ({
+                          ...prev,
+                          [user.id]: event.target.value,
+                        }))
+                      }
+                      onBlur={() =>
+                        setPackageQuantities((prev) => ({
+                          ...prev,
+                          [user.id]: String(
+                            getNormalizedPackageQuantity(user.id),
+                          ),
+                        }))
+                      }
+                      aria-label={`Packages to deliver for ${user.name || "Unnamed user"}`}
+                      style={{
+                        width: 58,
+                        padding: "6px 5px",
+                        border: "1px solid #d0d5dd",
+                        borderRadius: 6,
+                      }}
+                    />
+                    of {user.packageCount} package{user.packageCount === 1 ? "" : "s"}
+                  </label>
+                ) : (
+                  <span style={{ color: "#475467", fontSize: 12 }}>
+                    {user.packageCount} package{user.packageCount === 1 ? "" : "s"} waiting
+                  </span>
+                )}
+              </div>
               <div style={{ flex: 1 }}>
                 <div
                   style={{

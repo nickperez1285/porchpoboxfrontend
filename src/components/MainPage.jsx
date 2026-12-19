@@ -689,18 +689,6 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
                         </button>
                         {expandedVendorIds.includes(vendor.id) && (
                           <div className="mp-vendor-detail">
-                            {(vendor.streetAddress || vendor.city) && (
-                              <div>
-                                {[
-                                  vendor.streetAddress,
-                                  vendor.city,
-                                  vendor.state,
-                                  vendor.zipCode,
-                                ]
-                                  .filter(Boolean)
-                                  .join(", ")}
-                              </div>
-                            )}
                             <div className="mp-vendor-detail__hours">
                               Hours:{" "}
                               {vendor.storeHours ||
@@ -812,11 +800,6 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
                           >
                             <span className="mp-map-list__name">
                               {vendor.businessName || "Partner location"}
-                            </span>
-                            <span className="mp-map-list__addr">
-                              {[vendor.streetAddress, vendor.city, vendor.state]
-                                .filter(Boolean)
-                                .join(", ")}
                             </span>
                             {userCoords && Number.isFinite(distance) && (
                               <span className="mp-map-list__dist">

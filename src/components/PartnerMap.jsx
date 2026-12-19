@@ -25,12 +25,7 @@ const MapRecenter = ({ center }) => {
 };
 
 const markerAriaLabel = (vendor) => {
-  const address = [vendor.streetAddress, vendor.city, vendor.state]
-    .filter(Boolean)
-    .join(", ");
-  return `Porch P.O. Box - ${vendor.businessName || "Partner location"}${
-    address ? `, ${address}` : ""
-  }`;
+  return `Porch P.O. Box - ${vendor.businessName || "Partner location"}`;
 };
 
 const MapA11y = ({ mapRef }) => {
@@ -102,19 +97,19 @@ const PartnerMap = ({
             }}
           >
             <Popup>
-              <strong>{vendor.businessName}</strong>
-              <br />
-              {[vendor.streetAddress, vendor.city, vendor.state]
-                .filter(Boolean)
-                .join(", ")}
+              <strong>{vendor.businessName || "Partner location"}</strong>
               {userCoords && Number.isFinite(distance) && (
                 <>
                   <br />
                   {formatDistance(distance)}
                 </>
               )}
-              <br />
-              {vendor.storeHours || vendor.store_hours || ""}
+              {(vendor.storeHours || vendor.store_hours) && (
+                <>
+                  <br />
+                  {vendor.storeHours || vendor.store_hours}
+                </>
+              )}
               {isPreferred(vendor.id) && (
                 <>
                   <br />

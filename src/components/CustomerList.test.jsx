@@ -284,4 +284,75 @@ describe("CustomerList", () => {
       ).toBeInTheDocument();
     });
   });
+
+  it("lets a partner select all customers and deliver a partial package count", async () => {
+    const onPackagesDelivered = jest.fn();
+    onSnapshot.mockImplementation((target, onNext) => {
+      onNext({
+        docs: [
+          createDoc("user-1", {
+            count: 3,
+            name: "Casey Customer",
+            email: "casey@example.com",
+          }),
+          createDoc("user-2", {
+            count: 2,
+            name: "Riley Customer",
+            email: "riley@example.com",
+          }),
+        ],
+      });
+      return jest.fn();
+    });
+
+    render(
+      <CustomerList
+        vendorId="partner-1"
+        partnerLocationName="Main Street"
+        onPackagesDelivered={onPackagesDelivered}
+      />,
+    );
+
+    await screen.findByText("Casey Customer");
+    fireEvent.click(screen.getByRole("button", { name: "Select all customers" }));
+    fireEvent.change(
+      screen.getByRole("spinbutton", {
+        name: "Packages to deliver for Casey Customer",
+      }),
+      { target: { value: "2" } },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Mark Selected as Delivered (2)",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(apiPost).toHaveBeenCalledWith(
+        "/api/notifications/package-delivery",
+        expect.objectContaining({
+          recipients: [
+            {
+              id: "user-1",
+              name: "Casey Customer",
+              email: "casey@example.com",
+              packageCount: 2,
+            },
+            {
+              id: "user-2",
+              name: "Riley Customer",
+              email: "riley@example.com",
+              packageCount: 2,
+            },
+          ],
+        }),
+      );
+    });
+    expect(window.confirm).toHaveBeenCalledWith(
+      "Deliver 4 package(s) for 2 customer(s)?",
+    );
+    await waitFor(() => {
+      expect(onPackagesDelivered).toHaveBeenCalledWith(4);
+    });
+  });
 });
