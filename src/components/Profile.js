@@ -325,15 +325,7 @@ const Profile = ({ user }) => {
                     <span>📦</span> Your Package Delivery Address
                   </div>
                   <div className="address-visual-box">
-                    {profileData.prefLocation.partnerContactName && (
-                      <div className="profile-address-name">
-                        {profileData.prefLocation.partnerContactName}
-                      </div>
-                    )}
-                    <div className="profile-address-vendor">
-                      HOLD FOR {customerName}
-                    </div>
-                    <div className="profile-address-vendor">
+                    <div className="profile-address-name">
                       {profileData.prefLocation.id ? (
                         <Link
                           to={`/partner/${profileData.prefLocation.id}`}
@@ -360,6 +352,14 @@ const Profile = ({ user }) => {
                       ) : (
                         profileData.prefLocation.businessName
                       )}
+                    </div>
+                    {profileData.prefLocation.partnerContactName && (
+                      <div className="profile-address-vendor">
+                        {profileData.prefLocation.partnerContactName}
+                      </div>
+                    )}
+                    <div className="profile-address-vendor">
+                      HOLD FOR {customerName}
                     </div>
                     {profileData.prefLocation.streetAddress ? (
                       <div className="profile-address-text">

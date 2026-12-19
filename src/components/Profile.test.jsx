@@ -133,6 +133,13 @@ describe("Profile Component", () => {
     expect(screen.getAllByText(/Test Partner/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/123 Main St/i).length).toBeGreaterThan(0);
     expect(screen.getByText("Alex Rivera")).toBeInTheDocument();
+    expect(
+      screen
+        .getByText("Your Package Delivery Address")
+        .closest(".profile-address-card")
+        .querySelector(".address-visual-box")
+        .firstElementChild,
+    ).toHaveTextContent("Test Partner");
     expect(screen.getByText("Accepted by partner")).toBeInTheDocument();
     expect(screen.getByText("TESTCODE")).toBeInTheDocument();
     expect(screen.getByText("5")).toBeInTheDocument(); // Packages Delivered
