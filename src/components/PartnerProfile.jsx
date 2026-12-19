@@ -171,10 +171,10 @@ const PartnerProfile = ({ user, partnerProfile }) => {
           <div className="partner-profile-details-grid">
             <section className="partner-profile-details-section">
               <h4 className="partner-profile-details-title">
-                Business Information
+                Partner Information
               </h4>
               <div className="partner-info-group">
-                <div className="partner-info-label">Business Name</div>
+                <div className="partner-info-label">Location Listing Name</div>
                 <div className="partner-info-value">
                   {partnerProfile.businessName || "Not provided"}
                 </div>

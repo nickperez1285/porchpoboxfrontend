@@ -325,11 +325,11 @@ const Profile = ({ user }) => {
                     <span>📦</span> Your Package Delivery Address
                   </div>
                   <div className="address-visual-box">
-                    <div className="profile-address-name">
-                      {customerName === "[customer name]"
-                        ? "Your Name"
-                        : customerName}
-                    </div>
+                    {profileData.prefLocation.partnerContactName && (
+                      <div className="profile-address-name">
+                        {profileData.prefLocation.partnerContactName}
+                      </div>
+                    )}
                     <div className="profile-address-vendor">
                       HOLD FOR {customerName}
                     </div>
@@ -410,7 +410,7 @@ const Profile = ({ user }) => {
                     setTimeout(() => setAddressCopied(false), 2000); // Reset after 2 seconds
 
                     const addr = [
-                      customerName,
+                      profileData.prefLocation.partnerContactName || "",
                       `HOLD FOR ${customerName}`,
                       profileData.prefLocation.businessName,
                       profileData.prefLocation.streetAddress,
@@ -421,12 +421,67 @@ const Profile = ({ user }) => {
                       ]
                         .filter(Boolean)
                         .join(", "),
-                    ].join("\n");
+                    ]
+                      .filter(Boolean)
+                      .join("\n");
                     navigator.clipboard.writeText(addr);
                   }}
                 >
                   {addressCopied ? "✅ Copied!" : "📋 Copy Address"}
                 </button>
+              </div>
+            </div>
+          ) : hasPrefLocation ? (
+            <div className="profile-location-cta profile-location-cta--pending">
+              <div className="profile-location-cta-icon" aria-hidden="true">
+                ⏳
+              </div>
+              <div className="profile-location-cta-body">
+                <div className="profile-address-label">
+                  Preferred Location Status
+                </div>
+                <div
+                  className="profile-location-cta-title"
+                  role="status"
+                >
+                  Awaiting partner approval
+                </div>
+                <p className="profile-location-pending-text">
+                  Your request was sent to{" "}
+                  <strong>{profileData.prefLocation.businessName}</strong>.
+                  Your shipping address will appear after the partner accepts
+                  you as a customer.
+                </p>
+                <div className="profile-location-pending-actions">
+                  <Link
+                    to="/profile/settings?highlight=location"
+                    className="profile-location-pending-link"
+                  >
+                    Change location
+                  </Link>
+                  {profileData.prefLocation.email ? (
+                    <a
+                      href={`mailto:${profileData.prefLocation.email}`}
+                      className="profile-location-pending-link"
+                    >
+                      Contact partner
+                    </a>
+                  ) : profileData.prefLocation.phoneNumber ? (
+                    <a
+                      href={`tel:${profileData.prefLocation.phoneNumber}`}
+                      className="profile-location-pending-link"
+                    >
+                      Contact partner
+                    </a>
+                  ) : (
+                    <Link
+                      to={`/partner/${profileData.prefLocation.id}`}
+                      className="profile-location-pending-link"
+                    >
+                      Contact partner
+                    </Link>
+                  )}
+                </div>
               </div>
             </div>
           ) : (

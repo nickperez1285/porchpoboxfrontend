@@ -439,9 +439,45 @@
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
 }
 
+.profile-location-cta--pending {
+  align-items: flex-start;
+}
+
+.profile-location-pending-text {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.profile-location-pending-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.profile-location-pending-link {
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.profile-location-pending-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
 @media (max-width: 600px) {
   .profile-location-cta {
     flex-wrap: wrap;
+  }
+
+  .profile-location-pending-actions {
+    justify-content: center;
   }
 }
 

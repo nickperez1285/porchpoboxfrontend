@@ -100,6 +100,7 @@ describe("Profile Component", () => {
       prefLocation: {
         id: "partner123",
         businessName: "Test Partner",
+        partnerContactName: "Alex Rivera",
         streetAddress: "123 Main St",
         city: "Anytown",
         state: "CA",
@@ -131,6 +132,7 @@ describe("Profile Component", () => {
     expect(screen.getByText("test@example.com")).toBeInTheDocument();
     expect(screen.getAllByText(/Test Partner/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/123 Main St/i).length).toBeGreaterThan(0);
+    expect(screen.getByText("Alex Rivera")).toBeInTheDocument();
     expect(screen.getByText("Accepted by partner")).toBeInTheDocument();
     expect(screen.getByText("TESTCODE")).toBeInTheDocument();
     expect(screen.getByText("5")).toBeInTheDocument(); // Packages Delivered
@@ -502,6 +504,7 @@ describe("Profile Component", () => {
             streetAddress: "123 Main St",
             city: "Portland",
             state: "OR",
+            email: "partner@example.com",
             status: "pending",
           },
         }),
@@ -515,7 +518,18 @@ describe("Profile Component", () => {
 
     renderProfile();
 
-    expect(await screen.findByText("Pending partner approval")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Awaiting partner approval"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Select Location" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getAllByRole("link", { name: "Change location" })[0],
+    ).toHaveAttribute("href", "/profile/settings?highlight=location");
+    expect(
+      screen.getByRole("link", { name: "Contact partner" }),
+    ).toHaveAttribute("href", "mailto:partner@example.com");
     expect(screen.queryByText("123 Main St, Portland, OR")).not.toBeInTheDocument();
   });
 
