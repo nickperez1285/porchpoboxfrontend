@@ -921,3 +921,20 @@
     text-align: left;
   }
 }
+.profile-inline-partner-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.location-partner-detail {
+  color: #667085;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.location-partner-detail a {
+  color: #1557d6;
+  text-decoration: none;
+}

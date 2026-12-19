@@ -107,6 +107,10 @@ describe("CustomerList", () => {
       <CustomerList vendorId="partner-1" partnerLocationName="Main Street" />,
     );
 
+    expect(
+      screen.getByRole("link", { name: /Check In Packages/i }),
+    ).toHaveAttribute("href", "/partner/package-check-in");
+
     const userEl = await screen.findByText("Trial User");
     const row = userEl.closest("li");
     // Wait for userDetails to load and re-render

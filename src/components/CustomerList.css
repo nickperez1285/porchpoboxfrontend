@@ -25,6 +25,45 @@
   text-align: center;
 }
 
+.customer-list__check-in-action {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 18px;
+}
+
+.customer-list__check-in-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: min(100%, 260px);
+  min-height: 48px;
+  padding: 0 24px;
+  border: 2px solid #172033;
+  border-radius: 12px;
+  background: #e4bd52;
+  box-shadow: 0 6px 16px rgba(154, 116, 18, 0.2);
+  color: #172033;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+.customer-list__check-in-button:hover {
+  background: #f2cf70;
+  box-shadow: 0 8px 20px rgba(154, 116, 18, 0.28);
+  transform: translateY(-1px);
+}
+
+.customer-list__check-in-button:focus-visible {
+  outline: 3px solid rgba(21, 87, 214, 0.35);
+  outline-offset: 3px;
+}
+
 .customer-list__package-card {
   display: flex;
   flex-wrap: wrap;

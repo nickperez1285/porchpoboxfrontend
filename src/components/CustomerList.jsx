@@ -330,6 +330,16 @@ const CustomerList = ({
         </span>
       </div>
 
+      <div className="customer-list__check-in-action">
+        <a
+          href="/partner/package-check-in"
+          className="customer-list__check-in-button"
+        >
+          <span aria-hidden="true">＋</span>
+          Check In Packages
+        </a>
+      </div>
+
       <div
         className="customer-list__toolbar"
         style={{

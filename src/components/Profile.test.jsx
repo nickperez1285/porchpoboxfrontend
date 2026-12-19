@@ -11,7 +11,7 @@ import { BrowserRouter as Router } from "react-router-dom";
 import Profile from "./Profile";
 import { auth } from "../firebase";
 import { apiPost } from "../utils/apiClient";
-import { collection, doc, onSnapshot } from "firebase/firestore";
+import { collection, doc, getDoc, onSnapshot } from "firebase/firestore";
 
 // Mock Firebase modules
 jest.mock("../firebase", () => ({
@@ -53,6 +53,7 @@ describe("Profile Component", () => {
     onSnapshot.mockClear();
     doc.mockClear();
     collection.mockClear();
+    getDoc.mockResolvedValue({ exists: () => false });
     apiPost.mockReset();
     apiPost.mockResolvedValue({
       ok: true,
@@ -139,7 +140,7 @@ describe("Profile Component", () => {
         .closest(".profile-address-card")
         .querySelector(".address-visual-box")
         .firstElementChild,
-    ).toHaveTextContent("Test Partner");
+    ).toHaveTextContent("Alex Rivera");
     expect(screen.getByText("Accepted by partner")).toBeInTheDocument();
     expect(screen.getByText("TESTCODE")).toBeInTheDocument();
     expect(screen.getByText("5")).toBeInTheDocument(); // Packages Delivered
@@ -268,7 +269,7 @@ describe("Profile Component", () => {
     ).not.toBeInTheDocument();
   });
 
-  test("partner name links to partner page in delivery address card", async () => {
+  test("partner name is displayed in the delivery address card", async () => {
     const mockUserData = {
       name: "Test User",
       email: "test@example.com",
@@ -294,13 +295,7 @@ describe("Profile Component", () => {
 
     renderProfile();
 
-    const partnerLinks = screen.getAllByText("Test Partner");
-    partnerLinks.forEach((link) => {
-      expect(link.closest("a")).toHaveAttribute(
-        "href",
-        "/partner/partner123",
-      );
-    });
+    expect(screen.getAllByText("Test Partner").length).toBeGreaterThan(0);
   });
 
   test("package history item links to partner page", async () => {
@@ -468,7 +463,7 @@ describe("Profile Component", () => {
     ).not.toBeInTheDocument();
   });
 
-  test("preferred location name links to partner page", async () => {
+  test("shows preferred partner information inline", async () => {
     const mockUserData = {
       name: "Test User",
       email: "test@example.com",
@@ -476,8 +471,25 @@ describe("Profile Component", () => {
       prefLocation: {
         id: "loc-456",
         businessName: "My Partner",
+        status: "accepted",
       },
     };
+    getDoc.mockResolvedValue({
+      exists: () => true,
+      id: "loc-456",
+      data: () => ({
+        businessName: "My Partner",
+        firstName: "Alex",
+        lastName: "Rivera",
+        streetAddress: "123 Main St",
+        city: "Portland",
+        state: "OR",
+        zipCode: "97201",
+        phoneNumber: "555-0100",
+        email: "partner@example.com",
+        storeHours: "Mon-Fri 9-5",
+      }),
+    });
 
     mockOnSnapshot.mockImplementationOnce((_ref, callback) => {
       callback({ exists: () => true, data: () => mockUserData });
@@ -490,12 +502,17 @@ describe("Profile Component", () => {
 
     renderProfile();
 
-    await waitFor(() => {
-      const partnerLinks = screen.getAllByText("My Partner");
-      // The link should have the correct href
-      const linkEl = partnerLinks[0].closest("a");
-      expect(linkEl).toHaveAttribute("href", "/partner/loc-456");
-    });
+    expect(await screen.findByText("123 Main St, Portland, OR, 97201")).toBeInTheDocument();
+    expect(screen.getByText(/Contact: Alex Rivera/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "555-0100" })).toHaveAttribute(
+      "href",
+      "tel:555-0100",
+    );
+    expect(screen.getByRole("link", { name: "partner@example.com" })).toHaveAttribute(
+      "href",
+      "mailto:partner@example.com",
+    );
+    expect(screen.getByText("Hours: Mon-Fri 9-5")).toBeInTheDocument();
   });
 
   test("shows pending location status and hides the shipping address", async () => {
@@ -569,6 +586,9 @@ describe("Profile Component", () => {
     renderProfile();
 
     expect(await screen.findByText("Pending partner approval")).toBeInTheDocument();
+    expect(
+      screen.getByText("How to set up your Porch P.O. Box delivery address"),
+    ).toBeInTheDocument();
     expect(screen.queryByText("123 Main St, Portland, OR")).not.toBeInTheDocument();
 
     act(() => {
@@ -591,6 +611,9 @@ describe("Profile Component", () => {
     });
 
     expect(screen.getByText("Accepted by partner")).toBeInTheDocument();
+    expect(
+      screen.getByText("How to use your Porch P.O. Box delivery address"),
+    ).toBeInTheDocument();
     expect(screen.getAllByText(/123 Main St/).length).toBeGreaterThan(0);
     expect(screen.getByText("test@example.com")).toBeInTheDocument();
 
@@ -607,7 +630,19 @@ describe("Profile Component", () => {
     });
 
     expect(screen.queryByText("Accepted by partner")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("How to set up your Porch P.O. Box delivery address"),
+    ).toBeInTheDocument();
     expect(screen.getByText("Getting Started")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Select Location" })).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("checkbox", {
+        name: "Hide these instructions from my profile",
+      }),
+    );
+    expect(
+      screen.queryByText("How to set up your Porch P.O. Box delivery address"),
+    ).not.toBeInTheDocument();
   });
 });
