@@ -399,7 +399,24 @@ const UserSettings = ({ user }) => {
                 <div style={{ fontWeight: 600, fontSize: 17, marginBottom: 4 }}>
                   {profileData.prefLocation.businessName}
                 </div>
-                {profileData.prefLocation.streetAddress && (
+                <div
+                  role="status"
+                  style={{
+                    marginBottom: 4,
+                    color:
+                      profileData.prefLocation.status === "pending"
+                        ? "#856404"
+                        : "#1a7f37",
+                    fontSize: 13,
+                    fontWeight: 700,
+                  }}
+                >
+                  {profileData.prefLocation.status === "pending"
+                    ? "Pending partner approval"
+                    : "Accepted by partner"}
+                </div>
+                {profileData.prefLocation.status !== "pending" &&
+                  profileData.prefLocation.streetAddress && (
                   <div style={{ color: "#666", fontSize: 14 }}>
                     {[
                       profileData.prefLocation.streetAddress,
@@ -408,6 +425,11 @@ const UserSettings = ({ user }) => {
                     ]
                       .filter(Boolean)
                       .join(", ")}
+                  </div>
+                  )}
+                {profileData.prefLocation.status === "pending" && (
+                  <div style={{ color: "#667085", fontSize: 13 }}>
+                    The shipping address will appear after partner approval.
                   </div>
                 )}
               </>

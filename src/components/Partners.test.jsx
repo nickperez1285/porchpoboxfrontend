@@ -6,6 +6,7 @@ import Partners from "./Partners";
 
 jest.mock("../firebase", () => ({ db: {} }));
 jest.mock("./CustomerList", () => () => null);
+jest.mock("./PartnerCustomerApprovals", () => () => null);
 jest.mock("firebase/firestore", () => ({
   collection: jest.fn((db, ...segments) => ({
     collectionName: segments[segments.length - 1],

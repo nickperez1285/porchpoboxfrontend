@@ -44,6 +44,7 @@ describe("Profile Component", () => {
   let consoleErrorSpy;
 
   beforeEach(() => {
+    window.localStorage.clear();
     // Reset mocks before each test
     mockNavigate.mockClear();
     mockOnSnapshot = onSnapshot;
@@ -96,6 +97,7 @@ describe("Profile Component", () => {
         city: "Anytown",
         state: "CA",
         zipCode: "12345",
+        status: "accepted",
       },
       referralCode: "TESTCODE",
       packagesDelivered: 5,
@@ -122,6 +124,7 @@ describe("Profile Component", () => {
     expect(screen.getByText("test@example.com")).toBeInTheDocument();
     expect(screen.getAllByText(/Test Partner/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/123 Main St/i).length).toBeGreaterThan(0);
+    expect(screen.getByText("Accepted by partner")).toBeInTheDocument();
     expect(screen.getByText("TESTCODE")).toBeInTheDocument();
     expect(screen.getByText("5")).toBeInTheDocument(); // Packages Delivered
 
@@ -155,7 +158,7 @@ describe("Profile Component", () => {
       return mockUnsubscribe;
     });
 
-    renderProfile();
+    const { unmount } = renderProfile();
 
     await waitFor(() => {
       expect(consoleErrorSpy).toHaveBeenCalledWith(
@@ -168,7 +171,7 @@ describe("Profile Component", () => {
     expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
   });
 
-  test("shows location selection prompt when prefLocation is not set", async () => {
+  test("shows dismissible setup instructions when prefLocation is not set", async () => {
     const mockUserData = {
       name: "Test User",
       email: "test@example.com",
@@ -185,22 +188,58 @@ describe("Profile Component", () => {
       return mockUnsubscribe;
     });
 
-    renderProfile();
+    const { unmount } = renderProfile();
 
     expect(
-      screen.getByText("Your Package Delivery Address"),
+      screen.getByText("Getting Started"),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Please select your preferred Porch P.O. Box location",
+        "How to set up your Porch P.O. Box delivery address",
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("You need to choose a partner location before subscribing."),
+      screen.getByText("Choose your preferred Porch P.O. Box location."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Check for verification from your partner that you have been accepted as their client by email or on your user page.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Your shipping address and contact information will be shown after your partner has accepted you.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "When shipping to your partner, put your name, c/o Porch P.O. Box, and the partner address.",
+      ),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Select Location" }),
     ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("checkbox", {
+        name: "Hide these instructions from my profile",
+      }),
+    );
+
+    expect(
+      screen.queryByText("How to set up your Porch P.O. Box delivery address"),
+    ).not.toBeInTheDocument();
+    expect(
+      window.localStorage.getItem(
+        "porchpobox:profile-location-instructions-hidden:test-uid",
+      ),
+    ).toBe("true");
+
+    unmount();
+    renderProfile();
+    expect(
+      screen.queryByText("How to set up your Porch P.O. Box delivery address"),
+    ).not.toBeInTheDocument();
   });
 
   test("partner name links to partner page in delivery address card", async () => {
@@ -378,5 +417,106 @@ describe("Profile Component", () => {
       const linkEl = partnerLinks[0].closest("a");
       expect(linkEl).toHaveAttribute("href", "/partner/loc-456");
     });
+  });
+
+  test("shows pending location status and hides the shipping address", async () => {
+    mockOnSnapshot.mockImplementationOnce((_ref, callback) => {
+      callback({
+        exists: () => true,
+        data: () => ({
+          name: "Test User",
+          email: "test@example.com",
+          prefLocation: {
+            id: "loc-456",
+            businessName: "Pending Partner",
+            streetAddress: "123 Main St",
+            city: "Portland",
+            state: "OR",
+            status: "pending",
+          },
+        }),
+      });
+      return mockUnsubscribe;
+    });
+    mockOnSnapshot.mockImplementationOnce((_ref, callback) => {
+      callback({ docs: [] });
+      return mockUnsubscribe;
+    });
+
+    renderProfile();
+
+    expect(await screen.findByText("Pending partner approval")).toBeInTheDocument();
+    expect(screen.queryByText("123 Main St, Portland, OR")).not.toBeInTheDocument();
+  });
+
+  test("reflects partner acceptance and rejection on the customer profile", async () => {
+    let profileListener;
+    mockOnSnapshot.mockImplementation((_ref, callback) => {
+      if (_ref === "user-doc") {
+        profileListener = callback;
+        callback({
+          exists: () => true,
+          data: () => ({
+            name: "Test User",
+            email: "test@example.com",
+            prefLocation: {
+              id: "loc-456",
+              businessName: "Pending Partner",
+              streetAddress: "123 Main St",
+              city: "Portland",
+              state: "OR",
+              status: "pending",
+            },
+          }),
+        });
+      } else {
+        callback({ docs: [] });
+      }
+      return mockUnsubscribe;
+    });
+
+    renderProfile();
+
+    expect(await screen.findByText("Pending partner approval")).toBeInTheDocument();
+    expect(screen.queryByText("123 Main St, Portland, OR")).not.toBeInTheDocument();
+
+    act(() => {
+      profileListener({
+        exists: () => true,
+        data: () => ({
+          name: "Test User",
+          email: "test@example.com",
+          prefLocation: {
+            id: "loc-456",
+            businessName: "Pending Partner",
+            streetAddress: "123 Main St",
+            city: "Portland",
+            state: "OR",
+            zipCode: "97201",
+            status: "accepted",
+          },
+        }),
+      });
+    });
+
+    expect(screen.getByText("Accepted by partner")).toBeInTheDocument();
+    expect(screen.getAllByText(/123 Main St/).length).toBeGreaterThan(0);
+    expect(screen.getByText("test@example.com")).toBeInTheDocument();
+
+    act(() => {
+      profileListener({
+        exists: () => true,
+        data: () => ({
+          name: "Test User",
+          email: "test@example.com",
+          prefLocation: null,
+          prefLocationRejectedAt: new Date(),
+        }),
+      });
+    });
+
+    expect(screen.queryByText("Accepted by partner")).not.toBeInTheDocument();
+    expect(screen.getByText("Getting Started")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Select Location" })).toBeInTheDocument();
   });
 });

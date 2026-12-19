@@ -166,8 +166,16 @@ const SubscriptionSettings = ({ user, profileData }) => {
     // Require preferred location before subscribing
     try {
       const userSnap = await getDoc(doc(db, "users", getCurrentUser().uid));
-      if (!userSnap.exists() || !userSnap.data().prefLocation) {
-        setShowPrefModal(true);
+      if (
+        !userSnap.exists() ||
+        !userSnap.data().prefLocation ||
+        userSnap.data().prefLocation.status === "pending"
+      ) {
+        if (!userSnap.exists() || !userSnap.data().prefLocation) {
+          setShowPrefModal(true);
+        } else {
+          setError("Your preferred location is still awaiting partner approval.");
+        }
         return;
       }
     } catch (err) {
@@ -217,9 +225,15 @@ const SubscriptionSettings = ({ user, profileData }) => {
       {showPrefModal && (
         <PrefLocationModal
           user={auth.currentUser || user}
-          onDone={() => {
+          onDone={(location) => {
             setShowPrefModal(false);
-            proceedToCheckout();
+            if (location?.status === "accepted") {
+              proceedToCheckout();
+            } else if (location) {
+              setError(
+                "Your preferred location request was sent and is awaiting partner approval.",
+              );
+            }
           }}
           required
         />

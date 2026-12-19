@@ -91,6 +91,7 @@ describe("OneTimeProduct (ProductList)", () => {
     });
 
     const signupBtn = screen.getByText(/Sign Up For 1 Month/i);
+    await waitFor(() => expect(signupBtn).toBeEnabled());
     fireEvent.click(signupBtn);
 
     // The fetch mock returns empty priceIds, so the selected plan has no priceId
@@ -135,8 +136,8 @@ describe("OneTimeProduct (ProductList)", () => {
       );
     });
 
-    await screen.findByText(/Sign Up For 1 Month/i);
-    const signupBtn = screen.getByText(/Sign Up For 1 Month/i);
+    const signupBtn = await screen.findByText(/Sign Up For 1 Month/i);
+    await waitFor(() => expect(signupBtn).toBeEnabled());
     fireEvent.click(signupBtn);
 
     await waitFor(() => {

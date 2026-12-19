@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import CustomerList from "./CustomerList";
+import PartnerCustomerApprovals from "./PartnerCustomerApprovals";
 import { db } from "../firebase";
 import "./Partners.css";
 
@@ -386,6 +387,10 @@ const Partners = ({ user, partnerProfile, authLoading }) => {
           <Link to="/partner/activity-log" style={quickLinkStyle}>Activity Log <span aria-hidden="true">↗</span></Link>
           <Link to="/partner/profile" style={quickLinkStyle}>Partner Profile <span aria-hidden="true">↗</span></Link>
         </nav>
+
+        <section className="partner-dashboard__section partner-dashboard__customers" style={cardStyle}>
+          <PartnerCustomerApprovals />
+        </section>
 
         <section className="partner-dashboard__section partner-dashboard__customers" style={cardStyle}>
           <CustomerList vendorId={partnerProfile.id} partnerLocationName={partnerProfile.businessName || partnerProfile.streetAddress || "Unnamed partner"} onPackagesDelivered={handlePackagesDelivered} />

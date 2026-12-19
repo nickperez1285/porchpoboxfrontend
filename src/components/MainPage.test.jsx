@@ -75,7 +75,15 @@ describe("MainPage", () => {
     });
     apiPost.mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve({ success: true }),
+      json: () =>
+        Promise.resolve({
+          success: true,
+          prefLocation: {
+            id: "v1",
+            businessName: "Main Street Shop",
+            status: "pending",
+          },
+        }),
     });
   });
 
@@ -189,8 +197,11 @@ describe("MainPage", () => {
       );
     });
     expect(
-      await screen.findByText(/is now your preferred Porch P\.O\. Box/i),
+      await screen.findByText(/pending partner approval/i),
     ).toBeInTheDocument();
+    expect(screen.getByLabelText("Your preferred location")).toHaveTextContent(
+      "Pending approval",
+    );
   });
 
   it("shows active membership access for trial user", async () => {

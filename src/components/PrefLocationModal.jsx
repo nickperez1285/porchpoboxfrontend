@@ -46,7 +46,7 @@ const PrefLocationModal = ({ onDone, required = false }) => {
           `${result.message || "Unable to update preferred location."}${lockMessage}`,
         );
       }
-      onDone();
+      onDone(result.prefLocation);
     } catch (err) {
       console.error("Error saving preferred location:", err);
       setSaveError(

@@ -29,6 +29,7 @@ const PLAN_CONFIG = [
 
 const ProductList = ({ user, compact = false }) => {
   const [priceIds, setPriceIds] = useState(null);
+  const [priceLoading, setPriceLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,7 +39,10 @@ const ProductList = ({ user, compact = false }) => {
       .then((data) => {
         if (!cancelled) setPriceIds(data.priceIds);
       })
-      .catch((err) => console.error("[stripe-config] Error:", err));
+      .catch((err) => console.error("[stripe-config] Error:", err))
+      .finally(() => {
+        if (!cancelled) setPriceLoading(false);
+      });
     return () => {
       cancelled = true;
     };
@@ -69,9 +73,17 @@ const ProductList = ({ user, compact = false }) => {
     // Check if user has a preferred location set
     try {
       const userSnap = await getDoc(doc(db, "users", user.uid));
-      if (!userSnap.exists() || !userSnap.data().prefLocation) {
+      if (
+        !userSnap.exists() ||
+        !userSnap.data().prefLocation ||
+        userSnap.data().prefLocation.status === "pending"
+      ) {
         setLoadingPlanId("");
-        setShowPrefModal(true);
+        if (!userSnap.exists() || !userSnap.data().prefLocation) {
+          setShowPrefModal(true);
+        } else {
+          setError("Your preferred location is still awaiting partner approval.");
+        }
         return;
       }
     } catch (err) {
@@ -143,9 +155,15 @@ const ProductList = ({ user, compact = false }) => {
       {showPrefModal && user && (
         <PrefLocationModal
           user={user}
-          onDone={() => {
+          onDone={(location) => {
             setShowPrefModal(false);
-            proceedToCheckout();
+            if (location?.status === "accepted") {
+              proceedToCheckout();
+            } else if (location) {
+              setError(
+                "Your preferred location request was sent and is awaiting partner approval.",
+              );
+            }
           }}
           required
         />
@@ -179,7 +197,7 @@ const ProductList = ({ user, compact = false }) => {
             type="button"
             className="btn btn-dark hover:btn-outline mp-btn mp-btn--dark"
             onClick={startCheckout}
-            disabled={Boolean(loadingPlanId)}
+            disabled={priceLoading || Boolean(loadingPlanId)}
           >
             {loadingPlanId
               ? "Starting sign up..."

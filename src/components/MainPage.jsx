@@ -348,11 +348,13 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
         throw new Error(result.message || "Could not save your preferred location.");
       }
       setPrefLocation({
-        id: vendor.id,
-        businessName: vendor.businessName || "Unknown",
+        ...(result.prefLocation || {
+          id: vendor.id,
+          businessName: vendor.businessName || "Unknown",
+        }),
       });
       setPrefMessage(
-        `${vendor.businessName || "This location"} is now your preferred Porch P.O. Box.`,
+        `${vendor.businessName || "This location"} received your request. Your preferred location is pending partner approval.`,
       );
     } catch (err) {
       console.error("Error saving preferred location:", err);
@@ -674,7 +676,9 @@ const MainPage = ({ user, userStatus, partnerProfile }) => {
                                 className="mp-vendor-badge"
                                 aria-label="Your preferred location"
                               >
-                                ✓ Preferred
+                                {prefLocation?.status === "pending"
+                                  ? "Pending approval"
+                                  : "✓ Preferred"}
                               </span>
                             )}
                             <span

@@ -13,12 +13,23 @@ const SectionLabel = ({ children }) => (
   <div className="section-label">{children}</div>
 );
 
+const locationInstructionsStorageKey = (userId) =>
+  `porchpobox:profile-location-instructions-hidden:${userId}`;
+
 const Profile = ({ user }) => {
   const [profileData, setProfileData] = useState(null);
   const [packageHistory, setPackageHistory] = useState([]);
   const [packagesLoading, setPackagesLoading] = useState(false);
   const [packageNotice, setPackageNotice] = useState(null);
   const [showPrefModal, setShowPrefModal] = useState(false);
+  const [locationInstructionsHidden, setLocationInstructionsHidden] = useState(
+    () =>
+      user?.uid
+        ? window.localStorage.getItem(
+            locationInstructionsStorageKey(user.uid),
+          ) === "true"
+        : false,
+  );
   const customerName =
     user.displayName || profileData?.name || "[customer name]";
 
@@ -163,6 +174,18 @@ const Profile = ({ user }) => {
       profileData.prefLocation.businessName ||
       profileData.prefLocation.streetAddress)
   );
+  const hasAcceptedPrefLocation =
+    hasPrefLocation && profileData.prefLocation.status !== "pending";
+
+  const hideLocationInstructions = () => {
+    setLocationInstructionsHidden(true);
+    if (user?.uid) {
+      window.localStorage.setItem(
+        locationInstructionsStorageKey(user.uid),
+        "true",
+      );
+    }
+  };
 
   return (
     <div className="profile-wrap">
@@ -267,7 +290,7 @@ const Profile = ({ user }) => {
               onDone={() => setShowPrefModal(false)}
             />
           )}
-          {hasPrefLocation ? (
+          {hasAcceptedPrefLocation ? (
             <div className="profile-address-card">
               <div className="profile-address-header">
                 <div>
@@ -291,6 +314,22 @@ const Profile = ({ user }) => {
                         >
                           {profileData.prefLocation.businessName}
                         </Link>
+                      ) : hasPrefLocation ? (
+                        <div className="profile-location-cta">
+                          <div className="profile-location-cta-icon">⏳</div>
+                          <div className="profile-location-cta-body">
+                            <div className="profile-address-label">
+                              Pending Partner Approval
+                            </div>
+                            <div className="profile-location-cta-title">
+                              Your request was sent to {profileData.prefLocation.businessName}
+                            </div>
+                            <p style={{ margin: "8px 0 0", color: "#667085", fontSize: 13 }}>
+                              Your shipping address will be shown here after the partner
+                              accepts you as a customer.
+                            </p>
+                          </div>
+                        </div>
                       ) : (
                         profileData.prefLocation.businessName
                       )}
@@ -364,19 +403,45 @@ const Profile = ({ user }) => {
               </div>
             </div>
           ) : (
-            profileData && (
+            profileData &&
+            !locationInstructionsHidden && (
               <div className="profile-location-cta">
                 <div className="profile-location-cta-icon">📍</div>
                 <div className="profile-location-cta-body">
                   <div className="profile-address-label">
-                    <span>📦</span> Your Package Delivery Address
+                    <span>📦</span> Getting Started
                   </div>
                   <div className="profile-location-cta-title">
-                    Please select your preferred Porch P.O. Box location
+                    How to set up your Porch P.O. Box delivery address
                   </div>
-                  <div className="profile-location-cta-sub">
-                    You need to choose a partner location before subscribing.
-                  </div>
+                  <ol className="profile-location-instructions">
+                    <li>
+                      Choose your preferred Porch P.O. Box location.
+                    </li>
+                    <li>
+                      Check for verification from your partner that you have
+                      been accepted as their client by email or on your user
+                      page.
+                    </li>
+                    <li>
+                      Your shipping address and contact information will be
+                      shown after your partner has accepted you.
+                    </li>
+                    <li>
+                      When shipping to your partner, put your name, c/o Porch
+                      P.O. Box, and the partner address.
+                    </li>
+                  </ol>
+                  <label className="profile-location-instructions-dismiss">
+                    <input
+                      type="checkbox"
+                      checked={false}
+                      onChange={(event) => {
+                        if (event.target.checked) hideLocationInstructions();
+                      }}
+                    />
+                    Hide these instructions from my profile
+                  </label>
                 </div>
                 <button
                   type="button"
@@ -466,7 +531,7 @@ const Profile = ({ user }) => {
 
             {/* Preferred Location */}
             <div
-              className={`card-section ${profileData?.prefLocation ? "card-section--location-ok" : "card-section--location-warn"}`}
+              className={`card-section ${profileData?.prefLocation?.status !== "pending" && profileData?.prefLocation ? "card-section--location-ok" : "card-section--location-warn"}`}
             >
               <div className="section-label-inner">Preferred Location</div>
               {profileData?.prefLocation ? (
@@ -483,7 +548,24 @@ const Profile = ({ user }) => {
                       profileData.prefLocation.businessName
                     )}
                   </div>
-                  {profileData.prefLocation.streetAddress && (
+                  <div
+                    role="status"
+                    style={{
+                      margin: "6px 0",
+                      color:
+                        profileData.prefLocation.status === "pending"
+                          ? "#856404"
+                          : "#1a7f37",
+                      fontSize: 13,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {profileData.prefLocation.status === "pending"
+                      ? "Pending partner approval"
+                      : "Accepted by partner"}
+                  </div>
+                  {profileData.prefLocation.status !== "pending" &&
+                    profileData.prefLocation.streetAddress && (
                     <div className="location-address">
                       {[
                         profileData.prefLocation.streetAddress,
@@ -493,6 +575,12 @@ const Profile = ({ user }) => {
                         .filter(Boolean)
                         .join(", ")}
                     </div>
+                    )}
+                  {profileData.prefLocation.status === "pending" && (
+                    <p style={{ margin: "6px 0 0", color: "#667085", fontSize: 13 }}>
+                      The shipping address will appear after the partner accepts
+                      your request.
+                    </p>
                   )}
                   <div className="location-actions">
                     <Link
