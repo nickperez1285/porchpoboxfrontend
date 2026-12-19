@@ -17,6 +17,15 @@ jest.mock("firebase/firestore", () => ({
   where: jest.fn(),
 }));
 jest.mock("../utils/apiClient", () => ({ apiPost: jest.fn() }));
+jest.mock("./ApproximatePartnerMap", () => ({
+  locations,
+  selectedId,
+}) => (
+  <div data-testid="approximate-partner-map">
+    {locations.map((location) => location.id).join(",")}
+    {selectedId}
+  </div>
+));
 
 const partner1 = {
   id: "p1",
@@ -61,6 +70,20 @@ const renderModal = (overrides = {}) => {
 describe("PrefLocationModal", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    global.fetch = jest.fn((url) => {
+      const isPortland = String(url).includes("Portland");
+      return Promise.resolve({
+        ok: true,
+        json: async () => ({
+          results: [
+            {
+              lat: isPortland ? "45.5152" : "45.4871",
+              lon: isPortland ? "-122.6784" : "-122.8037",
+            },
+          ],
+        }),
+      });
+    });
     apiPost.mockResolvedValue({
       ok: true,
       json: async () => ({ success: true }),
@@ -108,20 +131,40 @@ describe("PrefLocationModal", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows partner addresses in list", async () => {
+  it("shows only partner cities and states in the selection list", async () => {
     renderModal();
     expect(
-      await screen.findByText("123 Main St, Portland, OR"),
+      await screen.findByText("Portland, OR"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("456 Oak Ave, Beaverton, OR"),
+      screen.getByText("Beaverton, OR"),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/123 Main St/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/456 Oak Ave/)).not.toBeInTheDocument();
   });
 
   it("shows hours for partner that has them", async () => {
     renderModal();
     expect(
       await screen.findByText("9-5 M-F"),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a city-level map without geocoding street addresses", async () => {
+    renderModal();
+
+    expect(
+      await screen.findByTestId("approximate-partner-map"),
+    ).toBeInTheDocument();
+    expect(global.fetch).toHaveBeenCalled();
+    global.fetch.mock.calls.forEach(([url]) => {
+      expect(decodeURIComponent(url)).not.toContain("Main St");
+      expect(decodeURIComponent(url)).not.toContain("Oak Ave");
+    });
+    expect(
+      screen.getByText(
+        "Map shows approximate city areas, not partner addresses.",
+      ),
     ).toBeInTheDocument();
   });
 

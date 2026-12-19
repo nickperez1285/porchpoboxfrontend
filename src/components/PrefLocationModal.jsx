@@ -1,7 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useState } from "react";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "../firebase";
 import { apiPost } from "../utils/apiClient";
+import { getApiUrl } from "../config/api";
+
+const ApproximatePartnerMap = lazy(() => import("./ApproximatePartnerMap"));
 
 const PrefLocationModal = ({ onDone, required = false }) => {
   const [partners, setPartners] = useState([]);
@@ -9,6 +12,7 @@ const PrefLocationModal = ({ onDone, required = false }) => {
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState(null);
   const [saveError, setSaveError] = useState("");
+  const [mapLocations, setMapLocations] = useState([]);
 
   useEffect(() => {
     const load = async () => {
@@ -24,6 +28,54 @@ const PrefLocationModal = ({ onDone, required = false }) => {
     };
     load();
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const geocodePartners = async () => {
+      const results = [];
+      const seen = new Map();
+      for (const partner of partners) {
+        const area = [partner.city, partner.state]
+          .filter(Boolean)
+          .join(", ");
+        if (!area) continue;
+        try {
+          let coords = seen.get(area);
+          if (!coords) {
+            const response = await fetch(
+              `${getApiUrl("/api/geocode")}?q=${encodeURIComponent(area)}&limit=1`,
+              { headers: { Accept: "application/json" } },
+            );
+            const payload = await response.json();
+            if (!response.ok || !payload.results?.[0]) continue;
+            coords = {
+              lat: Number(payload.results[0].lat),
+              lng: Number(payload.results[0].lon),
+            };
+            if (!Number.isFinite(coords.lat) || !Number.isFinite(coords.lng)) {
+              continue;
+            }
+            seen.set(area, coords);
+          }
+          results.push({
+            id: partner.id,
+            businessName: partner.businessName || "Partner location",
+            city: partner.city || "",
+            state: partner.state || "",
+            ...coords,
+          });
+        } catch (error) {
+          console.error("Unable to locate partner city:", error);
+        }
+      }
+      if (!cancelled) setMapLocations(results);
+    };
+
+    if (partners.length) geocodePartners();
+    return () => {
+      cancelled = true;
+    };
+  }, [partners]);
 
   const handleSave = async () => {
     if (!selected) return;
@@ -94,46 +146,68 @@ const PrefLocationModal = ({ onDone, required = false }) => {
         ) : partners.length === 0 ? (
           <p style={{ color: "#667085" }}>Loading locations...</p>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 24, maxHeight: 280, overflowY: "auto" }}>
-            {partners.map((partner) => (
-              <label
-                key={partner.id}
-                style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: 12,
-                  padding: "12px 14px",
-                  borderRadius: 12,
-                  border: `2px solid ${selected === partner.id ? "#d4af37" : "#eee"}`,
-                  background: selected === partner.id ? "#fffdf0" : "#fafafa",
-                  cursor: "pointer",
-                }}
-              >
-                <input
-                  type="radio"
-                  name="prefLocation"
-                  value={partner.id}
-                  checked={selected === partner.id}
-                  onChange={() => {
-                    setSelected(partner.id);
-                    setSaveError("");
+          <>
+            {mapLocations.length > 0 && (
+              <div style={{ marginBottom: 14 }}>
+                <div
+                  style={{
+                    marginBottom: 6,
+                    color: "#667085",
+                    fontSize: 12,
+                    fontWeight: 600,
                   }}
-                  style={{ marginTop: 3 }}
-                />
-                <div>
-                  <div style={{ fontWeight: 600 }}>{partner.businessName}</div>
-                  {(partner.streetAddress || partner.city) && (
-                    <div style={{ fontSize: 13, color: "#666", marginTop: 2 }}>
-                      {[partner.streetAddress, partner.city, partner.state].filter(Boolean).join(", ")}
-                    </div>
-                  )}
-                  {partner.storeHours && (
-                    <div style={{ fontSize: 12, color: "#667085", marginTop: 2 }}>{partner.storeHours}</div>
-                  )}
+                >
+                  Map shows approximate city areas, not partner addresses.
                 </div>
-              </label>
-            ))}
-          </div>
+                <Suspense fallback={<div style={{ height: 210 }}>Loading map...</div>}>
+                  <ApproximatePartnerMap
+                    locations={mapLocations}
+                    selectedId={selected}
+                  />
+                </Suspense>
+              </div>
+            )}
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 24, maxHeight: 280, overflowY: "auto" }}>
+              {partners.map((partner) => (
+                <label
+                  key={partner.id}
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: 12,
+                    padding: "12px 14px",
+                    borderRadius: 12,
+                    border: `2px solid ${selected === partner.id ? "#d4af37" : "#eee"}`,
+                    background: selected === partner.id ? "#fffdf0" : "#fafafa",
+                    cursor: "pointer",
+                  }}
+                >
+                  <input
+                    type="radio"
+                    name="prefLocation"
+                    value={partner.id}
+                    checked={selected === partner.id}
+                    onChange={() => {
+                      setSelected(partner.id);
+                      setSaveError("");
+                    }}
+                    style={{ marginTop: 3 }}
+                  />
+                  <div>
+                    <div style={{ fontWeight: 600 }}>{partner.businessName}</div>
+                    {partner.city && (
+                      <div style={{ fontSize: 13, color: "#666", marginTop: 2 }}>
+                        {[partner.city, partner.state].filter(Boolean).join(", ")}
+                      </div>
+                    )}
+                    {partner.storeHours && (
+                      <div style={{ fontSize: 12, color: "#667085", marginTop: 2 }}>{partner.storeHours}</div>
+                    )}
+                  </div>
+                </label>
+              ))}
+            </div>
+          </>
         )}
 
         {saveError && (
