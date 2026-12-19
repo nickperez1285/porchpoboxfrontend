@@ -45,7 +45,7 @@ const PartnerStatusLegend = () => {
           fontWeight: 700,
         }}
       >
-        Customer Status
+        Payment status key
       </div>
       <div className="partner-status-legend__table-wrap">
         <table
@@ -86,13 +86,14 @@ const PartnerStatusLegend = () => {
           </thead>
           <tbody>
             {legendItems.map((item) => (
-              <tr key={item.label} style={{ background: item.color }}>
+              <tr key={item.label}>
                 <th
                   scope="row"
                   className="partner-status-legend__status"
                   style={{
                     padding: "5px 7px",
                     borderTop: "1px solid rgba(23,32,51,.08)",
+                    borderLeft: `4px solid ${item.border}`,
                     color: "#222",
                     fontSize: 11,
                     fontWeight: 700,
@@ -116,7 +117,7 @@ const PartnerStatusLegend = () => {
                   style={{
                     padding: "5px 7px",
                     borderTop: "1px solid rgba(23,32,51,.08)",
-                    color: "#344054",
+                    color: "#667085",
                     lineHeight: 1.35,
                   }}
                 >

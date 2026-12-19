@@ -108,10 +108,10 @@ describe("CustomerList", () => {
     );
 
     const userEl = await screen.findByText("Trial User");
-    const row = userEl.closest("tr");
+    const row = userEl.closest("li");
     // Wait for userDetails to load and re-render
     await waitFor(() => {
-      expect(row).toHaveStyle("background: rgb(255, 246, 191)");
+      expect(row).toHaveStyle("border-left-color: #e7b84b");
     });
     expect(screen.getByText("Trial / renewal")).toBeInTheDocument();
   });
@@ -128,7 +128,7 @@ describe("CustomerList", () => {
     );
 
     expect(
-      await screen.findByText("Customer requested pickup"),
+      await screen.findByText("Ready for pickup"),
     ).toBeInTheDocument();
   });
 
@@ -143,9 +143,9 @@ describe("CustomerList", () => {
     );
 
     const userEl = await screen.findByText("Expired User");
-    const row = userEl.closest("tr");
+    const row = userEl.closest("li");
     await waitFor(() => {
-      expect(row).toHaveStyle("background: rgb(255, 246, 191)");
+      expect(row).toHaveStyle("border-left-color: #e7b84b");
     });
   });
 
@@ -165,9 +165,9 @@ describe("CustomerList", () => {
     );
 
     const userEl = await screen.findByText("Active Subscriber");
-    const row = userEl.closest("tr");
+    const row = userEl.closest("li");
     await waitFor(() => {
-      expect(row).toHaveStyle("background: rgb(212, 237, 218)");
+      expect(row).toHaveStyle("border-left-color: #4b9b69");
     });
     expect(screen.getAllByText("Active subscription").length).toBeGreaterThan(0);
   });
@@ -183,9 +183,9 @@ describe("CustomerList", () => {
     );
 
     const userEl = await screen.findByText("Unknown User");
-    const row = userEl.closest("tr");
+    const row = userEl.closest("li");
     await waitFor(() => {
-      expect(row).toHaveStyle("background: rgb(255, 217, 217)");
+      expect(row).toHaveStyle("border-left-color: #e28b84");
     });
   });
 
@@ -209,7 +209,7 @@ describe("CustomerList", () => {
     await screen.findByText("Private Info Customer");
     fireEvent.click(screen.getByRole("button", { name: "Info" }));
 
-    expect(screen.getByText("private@example.com")).toBeInTheDocument();
+    expect(screen.getByText(/private@example\.com/)).toBeInTheDocument();
     expect(screen.queryByText(/Address:/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/User ID:/i)).not.toBeInTheDocument();
     expect(screen.queryByText("123 Private Street")).not.toBeInTheDocument();
@@ -253,7 +253,7 @@ describe("CustomerList", () => {
     fireEvent.click(checkbox);
 
     const deliverBtn = await screen.findByRole("button", {
-      name: /mark selected as delivered \(1\)/i,
+      name: /mark selected as picked up \(1\)/i,
     });
     fireEvent.click(deliverBtn);
 
@@ -339,7 +339,7 @@ describe("CustomerList", () => {
     );
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Mark Selected as Delivered (2)",
+        name: "Mark Selected as Picked Up (2)",
       }),
     );
 

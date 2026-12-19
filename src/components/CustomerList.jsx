@@ -213,12 +213,20 @@ const CustomerList = ({
     }
   };
 
-  const getCustomerBackgroundColor = (user) => {
+  const getCustomerPaymentStatus = (user) => {
     const status = (userDetails[user.id]?.status || user.status || "")
       .trim()
       .toLowerCase();
 
-    if (status === "trial") return "#fff6bf";
+    if (status === "trial") {
+      return {
+        key: "renewal",
+        label: "Trial / renewal",
+        color: "#8a5b00",
+        background: "#fff4ce",
+        border: "#e7b84b",
+      };
+    }
 
     if (status === "active" || status === "member") {
       const details = userDetails[user.id];
@@ -231,16 +239,42 @@ const CustomerList = ({
             : endsAt.seconds
               ? new Date(endsAt.seconds * 1000)
               : new Date(endsAt);
-        if (endDate.getTime() > Date.now()) return "#d4edda";
+        if (endDate.getTime() > Date.now()) {
+          return {
+            key: "active",
+            label: "Active subscription",
+            color: "#176b3a",
+            background: "#e9f7ee",
+            border: "#4b9b69",
+          };
+        }
       } else if (!details) {
         // No user details loaded yet — trust the packageCounts status
-        return "#d4edda";
+        return {
+          key: "active",
+          label: "Active subscription",
+          color: "#176b3a",
+          background: "#e9f7ee",
+          border: "#4b9b69",
+        };
       }
       // Subscription expired or never had one — treat like trial
-      return "#fff6bf";
+      return {
+        key: "renewal",
+        label: "Trial / renewal",
+        color: "#8a5b00",
+        background: "#fff4ce",
+        border: "#e7b84b",
+      };
     }
 
-    return "#ffd9d9";
+    return {
+      key: "payment",
+      label: "Payment required",
+      color: "#b42318",
+      background: "#fff0ee",
+      border: "#e28b84",
+    };
   };
 
   const getNormalizedPackageQuantity = (userId) => {
@@ -273,7 +307,7 @@ const CustomerList = ({
   };
 
   return (
-    <div className="customer-list" style={{ border:"solid 1px #d0d5dd", padding: "clamp(14px, 3.5vw, 24px)" }}>
+    <div className="customer-list">
       <div className="customer-list__header">
         <div>
           <div style={{ fontSize: 11, color: "#9a7412", letterSpacing: 1.2, textTransform: "uppercase", fontWeight: 800 }}>Package management</div>
@@ -281,7 +315,18 @@ const CustomerList = ({
           <p style={{ margin: "5px 0 0", color: "#667085", fontSize: 13 }}>Review packages by customer and mark pickups as delivered.</p>
         </div>
         <span className="customer-list__count">
-          {users.length} {users.length === 1 ? "customer" : "customers"} with packages
+          {users.reduce(
+            (total, customer) => total + customer.packageCount,
+            0,
+          )}{" "}
+          {users.reduce(
+            (total, customer) => total + customer.packageCount,
+            0,
+          ) === 1
+            ? "package"
+            : "packages"}{" "}
+          waiting across {users.length}{" "}
+          {users.length === 1 ? "customer" : "customers"}
         </span>
       </div>
 
@@ -369,7 +414,7 @@ const CustomerList = ({
         >
           {deliveringUserId
             ? "Delivering..."
-            : `Mark Selected as Delivered (${selectedCustomers.length})`}
+            : `Mark Selected as Picked Up (${selectedCustomers.length})`}
         </button>
       </div>
 
@@ -386,20 +431,17 @@ const CustomerList = ({
         </p>
       ) : (
         <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-          {sortedUsers.map((user) => (
+          {sortedUsers.map((user) => {
+            const paymentStatus = getCustomerPaymentStatus(user);
+            const pickupRequested = user.pickupRequestStatus === "pending";
+            return (
             <li
               key={user.id}
+              className={`customer-list__package-card${
+                pickupRequested ? " customer-list__package-card--pickup" : ""
+              }`}
               style={{
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 14,
-                border: "1px solid rgba(23,32,51,.10)",
-                borderRadius: 13,
-                padding: "15px 16px",
-                marginBottom: 10,
-                background: getCustomerBackgroundColor(user),
+                borderLeftColor: paymentStatus.border,
               }}
             >
               <div
@@ -428,21 +470,18 @@ const CustomerList = ({
                     aria-label={`Select ${user.name || "Unnamed user"}`}
                     style={{ width: 18, height: 18, accentColor: "#1557d6" }}
                   />
-                  <span>Select customer</span>
+                  <span>
+                    {selectedUserIds.includes(user.id)
+                      ? "Selected"
+                      : "Select customer"}
+                  </span>
                 </label>
-                {user.pickupRequestStatus === "pending" && (
+                {pickupRequested && (
                   <span
                     role="status"
-                    style={{
-                      padding: "4px 9px",
-                      borderRadius: 999,
-                      background: "#fff3cd",
-                      color: "#856404",
-                      fontSize: 12,
-                      fontWeight: 800,
-                    }}
+                    className="customer-list__pickup-badge"
                   >
-                    Customer requested pickup
+                    Ready for pickup
                   </span>
                 )}
                 {selectedUserIds.includes(user.id) ? (
@@ -505,10 +544,17 @@ const CustomerList = ({
                     marginBottom: 8,
                   }}
                 >
-                  <div
-                    style={{ display: "flex", alignItems: "center", gap: 8 }}
-                  >
+                  <div className="customer-list__customer-heading">
                     <strong>{user.name || "Unnamed user"}</strong>
+                    <span
+                      className="customer-list__payment-badge"
+                      style={{
+                        color: paymentStatus.color,
+                        background: paymentStatus.background,
+                      }}
+                    >
+                      {paymentStatus.label}
+                    </span>
                     <button
                       type="button"
                       onClick={() => toggleExpanded(user.id)}
@@ -530,29 +576,10 @@ const CustomerList = ({
                 {expandedUserIds.includes(user.id) && (
                   <div style={{ marginTop: 12 }}>
                     <div>
-                      Subscription Status:{" "}
-                      {userDetails[user.id]?.status ||
-                        user.status ||
-                        "loading..."}
-                    </div>
-                    <div>
                       Email:{" "}
                       {userDetails[user.id]?.email || user.email || "No email"}
                     </div>
                     <div>Phone: {userDetails[user.id]?.phoneNumber || "—"}</div>
-                    <div>
-                      Address: {userDetails[user.id]?.streetAddress || "—"}
-                      {userDetails[user.id]?.city
-                        ? `, ${userDetails[user.id].city}`
-                        : ""}
-                      {userDetails[user.id]?.state
-                        ? `, ${userDetails[user.id].state}`
-                        : ""}
-                      {userDetails[user.id]?.zipCode
-                        ? ` ${userDetails[user.id].zipCode}`
-                        : ""}
-                    </div>
-                    <div>User ID: {user.id}</div>
 
                           <div style={{ marginTop: 8 }}>
                             <div
@@ -663,7 +690,7 @@ const CustomerList = ({
                       )}
                     </div>
                   </li>
-                ))}
+                );})}
         </ul>
       )}
     </div>

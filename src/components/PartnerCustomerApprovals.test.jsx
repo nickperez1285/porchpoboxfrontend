@@ -18,6 +18,13 @@ describe("PartnerCustomerApprovals", () => {
           id: "customer-1",
           name: "Alice Rivera",
           email: "alice@example.com",
+          phoneNumber: "555-0101",
+          streetAddress: "10 Oak Street",
+          city: "Portland",
+          state: "OR",
+          zipCode: "97201",
+          accountStatus: "trial",
+          packagesCheckedIn: 2,
           status: "pending",
         },
         {
@@ -60,6 +67,24 @@ describe("PartnerCustomerApprovals", () => {
       expect(screen.getAllByText("Current customer")).toHaveLength(2),
     );
     expect(screen.getByText("alice@example.com")).toBeInTheDocument();
+  });
+
+  it("shows all available customer information when the name is clicked", async () => {
+    render(<PartnerCustomerApprovals />);
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: /Alice Rivera/,
+      }),
+    );
+
+    expect(screen.getByText("Mailing address")).toBeInTheDocument();
+    expect(
+      screen.getByText("10 Oak Street, Portland, OR 97201"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("trial")).toBeInTheDocument();
+    expect(screen.getByText("Packages checked in")).toBeInTheDocument();
+    expect(screen.getByText("Sign-in method")).toBeInTheDocument();
   });
 
   it("rejects a pending customer from the list", async () => {
