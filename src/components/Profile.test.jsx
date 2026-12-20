@@ -196,6 +196,48 @@ describe("Profile Component", () => {
     expect(screen.queryByText("Trial Partner")).not.toBeInTheDocument();
   });
 
+  test("does not show the trial-ended prompt until the first package is picked up", async () => {
+    let profileListener;
+    mockOnSnapshot.mockImplementationOnce((_ref, callback) => {
+      profileListener = callback;
+      callback({
+        exists: () => true,
+        data: () => ({
+          name: "Test User",
+          status: "inactive",
+          packagesCheckedIn: 1,
+          packagesDelivered: 0,
+          subscribedAt: null,
+        }),
+      });
+      return mockUnsubscribe;
+    });
+    mockOnSnapshot.mockImplementationOnce((_ref, callback) => {
+      callback({ docs: [] });
+      return mockUnsubscribe;
+    });
+
+    renderProfile();
+
+    expect(await screen.findByText("My Profile")).toBeInTheDocument();
+    expect(screen.queryByText("Your trial has ended")).not.toBeInTheDocument();
+
+    act(() => {
+      profileListener({
+        exists: () => true,
+        data: () => ({
+          name: "Test User",
+          status: "inactive",
+          packagesCheckedIn: 1,
+          packagesDelivered: 1,
+          subscribedAt: null,
+        }),
+      });
+    });
+
+    expect(screen.getByText("Your trial has ended")).toBeInTheDocument();
+  });
+
   test("handles Firebase permission error for package history gracefully", async () => {
     const mockUserData = {
       name: "Test User",

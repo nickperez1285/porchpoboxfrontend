@@ -274,7 +274,9 @@ const Profile = ({ user }) => {
   const hasAcceptedPrefLocation =
     hasPrefLocation && profileData.prefLocation.status !== "pending";
   const isEndedTrial =
-    profileData?.status === "inactive" && !profileData?.subscribedAt;
+    profileData?.status === "inactive" &&
+    !profileData?.subscribedAt &&
+    Number(profileData?.packagesDelivered) > 0;
 
   const hideLocationInstructions = () => {
     setLocationInstructionsHidden(true);
