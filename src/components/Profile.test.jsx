@@ -375,8 +375,21 @@ describe("Profile Component", () => {
       });
       return mockUnsubscribe;
     });
+    getDoc.mockResolvedValue({
+      exists: () => true,
+      id: "partner-abc",
+      data: () => ({
+        businessName: "ABC Store",
+        storeHours: "Mon-Fri | 9:00 AM – 5:00 PM",
+      }),
+    });
 
     renderProfile();
+    await screen.findByRole("option", { name: "10:30 AM" });
+    fireEvent.change(
+      screen.getByLabelText("Planned pickup time"),
+      { target: { value: "10:30" } },
+    );
     fireEvent.click(
       await screen.findByRole("button", {
         name: "Notify partner I’m picking up",
@@ -386,7 +399,7 @@ describe("Profile Component", () => {
     await waitFor(() =>
       expect(apiPost).toHaveBeenCalledWith(
         "/api/notifications/pickup-request",
-        { partnerId: "partner-abc" },
+        { partnerId: "partner-abc", pickupTime: "10:30" },
       ),
     );
     expect(

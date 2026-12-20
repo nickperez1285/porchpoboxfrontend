@@ -69,6 +69,7 @@ const CustomerList = ({
             pickupRequestStatus:
               d.data().pickupRequestStatus || null,
             pickupRequestedAt: d.data().pickupRequestedAt || null,
+            pickupTime: d.data().pickupTime || "",
           }))
           .filter((u) => u.packageCount > 0);
 
@@ -492,6 +493,7 @@ const CustomerList = ({
                     className="customer-list__pickup-badge"
                   >
                     Ready for pickup
+                    {user.pickupTime ? ` at ${user.pickupTime}` : ""}
                   </span>
                 )}
                 {selectedUserIds.includes(user.id) ? (

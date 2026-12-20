@@ -17,6 +17,41 @@ const SectionLabel = ({ children }) => (
 const locationInstructionsStorageKey = (userId) =>
   `porchpobox:profile-location-instructions-hidden:${userId}`;
 
+const pickupTimeOptions = (storeHours) => {
+  const matches = [
+    ...String(storeHours || "").matchAll(
+      /(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\s*[–-]\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/gi,
+    ),
+  ];
+  const options = [];
+  const toMinutes = (hour, minute, period) =>
+    (Number(hour) % 12) * 60 +
+    Number(minute || 0) +
+    (String(period).toUpperCase() === "PM" ? 12 * 60 : 0);
+
+  matches.forEach((match) => {
+    const start = toMinutes(match[1], match[2], match[3]);
+    let end = toMinutes(match[4], match[5], match[6]);
+    if (end <= start) end += 1440;
+    for (let minutes = Math.ceil(start / 15) * 15; minutes <= end; minutes += 15) {
+      const normalized = minutes % 1440;
+      const hour24 = Math.floor(normalized / 60);
+      const minute = normalized % 60;
+      const period = hour24 >= 12 ? "PM" : "AM";
+      const hour12 = hour24 % 12 || 12;
+      options.push({
+        value: `${String(hour24).padStart(2, "0")}:${String(minute).padStart(2, "0")}`,
+        label: `${hour12}:${String(minute).padStart(2, "0")} ${period}`,
+      });
+    }
+  });
+
+  return options.filter(
+    (option, index, all) =>
+      all.findIndex((candidate) => candidate.value === option.value) === index,
+  );
+};
+
 const Profile = ({ user }) => {
   const [profileData, setProfileData] = useState(null);
   const [packageHistory, setPackageHistory] = useState([]);
@@ -26,6 +61,7 @@ const Profile = ({ user }) => {
   const [pickupRequestId, setPickupRequestId] = useState("");
   const [pickupMessage, setPickupMessage] = useState("");
   const [pickupError, setPickupError] = useState("");
+  const [pickupTimes, setPickupTimes] = useState({});
   const [preferredPartner, setPreferredPartner] = useState(null);
   const [locationInstructionsHidden, setLocationInstructionsHidden] = useState(
     () =>
@@ -197,13 +233,18 @@ const Profile = ({ user }) => {
     }
   };
 
-  const notifyPartnerForPickup = async (partnerId) => {
+  const notifyPartnerForPickup = async (partnerId, pickupTime) => {
+    if (!pickupTime) {
+      setPickupError("Choose a pickup time during the partner's operating hours.");
+      return;
+    }
     setPickupRequestId(partnerId);
     setPickupMessage("");
     setPickupError("");
     try {
       const response = await apiPost("/api/notifications/pickup-request", {
         partnerId,
+        pickupTime,
       });
       const result = await response.json();
       if (!response.ok) {
@@ -683,18 +724,59 @@ const Profile = ({ user }) => {
                       </div>
                     </div>
                     {Number(pkg.currentWaiting) > 0 && (
-                      <button
-                        type="button"
-                        className="btn-profile-action"
-                        disabled={pickupRequestId === pkg.partnerId}
-                        onClick={() => notifyPartnerForPickup(pkg.partnerId)}
-                      >
-                        {pickupRequestId === pkg.partnerId
-                          ? "Notifying partner..."
-                          : pkg.pickupRequestStatus === "pending"
-                            ? "Notify partner again"
-                            : "Notify partner I’m picking up"}
-                      </button>
+                      <div className="profile-pickup-request">
+                        <label htmlFor={`pickup-time-${pkg.partnerId}`}>
+                          Planned pickup time
+                        </label>
+                        <select
+                          id={`pickup-time-${pkg.partnerId}`}
+                          className="reg-input"
+                          value={pickupTimes[pkg.partnerId] || ""}
+                          onChange={(event) =>
+                            setPickupTimes((current) => ({
+                              ...current,
+                              [pkg.partnerId]: event.target.value,
+                            }))
+                          }
+                        >
+                          <option value="">Select a pickup time</option>
+                          {pickupTimeOptions(
+                            preferredPartner?.id === pkg.partnerId
+                              ? preferredPartner.storeHours
+                              : "",
+                          ).map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                        <span className="profile-pickup-hours">
+                          Operating hours:{" "}
+                          {preferredPartner?.id === pkg.partnerId
+                            ? preferredPartner.storeHours || "Not provided"
+                            : "Not provided"}
+                        </span>
+                        <button
+                          type="button"
+                          className="btn-profile-action"
+                          disabled={
+                            pickupRequestId === pkg.partnerId ||
+                            !pickupTimes[pkg.partnerId]
+                          }
+                          onClick={() =>
+                            notifyPartnerForPickup(
+                              pkg.partnerId,
+                              pickupTimes[pkg.partnerId],
+                            )
+                          }
+                        >
+                          {pickupRequestId === pkg.partnerId
+                            ? "Notifying partner..."
+                            : pkg.pickupRequestStatus === "pending"
+                              ? "Notify partner again"
+                              : "Notify partner I’m picking up"}
+                        </button>
+                      </div>
                     )}
                   </div>
                 ))}
