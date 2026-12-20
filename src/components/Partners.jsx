@@ -14,6 +14,108 @@ const getTimestampMillis = (timestamp) => {
   return Number.isNaN(milliseconds) ? 0 : milliseconds;
 };
 
+const tourStorageKey = (partnerId) =>
+  `porchpobox:partner-dashboard-tour-removed:${partnerId}`;
+const tourSessionKey = (partnerId, loginKey) =>
+  `porchpobox:partner-dashboard-tour-skipped:${partnerId}:${loginKey}`;
+const instructionsStorageKey = (partnerId) =>
+  `porchpobox:partner-dashboard-instructions-removed:${partnerId}`;
+
+const dashboardTourSteps = [
+  {
+    target: "partner-dashboard-overview",
+    title: "Your dashboard at a glance",
+    text: "This area identifies your location and shows how many packages are currently waiting at your partner location.",
+  },
+  {
+    target: "partner-dashboard-actions",
+    title: "Quick actions",
+    text: "Use Check In Packages when a delivery arrives. Activity Log and Partner Profile open your full history and location details.",
+  },
+  {
+    target: "partner-dashboard-requests",
+    title: "Customer requests",
+    text: "Review customers awaiting acceptance. Accepting a request makes the shipping address available to that customer.",
+  },
+  {
+    target: "partner-dashboard-packages",
+    title: "Packages checked in",
+    text: "See each customer waiting for pickup, watch for pickup requests and planned arrival times, then mark packages picked up.",
+  },
+  {
+    target: "partner-dashboard-activity",
+    title: "Recent activity",
+    text: "This log summarizes recent check-ins, pickups, subscriptions, and payouts for your location.",
+  },
+];
+
+const DashboardWalkthrough = ({ partnerId, loginKey }) => {
+  const [active, setActive] = useState(
+    () =>
+      window.localStorage.getItem(tourStorageKey(partnerId)) !== "true" &&
+      window.sessionStorage.getItem(tourSessionKey(partnerId, loginKey)) !==
+        "true",
+  );
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    if (!active) return;
+    const target = document.getElementById(dashboardTourSteps[step].target);
+    target?.classList.add("partner-dashboard-tour__target");
+    target?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    return () => target?.classList.remove("partner-dashboard-tour__target");
+  }, [active, step]);
+
+  if (!active) return null;
+  const current = dashboardTourSteps[step];
+  const skip = () => {
+    window.sessionStorage.setItem(tourSessionKey(partnerId, loginKey), "true");
+    setActive(false);
+  };
+  const remove = () => {
+    window.localStorage.setItem(tourStorageKey(partnerId), "true");
+    setActive(false);
+  };
+
+  return (
+    <div className="partner-dashboard-tour" role="dialog" aria-label="Partner dashboard walkthrough">
+      <div className="partner-dashboard-tour__controls">
+        <button type="button" className="partner-dashboard-tour__remove" onClick={remove}>
+          Remove walkthrough
+        </button>
+        <button type="button" className="partner-dashboard-tour__skip" onClick={skip}>
+          Skip
+        </button>
+      </div>
+      <div className="partner-dashboard-tour__card" aria-live="polite">
+        <div className="partner-dashboard-tour__step">
+          Step {step + 1} of {dashboardTourSteps.length}
+        </div>
+        <h2>{current.title}</h2>
+        <p>{current.text}</p>
+        <div className="partner-dashboard-tour__actions">
+          <button
+            type="button"
+            disabled={step === 0}
+            onClick={() => setStep((value) => Math.max(0, value - 1))}
+          >
+            Back
+          </button>
+          {step < dashboardTourSteps.length - 1 ? (
+            <button type="button" onClick={() => setStep((value) => value + 1)}>
+              Next
+            </button>
+          ) : (
+            <button type="button" onClick={skip}>
+              Finish
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const ActivityPanel = ({ partnerProfile }) => {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -282,6 +384,11 @@ const ActivityPanel = ({ partnerProfile }) => {
 
 const Partners = ({ user, partnerProfile, authLoading }) => {
   const [packageCountTotal, setPackageCountTotal] = useState(0);
+  const [showInstructions, setShowInstructions] = useState(() =>
+    partnerProfile?.id
+      ? window.localStorage.getItem(instructionsStorageKey(partnerProfile.id)) !== "true"
+      : true,
+  );
 
   useEffect(() => {
     if (!partnerProfile?.id || !partnerProfile.approved) {
@@ -332,7 +439,42 @@ const Partners = ({ user, partnerProfile, authLoading }) => {
 
     return (
       <main className="partner-dashboard">
-        <section className="partner-dashboard__hero" style={{ ...cardStyle, position: "relative", overflow: "hidden", background: "linear-gradient(120deg,#111827 0%,#1d2b43 68%,#263b57 100%)", color: "#fff", border: 0 }}>
+          <DashboardWalkthrough
+            partnerId={partnerProfile.id}
+            loginKey={user.metadata?.lastSignInTime || user.uid}
+          />
+          {showInstructions && (
+            <section className="partner-dashboard__instructions" style={cardStyle}>
+              <div>
+                <div className="partner-dashboard__instructions-label">
+                  General instructions
+                </div>
+                <h2>Serving Porch P.O. Box customers</h2>
+                <ol>
+                  <li>Check in packages promptly when they arrive.</li>
+                  <li>Store packages securely indoors until customer pickup.</li>
+                  <li>Review pickup requests and prepare the requested packages.</li>
+                  <li>Confirm the customer name and mark packages as picked up.</li>
+                  <li>Keep your contact details, address, and operating hours current.</li>
+                </ol>
+              </div>
+              <label>
+                <input
+                  type="checkbox"
+                  onChange={(event) => {
+                    if (!event.target.checked) return;
+                    window.localStorage.setItem(
+                      instructionsStorageKey(partnerProfile.id),
+                      "true",
+                    );
+                    setShowInstructions(false);
+                  }}
+                />
+                Remove from dashboard
+              </label>
+            </section>
+          )}
+          <section id="partner-dashboard-overview" className="partner-dashboard__hero" style={{ ...cardStyle, position: "relative", overflow: "hidden", background: "linear-gradient(120deg,#111827 0%,#1d2b43 68%,#263b57 100%)", color: "#fff", border: 0 }}>
           <div aria-hidden="true" style={{ position: "absolute", width: 260, height: 260, right: -100, top: -145, borderRadius: "50%", border: "1px solid rgba(228,189,82,.22)", boxShadow: "0 0 0 28px rgba(228,189,82,.04),0 0 0 58px rgba(228,189,82,.03)" }} />
           <div className="partner-dashboard__hero-content">
             <div className="partner-dashboard__intro">
@@ -382,21 +524,21 @@ const Partners = ({ user, partnerProfile, authLoading }) => {
           </div>
         </section>
 
-        <nav className="partner-dashboard__shortcuts" aria-label="Partner dashboard shortcuts" style={cardStyle}>
+        <nav id="partner-dashboard-actions" className="partner-dashboard__shortcuts" aria-label="Partner dashboard shortcuts" style={cardStyle}>
           <Link className="partner-dashboard__check-in" to="/partner/package-check-in" style={{ ...quickLinkStyle, background: "#e4bd52", borderColor: "#e4bd52", color: "#172033" }}><span aria-hidden="true">＋</span> Check In Packages</Link>
           <Link to="/partner/activity-log" style={quickLinkStyle}>Activity Log <span aria-hidden="true">↗</span></Link>
           <Link to="/partner/profile" style={quickLinkStyle}>Partner Profile <span aria-hidden="true">↗</span></Link>
         </nav>
 
-        <section className="partner-dashboard__section partner-dashboard__customers" style={cardStyle}>
+        <section id="partner-dashboard-requests" className="partner-dashboard__section partner-dashboard__customers" style={cardStyle}>
           <PartnerCustomerApprovals />
         </section>
 
-        <section className="partner-dashboard__section partner-dashboard__customers" style={cardStyle}>
+        <section id="partner-dashboard-packages" className="partner-dashboard__section partner-dashboard__customers" style={cardStyle}>
           <CustomerList vendorId={partnerProfile.id} partnerLocationName={partnerProfile.businessName || partnerProfile.streetAddress || "Unnamed partner"} onPackagesDelivered={handlePackagesDelivered} />
         </section>
 
-        <section className="partner-dashboard__section partner-dashboard__activity" style={cardStyle}><ActivityPanel partnerProfile={partnerProfile} /></section>
+        <section id="partner-dashboard-activity" className="partner-dashboard__section partner-dashboard__activity" style={cardStyle}><ActivityPanel partnerProfile={partnerProfile} /></section>
       </main>
     );
   }
