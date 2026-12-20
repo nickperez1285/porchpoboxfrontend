@@ -188,6 +188,61 @@
 
 /* ────────────── Hero Subscription Card ────────────── */
 
+.profile-trial-ended {
+  margin-bottom: 28px;
+  padding: 48px 32px;
+  border: 3px solid #d4af37;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #fff9e5, #ffffff);
+  color: #121212;
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(18, 18, 18, 0.12);
+}
+
+.profile-trial-ended-eyebrow {
+  margin-bottom: 12px;
+  color: #856404;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.profile-trial-ended h1 {
+  max-width: 800px;
+  margin: 0 auto 18px;
+  font-size: clamp(30px, 5vw, 52px);
+  line-height: 1.08;
+}
+
+.profile-trial-ended p {
+  max-width: 650px;
+  margin: 0 auto 24px;
+  color: #596273;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.profile-trial-ended-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 13px 26px;
+  border-radius: 10px;
+  background: #121212;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.profile-trial-ended-button:hover {
+  background: #2b2b2b;
+  transform: translateY(-1px);
+}
+
 .profile-hero-sub-card {
   position: relative;
   background: rgba(255, 255, 255, 0.08);
@@ -271,8 +326,9 @@
   font-size: 12px;
   font-weight: 700;
   color: rgba(255, 255, 255, 0.75);
-  line-height: 1.3;
-  white-space: nowrap;
+  line-height: 1.4;
+  max-width: 320px;
+  white-space: normal;
 }
 
 .profile-sub-link-wrap:hover .profile-hero-sub-card--warn .profile-sub-cta {
@@ -882,6 +938,10 @@
   .profile-hero-sub-card {
     width: 100%;
     text-align: center;
+  }
+
+  .profile-trial-ended {
+    padding: 32px 20px;
   }
 
   .profile-package-notice {

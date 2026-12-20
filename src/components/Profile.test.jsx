@@ -151,6 +151,51 @@ describe("Profile Component", () => {
     expect(mockUnsubscribe).toHaveBeenCalledTimes(2); // One for profile, one for package history
   });
 
+  test("prompts an expired trial user to subscribe to continue", async () => {
+    mockOnSnapshot.mockImplementationOnce((_ref, callback) => {
+      callback({
+        exists: () => true,
+        data: () => ({
+          name: "Test User",
+          status: "inactive",
+          packagesCheckedIn: 1,
+          packagesDelivered: 1,
+          subscribedAt: null,
+          referralCode: "TRIAL26",
+          prefLocation: {
+            id: "partner123",
+            businessName: "Trial Partner",
+            status: "accepted",
+          },
+        }),
+      });
+      return mockUnsubscribe;
+    });
+    mockOnSnapshot.mockImplementationOnce((_ref, callback) => {
+      callback({ docs: [] });
+      return mockUnsubscribe;
+    });
+
+    renderProfile();
+
+    expect(
+      screen.getByRole("heading", {
+        name: /If you would like to continue using our services, please subscribe now/i,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "View subscription plans" }),
+    ).toHaveAttribute("href", "/plans");
+    expect(screen.getByText("Package History")).toBeInTheDocument();
+    expect(screen.getByText("TRIAL26")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Settings/i })).toBeInTheDocument();
+    expect(
+      screen.queryByText("Your Package Delivery Address"),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Preferred Location")).not.toBeInTheDocument();
+    expect(screen.queryByText("Trial Partner")).not.toBeInTheDocument();
+  });
+
   test("handles Firebase permission error for package history gracefully", async () => {
     const mockUserData = {
       name: "Test User",

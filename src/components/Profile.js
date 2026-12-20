@@ -273,6 +273,8 @@ const Profile = ({ user }) => {
   );
   const hasAcceptedPrefLocation =
     hasPrefLocation && profileData.prefLocation.status !== "pending";
+  const isEndedTrial =
+    profileData?.status === "inactive" && !profileData?.subscribedAt;
 
   const hideLocationInstructions = () => {
     setLocationInstructionsHidden(true);
@@ -288,6 +290,22 @@ const Profile = ({ user }) => {
     <div className="profile-wrap">
       <div className="profile-container">
         {/* ── Hero ── */}
+        {isEndedTrial ? (
+          <section className="profile-trial-ended" aria-labelledby="trial-ended-title">
+            <div className="profile-trial-ended-eyebrow">Your trial has ended</div>
+            <h1 id="trial-ended-title">
+              If you would like to continue using our services, please
+              subscribe now.
+            </h1>
+            <p>
+              Your package history, referral code, and account settings are
+              still available below.
+            </p>
+            <Link to="/plans" className="profile-trial-ended-button">
+              View subscription plans
+            </Link>
+          </section>
+        ) : (
         <div className="profile-hero">
           <div style={{ minWidth: 0, flex: "1 1 260px" }}>
             <div className="profile-hero-eyebrow">My Profile</div>
@@ -304,7 +322,9 @@ const Profile = ({ user }) => {
               ? "Active"
               : profileData?.status === "trial"
                 ? "Trial"
-                : "Inactive";
+                : isEndedTrial
+                  ? "Trial ended"
+                  : "Inactive";
             const subClass = isSubActive
               ? "profile-status--active"
               : profileData?.status === "trial"
@@ -328,7 +348,9 @@ const Profile = ({ user }) => {
                     <span className="profile-sub-cta">
                       {profileData?.status === "trial"
                         ? "You have ONE FREE delivery left."
-                        : "Choose a plan to get started"}
+                        : isEndedTrial
+                          ? "Your trial period is over. If you enjoyed using Porch P.O. Box, subscribe now to continue."
+                          : "Your subscription is inactive. Choose a plan to continue."}
                     </span>
                   )}
                 </div>
@@ -343,8 +365,9 @@ const Profile = ({ user }) => {
             );
           })()}
         </div>
+        )}
 
-        {packageNotice && (
+        {!isEndedTrial && packageNotice && (
           <section
             className="profile-package-notice"
             role="status"
@@ -380,7 +403,7 @@ const Profile = ({ user }) => {
         )}
 
         {/* ── Delivery Address ── (single section: choose a partner, or show the saved address) */}
-        <div style={{ marginBottom: 28 }}>
+        {!isEndedTrial && <div style={{ marginBottom: 28 }}>
           {showPrefModal && (
             <PrefLocationModal
               user={user}
@@ -393,7 +416,7 @@ const Profile = ({ user }) => {
                 <div>
                   <div className="profile-address-label">
                     <span>📦</span> Your Package Delivery Address
-                  </div>
+                  </div>}
                   <div className="address-visual-box">
                     {profileData.prefLocation.partnerContactName && (
                       <div className="profile-address-name">
@@ -465,7 +488,7 @@ const Profile = ({ user }) => {
                           settings.
                         </div>
                       )}
-                  </div>
+                  </div>}
                   <p className="profile-address-hint">
                     Ship packages to this address and include "HOLD FOR
                     [customer name]" as a separate line in the address. Your
@@ -634,7 +657,7 @@ const Profile = ({ user }) => {
               )}
             </div>
           )}
-        </div>
+        </div>}
 
         {/* ── Main Grid ── */}
         <div className="profile-data-grid">
@@ -789,6 +812,7 @@ const Profile = ({ user }) => {
             <SectionLabel>Account</SectionLabel>
 
             {/* Preferred Location */}
+            {!isEndedTrial && (
             <div
               className={`card-section ${profileData?.prefLocation?.status !== "pending" && profileData?.prefLocation ? "card-section--location-ok" : "card-section--location-warn"}`}
             >
@@ -894,6 +918,7 @@ const Profile = ({ user }) => {
                 </Link>
               )}
             </div>
+            )}
 
             {/* Referral Code */}
             <div className="card-section">
